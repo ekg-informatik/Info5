@@ -1600,6 +1600,10 @@ body.agent .lk-fertig{color:#4b4f6b}
 .ez-such{height:26px;padding:0 12px;border-width:2.5px}.ez-such input{width:190px;font-size:.9rem!important}
 @media (max-width:640px){.nc-kiste{width:140px}.ub-oben{flex-direction:column;gap:8px}.ub-pfeil{display:none}.ub-schritte{flex-wrap:wrap}}
 .lp-icon.haelt{z-index:20}
+/* Merk-Check: erledigte Sätze als helle Karte mit fester dunkler Schrift (Dunkelmodus war unleserlich) */
+body.agent .lk-fertig{background:#fff;color:#4b4f6b;box-shadow:0 2px 8px rgba(31,35,64,.08)}
+body.agent .lk-fertig .lk-ok,body.agent .lk-satz .lk-ok{color:#0f7a5f;background:#e3f6ef;border-radius:6px;padding:0 5px}
+body.agent .lk-satz .lk-hier.leer{color:#9aa3b5;border-color:#d8dcea;background:#fff}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1754,7 +1758,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="1c2b0c579d";
+const VERSION="43a773ca88";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
