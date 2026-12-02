@@ -37,11 +37,11 @@ const AGENT_HUT=`<g transform="rotate(-8 100 70)"><ellipse cx="100" cy="72" rx="
  <path d="M64 60 Q100 66 136 60 L136 70 Q100 76 64 70Z" fill="#ff6b5b"/>
  <path d="M72 40 Q74 34 80 32" stroke="#5a5e80" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
 /* Seit 02.12.2026 abends: Die Figur ist das Emoji, das das Kind beim Anmelden gewählt hat (so erkennt es sein Tier sicher wieder),
-   dazu nur ein kleiner Agentenhut obendrauf. Die gezeichneten Tiere oben bleiben für später, sind aber nicht im Einsatz. */
+   ohne Hut und ohne Umbau, genau wie bei der Anmeldung (Talibs Wunsch). Die gezeichneten Tiere oben bleiben für später, sind aber nicht im Einsatz. */
 function agentFigur(tierName,cls=""){const t=tierInfo(tierName);
   return `<svg class="${cls}" viewBox="0 0 200 210" aria-hidden="true"><ellipse cx="100" cy="200" rx="58" ry="7" fill="rgba(0,0,0,.14)"/>
     <text x="100" y="186" text-anchor="middle" font-size="150" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">${t.emoji}</text>
-    <g transform="translate(100 62) scale(.6) translate(-100 -68)">${AGENT_HUT}</g></svg>`}
+</svg>`}
 
 /* Welches Tier ist der Agent? Kind: sein eigenes Tier. Lehrer-Vorschau: der Fuchs. */
 const agentTier=()=>VS||!sitzung?"Fuchs":sitzung.tier;
