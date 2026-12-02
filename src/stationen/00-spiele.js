@@ -23,44 +23,71 @@ function dateiBild(name){const e=name.split(".").pop().toLowerCase(),f=ENDUNG_FA
     <path d="M42 4 V16 Q42 20 46 20 H58" fill="#e6eaf2" stroke="#c9cfdd" stroke-width="1.5"/>
     <rect x="6" y="46" width="52" height="18" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
 
-/* Datei-Sortier-Spiel: unten vier große Ordner, oben fällt immer EINE Datei herein.
-   Das Kind zieht sie in den passenden Ordner (oder klickt auf den Ordner). Richtig: Datei fliegt hinein, Ordner zählt hoch.
-   Falsch: Datei wackelt und bleibt, kostet einen Versuch. */
+/* Datei-Sortier-Spiel auf dem Laptop-Bildschirm, in drei Wellen (seit 02.12.2026 abends):
+   Welle 1 ruhig – eine Datei liegt in der Mitte. Welle 2 – die Dateien fallen langsam von oben. Welle 3 – sie fallen schneller.
+   Ziehen (oder auf den Ordner klicken). Richtig: Datei fliegt hinein, „Zack!“. Falsch: rotes Blitzen, „Nein!“ und warum.
+   Erreicht eine fallende Datei die Taskleiste: „Zu spät!“, sie startet oben neu (kostet nichts). */
+const OS_WELLEN=[{bis:3,tempo:0,name:"Räum auf!"},{bis:6,tempo:9,name:"Achtung, sie fallen!"},{bis:99,tempo:5.5,name:"Schneller!"}];
+const OS_JUBEL=["Zack!","Rein!","Bäm!","Top!","Sauber!"];
 function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten;if(!d.sp||d.sp.n!==dateien.length){d.sp={n:dateien.length,reihe:mischen(dateien.map((_,i)=>i)),fertig:0};ctx.speichern()}
-  const S=d.sp,zahl=k=>S.reihe.slice(0,S.fertig).filter(i=>dateien[i][1]===k).length;
-  const zeichne=()=>{
-    const fertig=S.fertig>=dateien.length,i=fertig?-1:S.reihe[S.fertig];
-    el.innerHTML=kopfText(text)+`<div class="os-buehne${fertig?" os-fertig":""}"><div class="os-schirm">
-      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span>${zahl(k)?`<span class="os-anz">${zahl(k)}</span>`:""}</button>`).join("")}</div>
-      <div class="os-mitte">${fertig?`<div class="os-alles">Alles aufgeräumt!</div>`
-        :`<div class="os-datei" id="osd" tabindex="0" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>
-          <div class="mld os-hilfe"></div>`}</div>
-      <div class="os-leiste"><i></i><span>${fertig?"Alles ordentlich":`${dateien.length-S.fertig} ${dateien.length-S.fertig===1?"Datei liegt":"Dateien liegen"} noch herum`}</span></div>
-    </div></div>${fertig?MLD:""}`;
-    if(fertig)return;
-    const f=el.querySelector("#osd"),os=[...el.querySelectorAll(".os-o")];
-    const ablegen=o=>{const k=o.dataset.k;
-      if(dateien[i][1]===k){f.style.pointerEvents="none";
+  const S=d.sp,zahl=k=>S.reihe.slice(0,S.fertig).filter(i=>dateien[i][1]===k).length,NAME=Object.fromEntries(ordner);
+  const welle=()=>OS_WELLEN.findIndex(w=>S.fertig<w.bis);
+  let raf=0,serie=0,zuletztWelle=-1;ctx.beimVerlassen(()=>cancelAnimationFrame(raf));
+  const uhr=()=>{const t=new Date();return`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`};
+  el.innerHTML=kopfText(text)+`<div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm" id="oss">
+      <div class="os-sonne"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div>
+      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz"></span></button>`).join("")}</div>
+      <div class="os-mitte" id="osm"></div>
+      <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr"></span><b class="os-uhr">${uhr()}</b></div>
+    </div></div>${MLD}`;
+  const schirm=el.querySelector("#oss"),mitte=el.querySelector("#osm"),os=[...el.querySelectorAll(".os-o")];
+  const pop=(x,y,t,farbe)=>{const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";if(farbe)p.style.color=farbe;schirm.append(p);setTimeout(()=>p.remove(),900)};
+  const relativ=r=>{const s=schirm.getBoundingClientRect();return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}};
+  const zaehler=()=>{os.forEach(o=>{const n=zahl(o.dataset.k),a=o.querySelector(".os-anz");a.textContent=n||"";a.classList.toggle("da",n>0)});
+    const r=dateien.length-S.fertig;el.querySelector("#osr").textContent=r?`${r} ${r===1?"Datei liegt":"Dateien liegen"} noch herum`:"Alles ordentlich"};
+  const banner=(t)=>{const b=document.createElement("div");b.className="os-banner";b.textContent=t;schirm.append(b);setTimeout(()=>b.remove(),1700)};
+  function naechste(){
+    cancelAnimationFrame(raf);zaehler();
+    if(S.fertig>=dateien.length){mitte.innerHTML=`<div class="os-alles">Alles aufgeräumt!</div>`;schirm.classList.add("os-fertig");return}
+    const w=welle(),W=OS_WELLEN[w],i=S.reihe[S.fertig];
+    if(w!==zuletztWelle){if(zuletztWelle>=0||S.fertig>0)banner(W.name);zuletztWelle=w}
+    mitte.innerHTML=`<div class="os-datei${W.tempo?" faellt":""}" id="osd" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>`;
+    const f=mitte.querySelector("#osd");let y=0,ziehen=null,ueber=null,t0=performance.now(),aus=false;
+    /* Fallen: von oben bis zur Taskleiste in W.tempo Sekunden; beim Ziehen hält die Zeit an */
+    const fall=t=>{if(aus)return;if(!ziehen&&W.tempo){const H=mitte.clientHeight-f.offsetHeight;y=Math.min(H,(t-t0)/1000/W.tempo*H);f.style.top=y+"px";
+        if(y>=H){aus=true;f.classList.add("platt");pop(mitte.offsetLeft+mitte.clientWidth/2,mitte.clientHeight-10,"Zu spät!","#c23b2e");serie=0;
+          setTimeout(()=>{if(f.isConnected)naechste()},650);return}}
+      else if(ziehen)t0+=16;
+      raf=requestAnimationFrame(fall)};
+    if(W.tempo){f.style.top="0px";raf=requestAnimationFrame(fall)}
+    const ablegen=o=>{if(aus)return;const k=o.dataset.k,ziel=relativ(o.getBoundingClientRect());
+      if(dateien[i][1]===k){aus=true;cancelAnimationFrame(raf);f.style.pointerEvents="none";
         const a=f.getBoundingClientRect(),b=o.getBoundingClientRect();
-        f.style.transition="transform .45s cubic-bezier(.5,0,.6,1),opacity .45s";f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.45-(a.top+a.height/2)}px) scale(.2)`;f.style.opacity=".2";
-        o.classList.add("schluckt");S.fertig++;ctx.speichern();
-        setTimeout(()=>{zeichne();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},480)}
-      else{ctx.fehler();f.classList.remove("nein");o.classList.remove("nein");void f.offsetWidth;f.classList.add("nein");o.classList.add("nein");
-        f.style.transform="";meldung(el,false,`<b>${esc(dateien[i][0].split(".").pop())}</b> gehört nicht in „${esc(o.querySelector(".os-on").textContent)}“. Schau auf das Ende des Namens.`)}};
+        f.style.transition="transform .38s cubic-bezier(.5,0,.6,1),opacity .38s";f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.4-(a.top+a.height/2)}px) scale(.15) rotate(-20deg)`;f.style.opacity=".2";
+        o.classList.remove("schluckt");void o.offsetWidth;o.classList.add("schluckt");serie++;
+        pop(ziel.x+90,ziel.y+4,serie>=3?`${serie}× in Folge!`:agZufallOS(OS_JUBEL),serie>=3?"#d98a00":"#0f7a5f");
+        S.fertig++;ctx.speichern();el.querySelector(".mld").className="mld";el.querySelector(".mld").innerHTML="";
+        setTimeout(()=>{naechste();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},400)}
+      else{ctx.fehler();serie=0;
+        [f,o].forEach(x=>{x.classList.remove("nein");void x.offsetWidth;x.classList.add("nein")});
+        schirm.classList.remove("blitz");void schirm.offsetWidth;schirm.classList.add("blitz");
+        pop(ziel.x+80,ziel.y+4,"Nein!","#c23b2e");
+        const e=dateien[i][0].split(".").pop(),richtig=NAME[dateien[i][1]];
+        f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform="";
+        meldung(el,false,`<b>.${esc(e)}</b> ist nicht „${esc(NAME[k])}“. Schau auf das Ende des Namens.`)}};
     os.forEach(o=>o.onclick=()=>ablegen(o));
-    /* Ziehen mit Maus oder Finger */
-    let start=null,ueber=null;
-    f.onpointerdown=e=>{e.preventDefault();start={x:e.clientX,y:e.clientY};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.style.transition="none"};
-    f.onpointermove=e=>{if(!start)return;f.style.transform=`translate(${e.clientX-start.x}px,${e.clientY-start.y}px) rotate(-3deg)`;
-      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
+    f.onpointerdown=e=>{if(aus)return;e.preventDefault();ziehen={x:e.clientX,y:e.clientY};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.style.transition="none"};
+    f.onpointermove=e=>{if(!ziehen)return;f.style.transform=`translate(${e.clientX-ziehen.x}px,${e.clientY-ziehen.y}px) rotate(-4deg) scale(1.06)`;
+      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10});
       if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}};
-    f.onpointerup=e=>{if(!start)return;const weit=Math.hypot(e.clientX-start.x,e.clientY-start.y);start=null;f.classList.remove("zieht");
+    f.onpointerup=e=>{if(!ziehen)return;ziehen=null;f.classList.remove("zieht");
       if(ueber){const o=ueber;ueber=null;o.classList.remove("offen");ablegen(o)}
-      else{f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform="";if(weit<6)meldung(el,null,"Halte die Maustaste gedrückt und zieh die Datei auf einen Ordner. Oder klick auf den Ordner.")}};
-  };
-  zeichne();
+      else{f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform=""}};
+  }
+  naechste();
   ctx.pruefer=()=>{if(S.fertig>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Räum zuerst alle Dateien ein.");return false};
-  ctx.loesung=()=>{S.fertig=dateien.length;zeichne()};
+  ctx.loesung=()=>{S.fertig=dateien.length;naechste()};
   if(ctx.geloest)schonGeloest(el);
 }}}
+const agZufallOS=a=>a[Math.floor(Math.random()*a.length)];

@@ -202,42 +202,61 @@
 .karte.tipp-leucht{border-color:#F2B705!important;box-shadow:0 0 0 4px color-mix(in srgb,#F2B705 45%,transparent)!important;animation:tipp-puls 1s ease-in-out infinite}
 @keyframes tipp-puls{50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.karte.tipp-leucht{animation:none}}
-/* ---------- Spiel: Dateien in Ordner (ordnerSpiel) – als Laptop-Bildschirm mit Schreibtisch ---------- */
-.os-buehne{position:relative;margin:6px auto 26px;max-width:760px;padding:12px;border-radius:20px 20px 10px 10px;background:#23263a;box-shadow:0 2px 0 #11131f,0 24px 40px -16px rgba(20,22,40,.45);user-select:none;-webkit-user-select:none}
-.os-buehne::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-16px;height:16px;border-radius:0 0 14px 14px;background:linear-gradient(#d9dce6,#b8bccb);box-shadow:0 6px 12px -4px rgba(20,22,40,.35)}
-.os-buehne::before{content:"";position:absolute;left:50%;bottom:-16px;width:90px;height:6px;margin-left:-45px;border-radius:0 0 8px 8px;background:#a5a9b8;z-index:1}
-.os-schirm{position:relative;height:clamp(300px,46vh,380px);border-radius:8px;overflow:hidden;
-  background:radial-gradient(120% 70% at 20% 110%,#9fd3c7 0 38%,transparent 39%),radial-gradient(110% 60% at 85% 115%,#7fb8e8 0 40%,transparent 41%),linear-gradient(180deg,#dcecff,#f5e9ff)}
-.os-ordner{position:absolute;left:14px;top:10px;bottom:38px;display:flex;flex-direction:column;justify-content:space-between;width:104px}
-.os-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:4px;border-radius:10px;cursor:pointer;color:#1f2340;transition:background .15s}
+/* ---------- Spiel: Dateien in Ordner (ordnerSpiel) – Laptop mit Desktop ---------- */
+.os-buehne{position:relative;margin:4px auto 30px;max-width:780px;padding:14px 14px 12px;border-radius:22px 22px 12px 12px;background:linear-gradient(#2a2d44,#1d2033);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 30px 50px -22px rgba(20,22,40,.55);user-select:none;-webkit-user-select:none}
+.os-buehne::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-18px;height:18px;border-radius:2px 2px 18px 18px;background:linear-gradient(#e4e6ee,#b9bdcc 70%,#9fa3b4);box-shadow:0 10px 18px -8px rgba(20,22,40,.45)}
+.os-buehne::before{content:"";position:absolute;left:50%;bottom:-18px;width:110px;height:7px;margin-left:-55px;border-radius:0 0 10px 10px;background:#a9adbd;z-index:1}
+.os-kamera{position:absolute;top:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#3b3f5c}
+.os-schirm{position:relative;height:clamp(310px,47vh,390px);border-radius:8px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(130% 60% at 15% 104%,#8fcfb8 0 36%,transparent 36.5%),radial-gradient(120% 55% at 88% 108%,#6eaee3 0 42%,transparent 42.5%),radial-gradient(150% 70% at 55% 116%,#b7e0cf 0 45%,transparent 45.5%),linear-gradient(180deg,#cfe4ff 0%,#efe6ff 70%)}
+.os-sonne{position:absolute;right:12%;top:12%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff6d6 0 40%,#ffe39a 41% 100%);box-shadow:0 0 50px 10px rgba(255,226,140,.55);z-index:-1}
+.os-wolke{position:absolute;height:22px;border-radius:20px;background:rgba(255,255,255,.85);z-index:-1;animation:os-drift 22s linear infinite alternate}
+.os-wolke::before{content:"";position:absolute;left:14px;top:-12px;width:30px;height:28px;border-radius:50%;background:inherit}
+.os-wolke.w1{width:80px;left:40%;top:16%}.os-wolke.w2{width:56px;left:70%;top:34%;opacity:.7;animation-duration:30s}
+@keyframes os-drift{to{transform:translateX(50px)}}
+.os-ordner{position:absolute;left:12px;top:10px;bottom:40px;display:flex;flex-direction:column;justify-content:space-between;width:104px;z-index:2}
+.os-o{position:relative;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:4px;border-radius:12px;cursor:pointer;color:#1f2340;transition:background .15s,transform .15s}
 .os-o:hover,.os-o.offen{background:rgba(255,255,255,.55)}
-.os-bild{width:66px}.os-bild svg{width:100%;height:auto;display:block;overflow:visible}
+.os-o.offen{transform:scale(1.1)}
+.os-bild{width:66px}.os-bild svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(31,35,64,.18))}
 .os-bild .o-klappe{transform-origin:60px 88px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .os-bild .o-blatt{transition:transform .25s}
-.os-o:hover .o-klappe,.os-o.offen .o-klappe{transform:skewX(-8deg) scaleY(.84)}
-.os-o:hover .o-blatt,.os-o.offen .o-blatt{transform:translateY(-6px)}
-.os-on{font-weight:600;font-size:.85rem;line-height:1.1}
-.os-anz{position:absolute;right:16px;top:0;min-width:20px;height:20px;border-radius:10px;background:#19b48f;color:#fff;font-size:.72rem;font-weight:700;display:grid;place-items:center;padding:0 5px;animation:os-pop .35s cubic-bezier(.2,1.6,.5,1)}
-.os-mitte{position:absolute;left:128px;right:0;top:0;bottom:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.os-datei{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px 8px;border-radius:10px;cursor:grab;touch-action:none;animation:os-rein .5s cubic-bezier(.2,1.3,.5,1);position:relative;z-index:3;background:rgba(255,255,255,.35);outline:2px solid rgba(255,255,255,.8)}
-.os-datei:hover{background:rgba(255,255,255,.6)}
-.os-datei.zieht{cursor:grabbing;background:rgba(255,255,255,.75);box-shadow:0 14px 30px rgba(31,35,64,.25)}
+.os-o:hover .o-klappe,.os-o.offen .o-klappe{transform:skewX(-10deg) scaleY(.8)}
+.os-o:hover .o-blatt,.os-o.offen .o-blatt{transform:translateY(-8px)}
+.os-on{font-weight:600;font-size:.85rem;line-height:1.1;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.os-anz{position:absolute;right:14px;top:0;min-width:20px;height:20px;border-radius:10px;background:#19b48f;color:#fff;font-size:.72rem;font-weight:700;display:none;place-items:center;padding:0 5px}
+.os-anz.da{display:grid;animation:os-pop .35s cubic-bezier(.2,1.6,.5,1)}
+.os-mitte{position:absolute;left:128px;right:16px;top:12px;bottom:42px}
+.os-datei{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px 8px;border-radius:12px;cursor:grab;touch-action:none;z-index:3}
+.os-datei{left:calc(50% - 70px);top:calc(50% - 60px);transform:none;width:140px;animation:os-rein .45s cubic-bezier(.2,1.3,.5,1)}
+.os-datei.faellt{top:0;animation:none}
+.os-datei:hover{background:rgba(255,255,255,.45)}
+.os-datei.zieht{cursor:grabbing;background:rgba(255,255,255,.7);box-shadow:0 16px 34px rgba(31,35,64,.28);z-index:5}
 .os-datei.nein{animation:os-nein .35s}
-.os-dico svg{display:block;width:66px;height:auto;filter:drop-shadow(0 3px 4px rgba(31,35,64,.18))}
-.os-name{font-weight:600;font-size:.95rem;color:#1f2340;background:rgba(255,255,255,.85);padding:1px 8px;border-radius:6px}
-.os-hilfe{min-height:30px;margin:0;font-size:.92rem;text-align:center}
-.os-mitte .mld.msg{padding:5px 14px;border-radius:99px;margin:0;font-size:.92rem;box-shadow:0 4px 12px rgba(31,35,64,.12)}
-.os-alles{font:400 1.7rem/1 var(--serif);color:#0f7a5f;background:rgba(255,255,255,.85);padding:14px 26px;border-radius:14px;animation:os-rein .5s cubic-bezier(.2,1.3,.5,1)}
-.os-leiste{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);font-size:.8rem;font-weight:600;color:#4b4f6b}
-.os-leiste i{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#4a8fe6,#8566e6)}
-.os-o.schluckt .os-bild{animation:os-schluck .45s ease}
+.os-datei.platt{transition:transform .3s,opacity .5s;transform:scaleY(.4) translateY(40px);opacity:0}
+.os-dico svg{display:block;width:62px;height:auto;filter:drop-shadow(0 4px 5px rgba(31,35,64,.2))}
+.os-name{font-weight:600;font-size:.9rem;color:#1f2340;background:rgba(255,255,255,.9);padding:1px 8px;border-radius:6px;white-space:nowrap}
+.os-alles{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font:400 1.8rem/1 var(--serif);color:#0f7a5f;background:rgba(255,255,255,.9);padding:16px 28px;border-radius:16px;white-space:nowrap;animation:os-rein2 .5s cubic-bezier(.2,1.4,.5,1);box-shadow:0 10px 30px rgba(31,35,64,.15)}
+.os-leiste{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);font-size:.8rem;font-weight:600;color:#4b4f6b;z-index:4}
+.os-leiste i{width:18px;height:18px;border-radius:5px}
+.os-start{background:linear-gradient(135deg,#4a8fe6,#8566e6)}.os-app.a1{background:#ffc531}.os-app.a2{background:#19b48f}
+.os-rest{margin-left:8px}.os-uhr{margin-left:auto;font-weight:600}
+.os-pop{position:absolute;z-index:6;font:400 1.6rem/1 var(--serif);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);-webkit-text-stroke:3px #fff;paint-order:stroke fill;animation:os-pophoch .9s ease-out forwards}
+@keyframes os-pophoch{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{transform:translate(-50%,-60%) scale(1.15);opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
+.os-banner{position:absolute;left:50%;top:40%;z-index:7;transform:translate(-50%,-50%);font:400 2rem/1 var(--serif);color:#fff;background:#f2643b;padding:12px 26px;border-radius:14px;white-space:nowrap;box-shadow:0 12px 30px rgba(242,100,59,.35);animation:os-banner 1.7s ease forwards;pointer-events:none}
+@keyframes os-banner{0%{transform:translate(-50%,-50%) scale(.6) rotate(-4deg);opacity:0}15%{transform:translate(-50%,-50%) scale(1.06) rotate(-2deg);opacity:1}25%,80%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.9);opacity:0}}
+.os-schirm.blitz::after{content:"";position:absolute;inset:0;background:rgba(232,70,60,.22);z-index:5;pointer-events:none;animation:os-blitz .35s ease-out forwards}
+@keyframes os-blitz{to{opacity:0}}
+.os-o.schluckt .os-bild{animation:os-schluck .4s ease}
 .os-o.nein .os-bild{animation:os-nein .35s}
-@keyframes os-rein{from{transform:translateY(-30px) scale(.9);opacity:0}}
-@keyframes os-nein{25%{transform:translateX(-7px) rotate(-2deg)}75%{transform:translateX(7px) rotate(2deg)}}
-@keyframes os-schluck{40%{transform:scale(1.18)}}
+.os-buehne+.mld.msg,.os-buehne~.mld.msg{margin-top:26px}
+@keyframes os-rein{from{transform:translateY(-30px) scale(.85);opacity:0}}
+@keyframes os-rein2{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+@keyframes os-nein{25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+@keyframes os-schluck{40%{transform:scale(1.22)}}
 @keyframes os-pop{from{transform:scale(0)}}
-@media (max-width:560px){.os-ordner{width:80px}.os-mitte{left:96px}.os-schirm{height:360px}}
-@media (prefers-reduced-motion:reduce){.os-datei,.os-alles,.os-o .os-bild,.os-anz{animation:none!important}}
+@media (max-width:560px){.os-ordner{width:80px}.os-mitte{left:92px}.os-schirm{height:380px}.os-bild{width:54px}}
+@media (prefers-reduced-motion:reduce){.os-datei,.os-alles,.os-o .os-bild,.os-anz,.os-wolke,.os-pop,.os-banner{animation:none!important}}
 
 /* Spiel-Teile im Agenten-Stil: Text und Merke stehen nicht über dem Spiel. Den Auftrag sagt das Tier, das Merke kommt nach dem Lösen. */
 body.agent.ag-spiel .regel,body.agent.ag-spiel .aha.merke{display:none}
