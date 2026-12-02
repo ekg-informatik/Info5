@@ -2098,6 +2098,132 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .zf-robo{font-size:4rem}.zf-blase{background:#fff;border-radius:16px;padding:8px 14px;font:500 .9rem/1.4 var(--sans);text-align:center;box-shadow:0 6px 16px rgba(31,35,64,.12)}
 .zf-stopp{font:400 1.3rem var(--serif);color:#fff;background:#ff4b3e;padding:6px 16px;border-radius:12px}
 @media (max-width:640px){.du-arena,.mx,.zf-reihe{flex-direction:column}.sa-rolle{width:64px}}
+
+/* ===== Station 6: Fake-Spiele (00-spiele5.js) ===== */
+/* Trick-Stempel */
+.ts6{gap:16px}
+.ts6-handy{width:330px;border-radius:24px;background:#1f2340;padding:10px;box-shadow:0 12px 28px rgba(31,35,64,.25)}
+.ts6-handy.klein{width:260px}
+.ts6-kopf{display:flex;align-items:center;gap:8px;color:#fff;font:600 .85rem var(--sans);padding:2px 6px 8px}.ts6-kopf span{font-size:1.2rem}
+.ts6-msg{position:relative;background:#fff;border-radius:16px;padding:14px 16px;font:500 1.05rem/1.4 var(--sans);min-height:60px}
+.ts6-msg b{color:#c23b2e}
+.ts6-druck{position:absolute;right:-14px;bottom:-16px;font:400 1.15rem var(--serif);color:var(--f);border:3px solid var(--f);border-radius:10px;padding:2px 10px;background:rgba(255,255,255,.92);transform:rotate(-10deg);animation:ts6-stempel .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ts6-stempel{from{transform:rotate(-10deg) scale(2.4);opacity:0}}
+.ts6-stempel{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ts6-s{display:flex;flex-direction:column;align-items:center;gap:1px;width:104px;padding:8px 4px;border:0;border-radius:16px;background:color-mix(in srgb,var(--f) 28%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--f) 70%,#8a91a8);font:600 .8rem var(--sans);color:#1f2340;cursor:pointer;transition:transform .1s}
+.ts6-s span{font-size:1.7rem}.ts6-s:hover{transform:translateY(-3px) rotate(-2deg)}
+/* Fehler-Jagd */
+.fj{flex-direction:row;gap:16px;align-items:center}
+.fj-links{flex:1;display:flex;justify-content:center;min-width:0}
+.fj-liste{width:210px;align-self:stretch;margin:10px 0;background:rgba(255,255,255,.92);border-radius:16px;padding:10px 12px;box-shadow:0 6px 16px rgba(31,35,64,.1);overflow:hidden}
+.fj-lkopf{font:600 .88rem var(--sans);margin-bottom:6px}.fj-lkopf b{color:#c23b2e}
+.fj-liste ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.fj-liste li{font:500 .8rem/1.3 var(--sans);background:#fff1ee;border-left:4px solid #ff6b5e;border-radius:6px;padding:4px 8px}.fj-liste li.neu{animation:ch-rein .35s cubic-bezier(.2,1.4,.5,1)}
+.fj-st{cursor:pointer;border-radius:5px;padding:1px 2px;transition:background .15s}
+.fj-st:hover{background:#fff4c2}
+.fj-st.gefunden{background:#ffe1dc;color:#9b2a20;box-shadow:inset 0 -3px 0 #ff4b3e;cursor:default}
+.fj-fenster{width:min(430px,100%)}.fj-fenster .lw-inhalt{padding:10px 14px 14px}
+.fj-mailkopf{display:flex;gap:10px;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e3e7ef;font:500 .82rem var(--sans)}.fj-mailkopf b{display:block;font-size:.95rem}
+.fj-av{width:36px;height:36px;border-radius:50%;background:#ffe07a;display:grid;place-items:center;font-size:1.2rem;flex:none}
+.fj-text{font:500 .98rem/1.6 var(--sans)}
+.fj-chatbox{background:#e9f5ee;padding:10px;border-radius:8px}.fj-chatbox .ch-b{max-width:100%;font-size:.95rem;line-height:1.55}
+.fj-handy{width:250px;border-radius:28px;background:#1f2340;padding:12px 10px 18px;box-shadow:0 12px 28px rgba(31,35,64,.25)}
+.fj-hkopf{color:#fff;font:600 .82rem var(--sans);text-align:center;padding-bottom:8px}
+.fj-sms{margin:0;background:#e9ecf3;border-radius:16px;padding:10px 12px;font:500 .92rem/1.55 var(--sans)}
+.fj-spiel{width:400px;border-radius:14px;background:#22263f;border:3px solid #7a5af5;box-shadow:0 12px 28px rgba(31,35,64,.3);overflow:hidden}
+.fj-skopf{background:#7a5af5;color:#fff;font:600 .82rem var(--sans);padding:6px 12px}
+.fj-stext{color:#e8eaff;font:500 .95rem/1.6 var(--sans);padding:10px 14px}.fj-spiel .fj-st:hover{background:rgba(255,255,255,.12)}.fj-spiel .fj-st.gefunden{background:#ff6b5e;color:#fff}
+.fj-browser{width:min(440px,100%)}
+.fj-seite{font:500 .9rem var(--sans);color:#9aa0b4;height:150px}
+.fj-browser .lw-inhalt{position:relative;padding:10px}
+.fj-pop{position:absolute;left:30px;right:30px;top:24px;background:#fff;border:3px solid #ff4b3e;border-radius:10px;box-shadow:0 14px 30px rgba(194,59,46,.35);animation:fj-blink 1.4s infinite}
+@keyframes fj-blink{50%{border-color:#ffb347}}
+.fj-popkopf{display:flex;justify-content:space-between;background:#ff4b3e;color:#fff;font:600 .82rem var(--sans);padding:4px 10px}.fj-popkopf i{font-style:normal}
+.fj-poptext{padding:10px 12px;font:500 .92rem/1.55 var(--sans)}
+.fj-post{width:280px;border-radius:16px;background:#fff;box-shadow:0 12px 28px rgba(31,35,64,.18);overflow:hidden}
+.fj-pkopf{display:flex;align-items:center;gap:8px;padding:8px 10px;font:600 .82rem var(--sans)}.fj-pkopf span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(45deg,#ffb347,#e86fa0);font-size:1rem}
+.fj-pbild{height:90px;display:grid;place-items:center;font-size:2.6rem;background:linear-gradient(135deg,#ffe1f0,#e1ecff)}
+.fj-ptext{padding:8px 12px 12px;font:500 .86rem/1.55 var(--sans)}
+/* Echt oder Fake */
+.ef-noti{align-items:stretch;justify-content:flex-start;text-align:left;gap:6px}
+.ef-kopf{display:flex;align-items:center;gap:8px}.ef-kopf b{font:600 .95rem var(--sans)!important}.ef-kopf span{width:34px;height:34px;border-radius:10px;background:#eef1f7;display:grid;place-items:center;font-size:1.2rem}.ef-kopf small{margin-left:auto;color:#9aa0b4;font-weight:500}
+.ef-noti p{margin:4px 0 0;font:500 1.05rem/1.4 var(--sans)}
+.ef .dc-grund{text-align:left}.ef .dc-karte{bottom:auto;min-height:150px;padding:16px 18px}.ef .dc-hinten{bottom:auto;height:150px}.ef{height:auto;min-height:190px}
+/* URL-Detektiv */
+.ud{gap:10px}
+.ud-fenster{width:min(560px,100%)}.ud-fenster .lw-inhalt{padding:0}
+.ud-leiste{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f1f3f8;border-bottom:1px solid #e3e7ef}
+.ud-schloss{font-size:.9rem}
+.ud-url{display:flex;flex-wrap:wrap;background:#fff;border:2px solid #dbe0ea;border-radius:999px;padding:4px 12px}
+.ud-z{border:0;background:none;padding:0 .5px;font:500 1.25rem var(--mono,ui-monospace,monospace);color:#1f2340;cursor:pointer;border-radius:4px}
+.ud-z:hover{background:#fff4c2}
+.ud-z.falsch{background:#ff6b5e;color:#fff;animation:tm-klecks .3s}
+.ud-url.echt{border-color:#19b48f;box-shadow:0 0 0 3px rgba(25,180,143,.25)}
+.ud-seite{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.ud-seite span{font-size:3rem}.ud-seite small{color:#9aa0b4}
+.ud-grund{font:600 .95rem var(--sans);min-height:1.4em;background:rgba(255,255,255,.9);padding:2px 14px;border-radius:999px}.ud-grund:empty{visibility:hidden}
+/* Pop-up-Alarm */
+.pp{padding:0}
+.pp-feld{position:relative;width:100%;height:100%;overflow:hidden;border-radius:12px}
+.pp-seite{position:absolute;inset:6px;display:flex;justify-content:center;align-items:center}
+.pp-hinten{width:420px}.pp-inhalt{padding:14px;font:500 1rem/1.6 var(--sans)}
+.pp-pop{position:absolute;z-index:3;width:240px;background:#fff;border-radius:10px;border:3px solid #ff4b3e;box-shadow:0 14px 30px rgba(31,35,64,.3);animation:pp-rein .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pp-rein{from{transform:scale(.3);opacity:0}}
+.pp-pop.zu{transform:scale(.2);opacity:0;transition:all .25s ease-in}
+.pp-kopf{display:flex;align-items:center;justify-content:space-between;background:#ff4b3e;color:#fff;padding:3px 4px 3px 10px;font:600 .8rem var(--sans)}
+.pp-x{width:20px;height:20px;border:0;border-radius:5px;background:rgba(255,255,255,.3);color:#fff;font:700 .7rem var(--sans);cursor:pointer;padding:0}.pp-x:hover{background:#fff;color:#ff4b3e}
+.pp-pop p{margin:8px 10px;font:500 .9rem var(--sans)}
+.pp-falle{display:block;margin:0 10px 10px;width:calc(100% - 20px);padding:9px;border:0;border-radius:10px;background:linear-gradient(#3dd68c,#19b48f);color:#fff;font:700 1rem var(--sans);cursor:pointer;animation:pp-lock 1s infinite}
+@keyframes pp-lock{50%{transform:scale(1.04)}}
+/* Fakten-Check */
+.fc{flex-direction:row;gap:22px}
+.fc-karte{position:relative;width:260px;padding:16px;border-radius:20px;background:#fff;box-shadow:0 12px 28px rgba(31,35,64,.16);display:flex;flex-direction:column;gap:8px;text-align:center}
+.fc-bild{height:90px;border-radius:12px;background:linear-gradient(135deg,#dff1ff,#ffe9f3);display:grid;place-items:center;font-size:3rem}
+.fc-karte b{font:400 1.12rem/1.3 var(--serif)}
+.fc-stempel{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-12deg);font:400 1.8rem var(--serif);padding:4px 16px;border:4px solid;border-radius:12px;background:rgba(255,255,255,.9);animation:ts6-stempel .35s cubic-bezier(.2,1.6,.4,1)}
+.fc-stempel.echt{color:#0f7a5f;border-color:#19b48f}.fc-stempel.fake{color:#c23b2e;border-color:#ff4b3e}
+.fc-rechts{display:flex;flex-direction:column;gap:6px;width:290px}
+.fc-tool{display:flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:8px 12px;background:#fff;font:600 .9rem var(--sans);cursor:pointer;box-shadow:0 3px 0 #d5d9e4}
+.fc-tool span{font-size:1.2rem}.fc-tool.benutzt{background:#eef1f7;box-shadow:none}
+.fc-erg{display:flex;flex-direction:column;gap:3px}
+.fc-erg span{font:500 .82rem var(--sans);padding:4px 10px;border-radius:8px;animation:ch-rein .3s}
+.fc-erg .gut{background:#e3f6ef;color:#0f5e48}.fc-erg .schlecht{background:#ffe1dc;color:#9b2a20}
+.fc-urteil{display:flex;gap:8px;margin-top:4px}
+.fc-u{flex:1;padding:10px;border:0;border-radius:12px;font:600 .95rem var(--sans);color:#fff;cursor:pointer}.fc-u.fake{background:#ff6b5e}.fc-u.echt{background:#19b48f}.fc-u:disabled{opacity:.35;cursor:default}
+/* Memory */
+.mm6-gitter{display:grid;grid-template-columns:repeat(var(--n),110px);gap:10px}
+.mm6-k{height:90px;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
+.mm6-in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.mm6-k.auf .mm6-in,.mm6-k.weg .mm6-in{transform:rotateY(180deg)}
+.mm6-v,.mm6-r{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;padding:6px;text-align:center}
+.mm6-r{background:linear-gradient(135deg,#7a5af5,#4a8fe6);color:#fff;font-size:1.8rem;box-shadow:0 5px 0 #4b37a8}
+.mm6-v{transform:rotateY(180deg);background:#fff;border:3px solid var(--f);font:600 .82rem/1.25 var(--sans);box-shadow:0 5px 0 var(--f)}
+.mm6-v.wort{font:400 1rem/1.2 var(--serif)}
+.mm6-k.weg .mm6-v{background:color-mix(in srgb,var(--f) 30%,#fff);animation:tm-klecks .35s}
+/* Kettenbrief */
+.kb6{flex-direction:row;gap:24px}
+.kb6-links{display:flex;flex-direction:column;align-items:center;gap:12px}
+.kb6-rechts{width:330px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kb6-frage{font-size:4rem}
+.kb6-zahl{font:500 1rem var(--sans);background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(31,35,64,.1)}.kb6-zahl b{font:400 1.5rem var(--serif);color:#c23b2e}
+.kb6-netz{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-height:190px;overflow:hidden;padding:4px}
+.kb6-netz i{width:10px;height:16px;border-radius:3px;background:#ff9fb8;border:1.5px solid #1f2340;animation:tm-klecks .3s backwards}.kb6-netz i:nth-child(3n){background:#ffe07a}.kb6-netz i:nth-child(3n+1){background:#8fb8ff}.kb6-netz i:nth-child(5n){background:#8fe0a8}
+.kb6-wahl{display:flex;flex-direction:column;gap:8px;align-items:stretch;background:#fff;padding:14px;border-radius:18px;box-shadow:0 8px 20px rgba(31,35,64,.12);text-align:center}
+.kb6-a{padding:10px 14px;border-radius:14px;border:2px solid #dbe0ea;background:#fff;font:600 .95rem var(--sans);cursor:pointer}.kb6-a:hover{border-color:#7a5af5}
+.kb6-stopp{font:400 1.6rem var(--serif);color:#0f7a5f}
+/* Melden */
+.mb{gap:10px}
+.mb-fenster{width:min(440px,100%)}.mb-fenster .lw-inhalt{position:relative;padding:0;background:#f4f7fb;min-height:170px}
+.mb-knopf{border:0;background:rgba(255,255,255,.25);border-radius:8px;font:700 1rem var(--sans);color:#fff;padding:1px 8px;cursor:pointer}
+.lw-kopf .mb-knopf:first-of-type{margin-left:auto}
+.mb-knopf.puls{animation:mb-puls 1.1s infinite}@keyframes mb-puls{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+.mb-menue{position:absolute;right:10px;top:8px;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 12px 28px rgba(31,35,64,.22);animation:ch-rein .25s;min-width:200px;z-index:2}
+.mb-menue b{font:600 .8rem var(--sans);padding:4px 8px;color:#6b6880}
+.mb-menue button{text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font:500 .9rem var(--sans);cursor:pointer}.mb-menue button:hover{background:#f1f3f8}
+.mb-info{margin:4px 10px;font:600 .82rem var(--sans);color:#c23b2e;text-align:center}
+.mb-foto{font:600 .82rem var(--sans);background:#fff;padding:4px 12px;border-radius:999px;box-shadow:0 3px 8px rgba(31,35,64,.1)}
+.os-schirm.blitzweiss::after{content:"";position:absolute;inset:0;background:#fff;z-index:9;animation:mb-blitz .3s ease-out forwards}
+@keyframes mb-blitz{to{opacity:0}}
+@media (max-width:640px){.fj,.fc,.kb6{flex-direction:column}.fj-liste{width:auto}.mm6-gitter{grid-template-columns:repeat(3,96px)}}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2252,7 +2378,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="8325d08d1a";
+const VERSION="4713644773";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -6080,6 +6206,200 @@ function zweiFaktor({titel,punkte=15,merke,auftrag,pw="Mond7!Eis#Bahn",art="Pass
   ctx.loesung=()=>{d.s=3;zeichne()};
 }}}
 
+/* ---------- Fake-Spiele auf dem Laptop (Station 6, seit 03.12.2026) ----------
+   Spielarten: trickStempel, fehlerJagd (Mail, WhatsApp, Pop-up, Spiel-Chat, SMS, Insta), echtFake, urlDetektiv, popupAlarm,
+   faktenCheck, memoryPaare, kettenbrief, meldenBlockieren. Gleiche Regeln wie die anderen Laptop-Spiele. */
+
+/* ===== 1. Trick-Stempel: Nachricht lesen, den passenden Trick-Stempel draufdrücken ===== */
+const FK_TRICKS=[["⏰","Zeitdruck","#ffb347"],["😱","Angst","#ff6b5e"],["🤑","Gier","#19b48f"],["🙈","Neugier","#7a5af5"],["🎭","Falscher Freund","#4a8fe6"]];
+function trickStempel({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
+  const fertig=()=>d.r>=runden.length;
+  const zeichne=()=>{const [text,von,ico]=runden[d.r]||[];
+    el.innerHTML=laptop(`<div class="kb-feld ts6">${fertig()?"":`<div class="ts6-handy"><div class="ts6-kopf"><span>${ico||"❓"}</span><b>${esc(von||"Unbekannt")}</b></div><div class="ts6-msg" id="tsm">${text}</div></div>
+      <div class="ts6-stempel">${FK_TRICKS.map(([i,t,f],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span>${t}</button>`).join("")}</div>`}</div>`,{leiste:"Trick-Stempel",fort:[d.r,runden.length]});
+    if(fertig()){tfFertig(el,"Alle Tricks entlarvt! 🕵️");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".ts6-s").forEach(b=>b.onclick=()=>{if(warte)return;const k=+b.dataset.k;
+      if(k===runden[d.r][3]){warte=true;const m=el.querySelector("#tsm"),[i,t,f]=FK_TRICKS[k];m.insertAdjacentHTML("beforeend",`<div class="ts6-druck" style="--f:${f}">${i} ${t}</div>`);fx.jubel(b,"Entlarvt!");
+        d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1500)}
+      else{ctx.fehler();fx.nein(b,"Anderer Trick!")}})};
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Drück auf jede Nachricht den passenden Stempel.");return false};
+  ctx.loesung=()=>{d.r=runden.length;zeichne()};
+}}}
+
+/* ===== 2. Fehler-Jagd: verdächtige Stellen in einer echten Oberfläche anklicken ===== */
+function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.an=d.an||[];
+  const ziel=teile.filter(t=>t[1]).length;
+  const span=([t],i)=>`<span class="fj-st${d.an.includes(i)?" gefunden":""}" data-i="${i}">${t}</span>`;
+  const text=teile.map(span).join(" ");
+  const ansicht={
+    mail:()=>lpFenster("Posteingang","📧",`<div class="fj-mailkopf"><span class="fj-av">${kopf.av||"🛒"}</span><div>${kopf.von?span([kopf.von],-1).replace('data-i="-1"',""):""}<b>${kopf.betreff||""}</b></div></div><div class="fj-text">${text}</div>`,{cls:"auf fj-fenster",farbe:"#4a8fe6"}),
+    chat:()=>lpFenster(kopf.von||"+49 1577 …","💬",`<div class="fj-chatbox"><p class="ch-b du">${text}</p></div>`,{cls:"auf fj-fenster",farbe:"#19b48f"}),
+    sms:()=>`<div class="fj-handy"><div class="fj-hkopf">${kopf.von||"Unbekannt"}</div><p class="fj-sms">${text}</p></div>`,
+    spiel:()=>`<div class="fj-spiel"><div class="fj-skopf">🎮 Spiel-Chat · ${kopf.von||"Spieler123"}</div><div class="fj-stext">${text}</div></div>`,
+    popup:()=>`<div class="fj-browser">${lpFenster("Browser","🌐",`<div class="fj-seite">🐶 Lustige Hunde-Videos …</div><div class="fj-pop"><div class="fj-popkopf">${kopf.titel||"Systemmeldung"}<i>✕</i></div><div class="fj-poptext">${text}</div></div>`,{cls:"auf fj-fenster",farbe:"#6b7390"})}</div>`,
+    insta:()=>`<div class="fj-post"><div class="fj-pkopf"><span>${kopf.av||"🎁"}</span><b>${kopf.von||"gewinn_spiel_official"}</b></div><div class="fj-pbild">${kopf.bild||"📱"}</div><div class="fj-ptext">${text}</div></div>`}[skin];
+  const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld fj fjs-${skin}"><div class="fj-links">${ansicht()}</div>
+      <div class="fj-liste"><div class="fj-lkopf">🔍 Verdächtig: <b id="fjz">${d.an.length}/${ziel}</b></div><ul>${d.an.map(i=>`<li>${teile[i][2]||""}</li>`).join("")}</ul></div></div>`,{leiste:"Fehler-Jagd"});
+    if(d.an.length>=ziel)tfFertig(el,"Alles entlarvt! 🚩");
+    const fx=lpFx(el);
+    el.querySelectorAll(".fj-st[data-i]").forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(d.an.includes(i)||d.an.length>=ziel)return;
+      if(teile[i][1]){d.an.push(i);ctx.speichern();s.classList.add("gefunden");fx.popAn(s,"🚩","#c23b2e",0,-16);
+        el.querySelector("#fjz").textContent=`${d.an.length}/${ziel}`;const ul=el.querySelector(".fj-liste ul");ul.insertAdjacentHTML("beforeend",`<li class="neu">${teile[i][2]||""}</li>`);
+        if(d.an.length>=ziel){setTimeout(()=>tfFertig(el,"Alles entlarvt! 🚩"),700);ctx.geschafft(punkte)}}
+      else{ctx.fehler();fx.nein(s,"Das ist normal");}})};
+  zeichne();
+  ctx.pruefer=()=>{if(d.an.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} verdächtigen Stellen.`);return false};
+  ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
+}}}
+
+/* ===== 3. Echt oder Fake: Benachrichtigung wischen 🚩 / ✅ ===== */
+function echtFake({titel,punkte=10,merke,auftrag,karten,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
+  const fertig=()=>d.i>=karten.length;
+  const zeichne=()=>{const [ico,von,text]=karten[d.i]||[];
+    el.innerHTML=laptop(`<div class="kb-feld dc">
+      <button class="dc-knopf schwach" data-w="0"><span>🚩</span>Fake</button>
+      <div class="dc-stapel ef">${fertig()?"":`<div class="dc-karte ef-noti" id="dck"><div class="ef-kopf"><span>${ico}</span><b>${esc(von)}</b><small>jetzt</small></div><p>${text}</p><div class="dc-grund" id="dcg"></div></div><div class="dc-hinten"></div>`}</div>
+      <button class="dc-knopf stark" data-w="1"><span>✅</span>echt</button></div>`,{leiste:"Echt oder Fake",fort:[d.i,karten.length]});
+    if(fertig()){tfFertig(el,"Alle geprüft! 🔍");return}
+    el.querySelectorAll(".dc-knopf").forEach(b=>b.onclick=()=>wahl(+b.dataset.w))};
+  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],ok=(w===1)===k[3],c=el.querySelector("#dck"),fx=lpFx(el);el.querySelector("#dcg").innerHTML=k[4]||"";
+    if(ok){warte=true;c.classList.add(w?"rechts":"links");fx.popAn(c,w?"Echt ✓":"Fake erkannt! 🚩",w?"#0f7a5f":"#c23b2e",0,-60);d.i++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1100)}
+    else{ctx.fehler();fx.wackel(c);agentSag(k[3]?"Das ist echt – der Absender ist bekannt.":"Vorsicht, das ist Fake!","oops")}};
+  const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Nachrichten.");return false};
+  ctx.loesung=()=>{d.i=karten.length;zeichne()};
+}}}
+
+/* ===== 4. URL-Detektiv: in der Adresszeile die falsche Stelle anklicken – oder „Alles echt“ ===== */
+function urlDetektiv({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
+  const fertig=()=>d.r>=runden.length;
+  const zeichne=()=>{const [url,von,bis,grund,logo]=runden[d.r]||[];
+    el.innerHTML=laptop(`<div class="kb-feld ud">${fertig()?"":lpFenster("Browser","🌐",`<div class="ud-leiste"><span class="ud-schloss">🔒</span><div class="ud-url">${[...url].map((c,i)=>`<button class="ud-z" data-i="${i}">${esc(c)}</button>`).join("")}</div></div>
+        <div class="ud-seite"><span>${logo||"🌐"}</span><small>Seite wird geladen …</small></div>`,{cls:"auf ud-fenster",farbe:"#6b7390"})}
+      ${fertig()?"":`<button class="btn ud-echt" id="ude">✅ Alles echt</button><div class="ud-grund" id="udg"></div>`}</div>`,{leiste:"URL-Detektiv",fort:[d.r,runden.length]});
+    if(fertig()){tfFertig(el,"Adress-Profi! 🔎");return}
+    const fx=lpFx(el),weiter=()=>{d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1800)};
+    el.querySelectorAll(".ud-z").forEach(b=>b.onclick=()=>{if(warte)return;const i=+b.dataset.i;
+      if(von!=null&&i>=von&&i<bis){warte=true;el.querySelectorAll(".ud-z").forEach((z,k)=>{if(k>=von&&k<bis)z.classList.add("falsch")});el.querySelector("#udg").innerHTML="🚩 "+grund;fx.jubel(b,"Erwischt!");weiter()}
+      else{ctx.fehler();fx.nein(b,von==null?"Hier ist alles okay":"Schau woanders!")}});
+    el.querySelector("#ude").onclick=()=>{if(warte)return;if(von==null){warte=true;el.querySelector(".ud-url").classList.add("echt");el.querySelector("#udg").innerHTML="✅ "+grund;fx.jubel(el.querySelector(".ud-url"),"Echt!");weiter()}
+      else{ctx.fehler();fx.nein(el.querySelector("#ude"),"Da stimmt was nicht!")}}};
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Adressen.");return false};
+  ctx.loesung=()=>{d.r=runden.length;zeichne()};
+}}}
+
+/* ===== 5. Pop-up-Alarm: Fenster mit ✕ schließen – nie auf den großen Knopf! ===== */
+const FK_POPS=[["⚠️ VIRUS GEFUNDEN!","Dein PC hat 37 Viren!","Jetzt reinigen"],["🎁 GEWONNEN!","Du bist der 1.000.000. Besucher!","Gewinn abholen"],["📱 iPhone gratis","Nur heute für dich!","Jetzt sichern"],["💎 10.000 Robux","Klick schnell!","Robux holen"],["🔊 Treiber fehlt","Video kann nicht starten.","Herunterladen"],["❤️ Jemand mag dich","Wer? Finde es heraus!","Anschauen"]];
+function popupAlarm({titel,punkte=15,merke,auftrag,ziel=10,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;let aus=false,tim=0,nr=0;
+  el.innerHTML=laptop(`<div class="kb-feld pp"><div class="pp-feld" id="ppf"><div class="pp-seite">${lpFenster("Hausaufgaben-Hilfe","🌐",`<div class="pp-inhalt">📚 Mathe: 7 × 8 = ?<br>🧮 Tipp: Zähl in Achter-Schritten …</div>`,{cls:"auf pp-hinten",farbe:"#6b7390"})}</div>
+    <div class="ar-zahl" id="ppz">✕ <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div></div></div>`,{leiste:"Pop-up-Alarm"});
+  const F=el.querySelector("#ppf"),fx=lpFx(el);
+  const zahl=()=>{const z=el.querySelector("#ppz b");z.textContent=Math.min(d.n,ziel);fx.hopp(z.parentNode)};
+  const neu=()=>{if(aus||F.querySelectorAll(".pp-pop").length>=3)return;const [t,txt,k]=FK_POPS[nr++%FK_POPS.length],p=document.createElement("div");p.className="pp-pop";
+    const B=F.clientWidth,H=F.clientHeight;p.style.left=(10+Math.random()*(B-250))+"px";p.style.top=(10+Math.random()*(H-150))+"px";
+    p.innerHTML=`<div class="pp-kopf"><b>${t}</b><button class="pp-x" aria-label="Schließen">✕</button></div><p>${txt}</p><button class="pp-falle">${k}</button>`;F.append(p);
+    p.querySelector(".pp-x").onclick=()=>{if(aus)return;p.classList.add("zu");fx.popAn(p.querySelector(".pp-x"),lpZuf(["Zu!","Weg!","Tschüss!"]),"#0f7a5f",0,-10);setTimeout(()=>p.remove(),250);
+      d.n++;ctx.speichern();zahl();if(d.n>=ziel){ende();ctx.geschafft(punkte)}};
+    p.querySelector(".pp-falle").onclick=()=>{if(aus)return;ctx.fehler();fx.nein(p,"Falle!");agentSag("Nie auf den großen Knopf – nur auf ✕!","oops")}};
+  const takt=()=>{if(aus)return;neu();tim=setTimeout(takt,Math.max(700,1500-d.n*70))};
+  const ende=()=>{aus=true;clearTimeout(tim);F.querySelectorAll(".pp-pop").forEach(p=>p.remove());tfFertig(el,"Alles zu! 🧹")};
+  ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim)});
+  if(d.n>=ziel)ende();else tim=setTimeout(takt,500);
+  ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Schließ die Pop-ups mit ✕.");return false};
+  ctx.loesung=()=>{d.n=ziel;ende()};
+}}}
+
+/* ===== 6. Fakten-Check: Meldung prüfen mit Werkzeugen (Wer schreibt? Berichten andere?), dann urteilen ===== */
+function faktenCheck({titel,punkte=15,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let w1=false,w2=false,warte=false;
+  const fertig=()=>d.r>=runden.length;
+  const zeichne=()=>{const r=runden[d.r]||{};w1=w2=false;
+    el.innerHTML=laptop(`<div class="kb-feld fc">${fertig()?"":`<div class="fc-karte" id="fck"><div class="fc-bild">${r.bild}</div><b>${r.titel}</b></div>
+      <div class="fc-rechts"><button class="fc-tool" id="fct1"><span>🔍</span>Wer schreibt das?</button><div class="fc-erg" id="fce1"></div>
+        <button class="fc-tool" id="fct2"><span>🌐</span>Berichten andere darüber?</button><div class="fc-erg" id="fce2"></div>
+        <div class="fc-urteil"><button class="fc-u fake" data-w="0" disabled>🚩 Fake</button><button class="fc-u echt" data-w="1" disabled>✅ Stimmt</button></div></div>`}</div>`,{leiste:"Fakten-Check",fort:[d.r,runden.length]});
+    if(fertig()){tfFertig(el,"Fakten-Profi! 📰");return}
+    const fx=lpFx(el),frei=()=>{if(w1&&w2)el.querySelectorAll(".fc-u").forEach(b=>b.disabled=false)};
+    el.querySelector("#fct1").onclick=e=>{w1=true;e.currentTarget.classList.add("benutzt");el.querySelector("#fce1").innerHTML=`<span class="${r.echt?"gut":"schlecht"}">${r.quelle}</span>`;frei()};
+    el.querySelector("#fct2").onclick=e=>{w2=true;e.currentTarget.classList.add("benutzt");el.querySelector("#fce2").innerHTML=r.andere.length?r.andere.map(a=>`<span class="gut">📰 ${a}</span>`).join(""):`<span class="schlecht">Keine Treffer – niemand sonst berichtet das.</span>`;frei()};
+    el.querySelectorAll(".fc-u").forEach(b=>b.onclick=()=>{if(warte)return;const w=+b.dataset.w;
+      if((w===1)===r.echt){warte=true;el.querySelector("#fck").insertAdjacentHTML("beforeend",`<div class="fc-stempel ${r.echt?"echt":"fake"}">${r.echt?"✅ STIMMT":"🚩 FAKE"}</div>`);fx.jubel(b,"Richtig geprüft!");
+        d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1700)}
+      else{ctx.fehler();fx.nein(b,"Schau auf die Werkzeuge!")}})};
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung mit beiden Werkzeugen.");return false};
+  ctx.loesung=()=>{d.r=runden.length;zeichne()};
+}}}
+
+/* ===== 7. Memory: Wort und Bedeutung finden ===== */
+function memoryPaare({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
+  if(!d.mix){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;ctx.speichern()}
+  const FARB=["#ff9fb8","#ffbf7a","#8fe0a8","#8fb8ff","#c3a6ff","#ffe07a"];let offen=[],sperr=false;
+  el.innerHTML=laptop(`<div class="kb-feld mm6"><div class="mm6-gitter" style="--n:${Math.ceil(d.mix.length/2)}">${d.mix.map(([p,s],k)=>`<button class="mm6-k${d.ok.includes(p)?" weg":""}" data-k="${k}"><div class="mm6-in"><div class="mm6-v ${s?"txt":"wort"}" style="--f:${FARB[p%FARB.length]}">${paare[p][s]}</div><div class="mm6-r">❓</div></div></button>`).join("")}</div></div>`,{leiste:"Memory",fort:[d.ok.length,paare.length]});
+  const fx=lpFx(el);if(d.ok.length>=paare.length)tfFertig(el,"Alle Paare! 🧠");
+  el.querySelectorAll(".mm6-k").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,[p]=d.mix[k];if(sperr||d.ok.includes(p)||offen.includes(k))return;b.classList.add("auf");offen.push(k);
+    if(offen.length===2){const [a,c]=offen.map(x=>d.mix[x]);sperr=true;
+      if(a[0]===c[0]){setTimeout(()=>{d.ok.push(a[0]);ctx.speichern();offen.forEach(x=>el.querySelector(`.mm6-k[data-k="${x}"]`).classList.add("weg"));fx.jubel(b,"Paar!");offen=[];sperr=false;
+        const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.ok.length,paare.length);if(d.ok.length>=paare.length){setTimeout(()=>tfFertig(el,"Alle Paare! 🧠"),500);ctx.geschafft(punkte)}},500)}
+      else setTimeout(()=>{offen.forEach(x=>el.querySelector(`.mm6-k[data-k="${x}"]`).classList.remove("auf"));offen=[];sperr=false},1100)}});
+  ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Paare.");return false};
+  ctx.loesung=()=>{d.ok=paare.map((p,i)=>i);ctx.speichern()};
+}}}
+
+/* ===== 8. Kettenbrief: Was passiert, wenn alle weiterschicken? Dann stoppen. ===== */
+function kettenbrief({titel,punkte=10,merke,auftrag,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.st=d.st||0;
+  const ZAHL=[1,15,225,3375,50625];
+  const zeichne=()=>{const s=d.st;
+    const handys=s===0?"":`<div class="kb6-netz">${Array.from({length:Math.min(ZAHL[Math.min(s,4)],225)},(_,i)=>`<i style="animation-delay:${(i%40)*12}ms"></i>`).join("")}</div>`;
+    el.innerHTML=laptop(`<div class="kb-feld kb6"><div class="kb6-links"><div class="ts6-handy klein"><div class="ts6-kopf"><span>👻</span><b>Unbekannt</b></div><div class="ts6-msg">Schick das an <b>15 Leute</b>, sonst passiert dir heute Nacht etwas Schlimmes!!! 👻👻</div></div>
+        ${s<5?`<button class="btn" id="kbw">${s===0?"Was, wenn alle weiterschicken?":s<4?"Nächste Runde ➜":"Und jetzt?"}</button>`:""}</div>
+      <div class="kb6-rechts">${s===0?`<div class="kb6-frage">🤔</div>`:s<5?`<div class="kb6-zahl"><b>${ZAHL[Math.min(s,4)].toLocaleString("de-DE")}</b> Handys mit Angst 😱</div>${handys}`
+        :s===5?`<div class="kb6-wahl"><b>Was machst du?</b><button class="kb6-a" data-w="0">📤 An 15 weiterleiten</button><button class="kb6-a" data-w="1">🗑️ Löschen &amp; Erwachsenen zeigen</button></div>`
+        :`<div class="kb6-wahl"><div class="kb6-stopp">✂️ Kette gestoppt!</div><small>Kettenbriefe sind immer erfunden. Es passiert nichts.</small></div>`}</div></div>`,{leiste:"Kettenbrief",fort:[Math.min(s,5),5]});
+    const fx=lpFx(el);const b=el.querySelector("#kbw");if(b)b.onclick=()=>{d.st++;ctx.speichern();zeichne();if(d.st===4)fx.banner("Halb Duisburg hat Angst! 😱")};
+    el.querySelectorAll(".kb6-a").forEach(a=>a.onclick=()=>{if(a.dataset.w==="1"){d.st=6;ctx.speichern();zeichne();lpFx(el).banner("Kette gestoppt! ✂️");ctx.geschafft(punkte)}
+      else{ctx.fehler();fx.nein(a,"Dann geht es weiter!")}})};
+  zeichne();
+  ctx.pruefer=()=>{if(d.st>=6){ctx.geschafft(punkte);return true}meldung(el,false,"Schau dir an, was passiert – und stopp die Kette.");return false};
+  ctx.loesung=()=>{d.st=6;zeichne()};
+}}}
+
+/* ===== 9. Melden & Blockieren: Beweis-Screenshot, Melden, Grund, Blockieren ===== */
+function meldenBlockieren({titel,punkte=10,merke,auftrag,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;
+  const HIN=["Mach zuerst einen <b>Screenshot</b> 📸 als Beweis","Öffne das Menü <b>⋮</b>","Wähle <b>Melden</b>","Warum meldest du?","Jetzt noch <b>blockieren</b>","Geschafft!"];
+  const zeichne=()=>{const s=d.s;
+    const menue=s===2?`<div class="mb-menue"><button data-m="x">🔇 Stummschalten</button><button data-m="melden">🚩 Melden</button><button data-m="x">🗑️ Chat löschen</button></div>`
+      :s===3?`<div class="mb-menue"><b>Grund:</b><button data-m="x">Ich mag die Person nicht</button><button data-m="grund">Betrug / Spam</button><button data-m="x">Aus Versehen</button></div>`
+      :s===4?`<div class="mb-menue"><b>Kontakt blockieren?</b><button data-m="block">⛔ Ja, blockieren</button><button data-m="x">Nein</button></div>`:"";
+    el.innerHTML=laptop(`<div class="kb-feld mb"><div class="pa-info">${HIN[s]}</div>
+      ${lpFenster("+49 1577 2…","💬",`<div class="ch-verlauf"><p class="ch-b du">Hey 😊 ich bin ein Talentscout! Schick mir Fotos von dir und deine Adresse, dann wirst du berühmt!!</p>${s>=5?'<p class="mb-info">⛔ Du hast diesen Kontakt blockiert und gemeldet.</p>':""}</div>${menue}`,{cls:"auf mb-fenster",farbe:"#19b48f"})
+        .replace('<i class="lw-kn">',`<button class="mb-knopf${s===0?" puls":""}" id="mbs" title="Screenshot">📸</button><button class="mb-knopf${s===1?" puls":""}" id="mbm" title="Menü">⋮</button><i class="lw-kn">`)}
+      ${d.foto?`<div class="mb-foto">📸 Beweis gespeichert</div>`:""}</div>`,{leiste:"Melden",fort:[Math.min(s,5),5]});
+    const fx=lpFx(el),falsch=(e,t)=>{ctx.fehler();fx.nein(e,t)};
+    el.querySelector("#mbs").onclick=e=>{if(s===0){d.foto=true;d.s=1;ctx.speichern();fx.schirm.classList.add("blitzweiss");setTimeout(()=>{fx.schirm.classList.remove("blitzweiss");zeichne()},300)}else if(s>0&&!d.foto)falsch(e.currentTarget,"Schon erledigt")};
+    el.querySelector("#mbm").onclick=e=>{if(s===1){d.s=2;ctx.speichern();zeichne()}else if(s===0)falsch(e.currentTarget,"Erst 📸!")};
+    el.querySelectorAll(".mb-menue button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+      if(s===2&&m==="melden"||s===3&&m==="grund"){d.s++;ctx.speichern();zeichne()}
+      else if(s===4&&m==="block"){d.s=5;ctx.speichern();zeichne();lpFx(el).banner("Blockiert! ⛔");ctx.geschafft(punkte)}
+      else falsch(b,"Nicht das!")});
+    if(s>=5)tfFertig(el,"Gemeldet & blockiert! ⛔")};
+  zeichne();
+  ctx.pruefer=()=>{if(d.s>=5){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte: Screenshot, Melden, Blockieren.");return false};
+  ctx.loesung=()=>{d.s=5;d.foto=true;zeichne()};
+}}}
+
 /* Station 1 · Maus & Tastatur – der Einstieg: sicher klicken, ziehen, tippen, kopieren */
 station({
   id:"maus",nr:1,ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
@@ -6784,65 +7104,98 @@ station({
   ],
 });
 
-/* Station 6 · Echt oder Fake? – Phishing, Fake-Gewinne, Kettenbriefe, Falschmeldungen */
+/* Station 6 · Echt oder Fake? – Phishing, Fake-Gewinne, Kettenbriefe, Falschmeldungen
+   Seit 03.12.2026 als Laptop-Spiele (00-spiele5.js), 21 Teile.
+   Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
+{
+/* URL-Runde: falsche Stelle als Text angeben, die Position wird ausgerechnet */
+const u=(url,teil,grund,logo)=>{if(!teil)return[url,null,null,grund,logo];const i=url.indexOf(teil);return[url,i,i+teil.length,grund,logo]};
 station({
   id:"fake",nr:6,ico:"🎣",titel:"Echt oder Fake?",kapitel:"netz",
   kurz:"Betrüger-Tricks erkennen: falsche Mails, Gewinne und Meldungen",
   klp:"Informatik, Mensch und Gesellschaft: Gefahren im Netz erkennen (Phishing, Betrug), Informationen und Quellen kritisch bewerten (Medienkompetenzrahmen NRW 2.3, 4.4)",
   schritte:[
-    paare({titel:"Die Tricks der Betrüger",punkte:10,text:"Betrüger spielen mit deinen Gefühlen. Welcher Trick steckt hinter welchem Satz?",
-      paare:[["⏰ Zeitdruck","„Nur noch 5 Minuten gültig!“"],["😱 Angst","„Dein Konto wird gelöscht!“"],["🤑 Gier","„Gratis-Handy für dich!“"],["🙈 Neugier","„Bist du das auf dem Video? 😂“"],["🎭 Falscher Freund","„Ich bin's, neue Nummer. Schick mir Geld!“"]],
+    trickStempel({titel:"Die Tricks der Betrüger",punkte:10,auftrag:"Welcher Trick steckt dahinter? Drück den Stempel drauf!",
+      runden:[["Nur noch <b>5 Minuten</b> gültig! Schnell!","Gewinn-Service","🎁",0],["Dein Konto wird <b>GELÖSCHT</b>!!!","Sicherheit","⚠️",1],["<b>Gratis-Handy</b> für dich! 📱","Super-Deals","🤑",2],
+        ["Bist du das auf dem Video? 😂 bit.ly/x7k","Unbekannt","❓",3],["Ich bin's, Mama! Neue Nummer. Schick mir Geld!","+49 1577 …","📱",4],["Wer jetzt klickt, bekommt <b>1000 V-Bucks</b>!","Fortnite-Gratis","🎮",2]],
       merke:"Wer die Tricks kennt, fällt nicht drauf rein. <b>Zeitdruck, Angst und Geschenke = Alarm.</b>"}),
-    fehlerSuche({titel:"Die falsche E-Mail",punkte:15,art:"📧 E-Mail",
-      text:"Diese E-Mail ist ein Betrug (man sagt <b>Phishing</b> – „Passwort-Angeln“). Finde die 5 verdächtigen Stellen!",
-      kopf:"<b>Betreff:</b> Letzte Warnung!!!",
-      teile:[["Von: sicherheit@amaz0n-hilfe.ru",true,"Schau genau: eine Null statt o, und .ru ist eine Adresse aus Russland."],["Liebe Kundin, lieber Kunde,"],["Ihr Konto wurde GESPERRT!!!",true,"Angst machen ist ein typischer Trick."],["Klicken Sie SOFORT hier:",true,"Zeitdruck: Du sollst nicht nachdenken."],["www.amaz0n-login.ru",true,"Falsche Adresse – die echte heißt amazon.de."],["und geben Sie Ihr Passwort ein.",true,"Echte Firmen fragen nie per E-Mail nach deinem Passwort."],["Vielen Dank, Ihr Kundenteam"]],
+    fehlerJagd({titel:"Die falsche E-Mail",punkte:15,skin:"mail",auftrag:"Diese E-Mail ist Betrug. Finde die 5 verdächtigen Stellen!",
+      kopf:{av:"🛒",betreff:"Letzte Warnung!!!"},
+      teile:[["Von: sicherheit@amaz0n-hilfe.ru",true,"Absender: Null statt o, und .ru statt .de"],["Liebe Kundin, lieber Kunde,"],["Ihr Konto wurde GESPERRT!!!",true,"Angst machen"],["Klicken Sie SOFORT hier:",true,"Zeitdruck"],["www.amaz0n-login.ru",true,"Falsche Adresse"],["und geben Sie Ihr Passwort ein.",true,"Fragt nach dem Passwort"],["Vielen Dank, Ihr Kundenteam"]],
       merke:"Echte Firmen fragen <b>nie</b> per E-Mail nach deinem Passwort."}),
-    fehlerSuche({titel:"Das Gewinnspiel",punkte:15,art:"💬 WhatsApp · Unbekannte Nummer",
-      text:"Diese Nachricht kommt von einer unbekannten Nummer. Finde die 5 verdächtigen Stellen!",
-      teile:[["🎉 Glückwunsch!"],["Du hast ein Handy gewonnen!",true,"Du hast an keinem Gewinnspiel mitgemacht – wie kannst du gewinnen?"],["Du bist unser 1.000.000. Besucher.",true,"Diesen Satz bekommen Millionen Menschen."],["Gib schnell deinen Namen, deine Adresse und deine Handynummer ein.",true,"Betrüger sammeln deine Daten."],["Nur noch 5 Minuten gültig!",true,"Zeitdruck!"],["Schick die Nachricht an 10 Freunde, sonst verfällt der Gewinn.",true,"So verbreiten sich Betrüger-Nachrichten wie ein Virus."]]}),
-    sortieren({titel:"Echt oder Fake?",punkte:10,text:"Welche Nachrichten sind wahrscheinlich echt, welche sind Fake?",
-      toepfe:[["e","Wahrscheinlich echt","✅"],["f","Fake – Vorsicht!","🚩"]],
-      karten:[["Mama: Kommst du um 6 zum Essen?","👩","e"],["Unbekannt: Du hast 1000 V-Bucks gewonnen! Klick hier","🎮","f"],["IServ: Neue Aufgabe in Mathe","🏫","e"],["Unbekannt: Hallo, ich bin dein Cousin, neue Nummer. Kannst du mir Geld schicken?","💸","f"],["Unbekannt: Schick das an 20 Leute, sonst passiert heute Nacht etwas Schlimmes!","👻","f"],["Trainer: Training fällt heute aus","⚽","e"]],
+    echtFake({titel:"Echt oder Fake?",punkte:10,auftrag:"Echt oder Fake? Entscheide schnell!",
+      karten:[["👩","Mama","Kommst du um 6 zum Essen?",true,"Mama kennst du."],["🎮","Unbekannt","Du hast 1000 V-Bucks gewonnen! Klick hier",false,"Gewinn ohne Mitmachen = Fake."],["🏫","IServ","Neue Aufgabe in Mathe",true,"Das Schulsystem kennst du."],
+        ["💸","Unbekannt","Hallo, ich bin dein Cousin, neue Nummer. Schick mir Geld!",false,"Falscher Freund – frag nach!"],["👻","Unbekannt","Schick das an 20 Leute, sonst passiert heute Nacht was!",false,"Kettenbrief – immer erfunden."],["⚽","Trainer","Training fällt heute aus",true,"Dein Trainer, ganz normal."]],
       merke:"Bei Unbekannten, Gewinnen und Drohungen gilt: <b>nicht klicken, nicht antworten, Erwachsenen zeigen.</b>"}),
-    auswaehlen({titel:"Gefälschte Adressen",punkte:10,text:"Betrüger bauen falsche Webseiten, die fast echt aussehen. Welche Adressen sind <b>gefälscht</b>? Tippe sie an.",
-      karten:[["www.google.de",false],["www.g00gle-gewinn.de",true],["www.youtube.com",false],["www.youtube-free-robux.xyz",true],["de.wikipedia.org",false],["www.paypal.com.sicher-login.ru",true],["www.amazon.de",false],["www.amazon-gratis-paket.info",true]],
+    fehlerJagd({titel:"Das Gewinnspiel",punkte:15,skin:"chat",auftrag:"Unbekannte Nummer! Finde die 5 verdächtigen Stellen.",kopf:{von:"+49 1577 8…"},
+      teile:[["🎉 Glückwunsch!"],["Du hast ein Handy gewonnen!",true,"Ohne Mitmachen gewinnt man nichts"],["Du bist unser 1.000.000. Besucher.",true,"Das bekommen Millionen"],["Gib schnell Namen, Adresse und Handynummer ein.",true,"Sammelt deine Daten"],["Nur noch 5 Minuten gültig!",true,"Zeitdruck"],["Schick das an 10 Freunde!",true,"Verbreitet sich wie ein Virus"]]}),
+    urlDetektiv({titel:"Gefälschte Adressen",punkte:10,auftrag:"Klick die Stelle, die nicht stimmt – oder „Alles echt“!",
+      runden:[u("www.g00gle.de","00","Zwei Nullen statt o","🔍"),u("www.youtube.com",null,"Das ist die echte YouTube-Adresse.","▶️"),u("www.youtube-free-robux.xyz","-free-robux.xyz","Angehängt: free-robux und .xyz","▶️"),
+        u("de.wikipedia.org",null,"Das ist die echte Wikipedia.","📚"),u("www.paypal.com.sicher-login.ru",".sicher-login.ru","Die Adresse endet auf .ru – nicht paypal.com","💳"),u("www.arnazon.de","rn","rn sieht aus wie m!","🛒")],
       merke:"Schau genau auf die Adresse. Betrüger ändern nur einen Buchstaben oder hängen etwas dran."}),
-    fehlerSuche({titel:"Die Viren-Warnung",punkte:15,art:"🌐 Webseite · Fenster geht plötzlich auf",
-      text:"Beim Surfen springt plötzlich dieses Fenster auf. Es ist Betrug! Finde die 4 verdächtigen Stellen.",
-      teile:[["⚠️ WARNUNG!",true,"Große Warnungen sollen dir Angst machen."],["Dein Computer hat 37 Viren!",true,"Eine Webseite kann gar nicht sehen, was auf deinem PC ist."],["Lade jetzt SuperCleaner.exe herunter,",true,"Eine .exe aus dem Internet kann selbst ein Virus sein!"],["sonst sind alle deine Fotos weg."],["Ruf sofort unsere Hilfe an: 0900 12345",true,"0900-Nummern kosten sehr viel Geld."]],
+    popupAlarm({titel:"Pop-up-Alarm",punkte:15,ziel:10,auftrag:"Schließ alle Pop-ups mit ✕ – nie auf den großen Knopf!",
+      merke:"Solche Fenster einfach mit <b>✕</b> schließen – nichts herunterladen, nichts anklicken."}),
+    fehlerJagd({titel:"Die Viren-Warnung",punkte:15,skin:"popup",auftrag:"Plötzlich springt das auf! Finde die 4 verdächtigen Stellen.",kopf:{titel:"⚠️ SYSTEM-WARNUNG"},
+      teile:[["⚠️ WARNUNG!",true,"Große Warnung soll Angst machen"],["Dein Computer hat 37 Viren!",true,"Eine Webseite kann das gar nicht sehen"],["Lade jetzt SuperCleaner.exe herunter,",true,".exe aus dem Netz kann ein Virus sein"],["sonst sind alle deine Fotos weg."],["Ruf sofort an: 0900 12345",true,"0900-Nummern kosten viel Geld"]],
       merke:"Solche Fenster einfach <b>schließen</b> (✕) – nichts herunterladen, nirgends anrufen."}),
-    entscheidung({titel:"Was tust du?",punkte:15,
+    handyChat({titel:"Was tust du?",punkte:15,auftrag:"Was antwortest du?",
       szenen:[
-        {bild:"👻",text:"Ein Kettenbrief: „Wenn du das nicht an 15 Leute schickst, passiert dir heute Nacht etwas!“",optionen:[["Nicht weiterschicken, löschen und einem Erwachsenen zeigen, wenn es Angst macht",true,"Richtig! Kettenbriefe sind immer erfunden. Es passiert nichts."],["Lieber weiterschicken, sicher ist sicher",false,"Dann machst du 15 anderen Kindern Angst."]]},
-        {bild:"🎁",text:"Auf einer Webseite blinkt: „Du hast gewonnen! Klick auf OK.“",optionen:[["Das Fenster schließen und nichts eingeben",true,"Genau! Ohne Mitmachen gibt es keinen Gewinn."],["Auf OK klicken – vielleicht stimmt's ja",false,"Dahinter steckt fast immer Betrug oder ein teures Abo."]]},
-        {bild:"🔗",text:"Dein Freund schickt nur einen Link: „Guck mal, bist du das? 😂 bit.ly/x7k2“",optionen:[["Nicht klicken, sondern den Freund anders fragen (anrufen oder in der Schule)",true,"Super! Vielleicht wurde sein Konto gehackt."],["Sofort klicken",false,"Solche Links verbreiten oft Viren oder stehlen Passwörter."]]},
-      ]}),
-    sortieren({titel:"Kann das stimmen?",punkte:10,text:"Nicht alles im Netz ist wahr. Welche Meldungen sind wahrscheinlich echt?",
-      toepfe:[["e","Wahrscheinlich echt","📰"],["f","Wahrscheinlich Fake","🚩"]],
-      karten:[["„HAI IM RHEIN bei Duisburg gesehen!!! 😱 Sofort teilen!!!“ – ein Account ohne Namen","🦈","f"],["„Ferien in NRW beginnen am 23. Dezember“ – Tagesschau","📺","e"],["„Forscher: Schokolade macht schlauer als Lernen!“ – ohne Quelle","🍫","f"],["„Morgen regnet es in Duisburg“ – Deutscher Wetterdienst","🌧️","e"],["„Morgen ist schulfrei für alle!“ – Kettenbrief im Klassenchat","📢","f"],["„Neue Busse ab Montag“ – Webseite der Stadt Duisburg","🚌","e"]],
-      merke:"Prüfe immer: <b>Wer</b> hat das geschrieben? Gibt es eine <b>Quelle</b>? Berichten auch <b>andere</b> darüber?"}),
-    reihenfolge({titel:"Der Fakten-Check",punkte:10,text:"Du liest eine krasse Nachricht. Wie prüfst du, ob sie stimmt?",
-      schritte:["Stopp – nicht sofort weiterschicken","Prüfen: Wer hat das geschrieben?","Nachschauen, ob bekannte Seiten (z. B. logo! oder die Tagesschau) auch darüber berichten","Wenn du unsicher bist: Erwachsene fragen","Nur weiterschicken, was wirklich stimmt"],
-      merke:"Erst denken, dann teilen. So stoppst du Falschmeldungen."}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    fehlerSuche({titel:"Das Robux-Angebot",punkte:15,art:"🎮 Nachricht in einem Spiel",
-      text:"Diese Nachricht kommt in einem Spiel. Finde die 5 verdächtigen Stellen!",
-      teile:[["Hey! 👋"],["Ich bin Mitarbeiter von Roblox.",true,"Echte Mitarbeiter schreiben dir nicht privat im Spiel."],["Du bekommst 10.000 Robux gratis!",true,"Gratis-Robux gibt es nicht. Das ist der Köder."],["Gib dafür nur deinen Benutzernamen und dein Passwort ein:",true,"Niemand Echtes fragt nach deinem Passwort."],["robux-gratis-geschenk.xyz",true,"Eine seltsame Adresse – nicht roblox.com."],["Das Angebot gilt nur heute!",true,"Zeitdruck ist ein typischer Trick."]],
+        {von:"Unbekannt",ico:"👻",farbe:"#6b7390",text:"Wenn du das nicht an 15 Leute schickst, passiert dir heute Nacht etwas!",antwort:"(keine Antwort)",
+          optionen:[["Ich lösche das und zeige es Mama",true,"Richtig! Kettenbriefe sind immer erfunden."],["Lieber weiterschicken …",false,"Dann machst du 15 anderen Kindern Angst."]]},
+        {von:"Gewinn-Center",ico:"🎁",farbe:"#f2643b",text:"DU HAST GEWONNEN! Klick auf OK, um deinen Preis abzuholen!",antwort:"Fenster geschlossen ✓",
+          optionen:[["Fenster schließen, nichts eingeben",true,"Genau! Ohne Mitmachen gibt es keinen Gewinn."],["Auf OK klicken",false,"Dahinter steckt fast immer Betrug oder ein teures Abo."]]},
+        {von:"Leon",ico:"🧒",text:"Guck mal, bist du das? 😂 bit.ly/x7k2",antwort:"Hä? Ich hab dir nichts geschickt! Mein Konto wurde gehackt 😳",
+          optionen:[["Ich frag Leon in der Schule, statt zu klicken",true,"Super! Vielleicht wurde sein Konto gehackt."],["Sofort klicken!",false,"Solche Links verbreiten oft Viren."]]}],
+      merke:"Bei komischen Nachrichten: nicht klicken, nicht antworten, nachfragen."}),
+    faktenCheck({titel:"Kann das stimmen?",punkte:15,auftrag:"Prüf die Meldung mit beiden Werkzeugen – dann entscheide!",
+      runden:[{bild:"🦈",titel:"HAI IM RHEIN bei Duisburg gesehen!!! 😱 Sofort teilen!!!",quelle:"Ein Account ohne Namen, 3 Follower",andere:[],echt:false},
+        {bild:"🎄",titel:"Die Weihnachtsferien in NRW beginnen am 23. Dezember.",quelle:"Tagesschau",andere:["logo!: Ferien starten bald","Schulministerium NRW: Ferientermine"],echt:true},
+        {bild:"🍫",titel:"Forscher: Schokolade macht schlauer als Lernen!",quelle:"Unbekannte Seite voller Werbung",andere:[],echt:false},
+        {bild:"🌧️",titel:"Morgen regnet es in Duisburg.",quelle:"Deutscher Wetterdienst",andere:["WDR Wetter: Regen am Rhein"],echt:true}],
+      merke:"Prüfe immer: <b>Wer</b> hat das geschrieben? Berichten auch <b>andere</b> darüber?"}),
+    memoryPaare({titel:"Fake-Wörter",punkte:10,auftrag:"Finde die Paare: Wort und Bedeutung!",
+      paare:[["🎣 Phishing","Nach Passwörtern angeln"],["📨 Kettenbrief","Soll an viele weiter"],["📰 Fake News","Eine falsche Meldung"],["🗑️ Spam","Lästige Werbung"],["📸 Screenshot","Bild vom Bildschirm"]],
+      merke:"Wer die Wörter kennt, erkennt die Tricks schneller."}),
+    fehlerJagd({titel:"Das Robux-Angebot",punkte:15,skin:"spiel",auftrag:"Nachricht im Spiel! Finde die 5 verdächtigen Stellen.",kopf:{von:"Roblox_Team_Official"},
+      teile:[["Hey! 👋"],["Ich bin Mitarbeiter von Roblox.",true,"Echte Mitarbeiter schreiben nicht privat"],["Du bekommst 10.000 Robux gratis!",true,"Gratis-Robux gibt es nicht"],["Gib dafür nur Benutzername und Passwort ein:",true,"Fragt nach dem Passwort"],["robux-gratis-geschenk.xyz",true,"Seltsame Adresse"],["Das Angebot gilt nur heute!",true,"Zeitdruck"]],
       merke:"Gratis-Robux, Gratis-V-Bucks, Gratis-Skins: <b>Immer Betrug.</b>"}),
-    sortieren({titel:"Echt oder Fake? Teil 2",punkte:10,text:"Welche Nachrichten sind wahrscheinlich echt, welche Fake?",
-      toepfe:[["e","Wahrscheinlich echt","✅"],["f","Fake – Vorsicht!","🚩"]],
-      karten:[["SMS: Dein Paket kommt nicht. Klick hier: bit.ly/p4k3t","📦","f"],["IServ: Morgen fällt die 3. Stunde aus","🏫","e"],["TikTok-Nachricht: Dein Konto wird gesperrt! Gib dein Passwort ein","📱","f"],["Dein Trainer im Vereins-Chat: Training fällt heute aus","⚽","e"],["Du wurdest für ein neues iPhone ausgewählt!","🎁","f"],["Oma ruft an und fragt, wie es dir geht","👵","e"]]}),
-    paare({titel:"Fake-Wörter",punkte:10,text:"Verbinde die Wörter mit ihrer Bedeutung.",
-      paare:[["🎣 Phishing","mit falschen Nachrichten nach Passwörtern angeln"],["📨 Kettenbrief","Nachricht, die man an viele weiterschicken soll"],["📰 Fake News","eine falsche Meldung"],["🗑️ Spam","lästige Werbe-Nachrichten"],["📸 Screenshot","ein Bild vom Bildschirm als Beweis"]]}),
-    entscheidung({titel:"Was tust du? Teil 2",punkte:15,
+    kettenbrief({titel:"Der Kettenbrief",punkte:10,auftrag:"Was passiert, wenn alle weiterschicken?",
+      merke:"Ein Kettenbrief erreicht nach 4 Runden schon über 50.000 Handys. <b>Du stoppst ihn</b>, wenn du ihn nicht weiterschickst."}),
+    echtFake({titel:"Echt oder Fake? Teil 2",punkte:10,auftrag:"Noch mehr Nachrichten. Echt oder Fake?",
+      karten:[["📦","SMS","Dein Paket kommt nicht. Klick hier: bit.ly/p4k3t",false,"Paket-SMS mit Kurz-Link = Fake."],["🏫","IServ","Morgen fällt die 3. Stunde aus",true,"Das Schulsystem."],["📱","TikTok-Support","Dein Konto wird gesperrt! Gib dein Passwort ein",false,"Fragt nach dem Passwort."],
+        ["⚽","Vereins-Chat","Training fällt heute aus",true,"Dein Verein."],["🎁","Unbekannt","Du wurdest für ein neues iPhone ausgewählt!",false,"Gewinn ohne Mitmachen."],["👵","Oma","Wie geht es dir, mein Schatz? 😘",true,"Oma kennst du."]]}),
+    handyChat({titel:"Was tust du? Teil 2",punkte:15,auftrag:"Was machst du?",
       szenen:[
-        {bild:"☎️",text:"Ein Anrufer sagt: „Hier ist der Computer-Support. Dein PC hat Viren. Installier schnell dieses Programm!“",optionen:[["Auflegen und den Eltern erzählen",true,"Richtig. Echte Firmen rufen nicht einfach so an."],["Das Programm installieren",false,"Dann haben Betrüger Zugriff auf euren PC."]]},
-        {bild:"📱",text:"Deine Mama bekommt eine Nachricht: „Hallo Mama, das ist meine neue Nummer. Kannst du mir Geld schicken?“ Du hast aber keine neue Nummer.",optionen:[["Mama sagen: Das bin ich nicht – das ist Betrug!",true,"Super. Dieser Trick heißt Enkeltrick per WhatsApp."],["Nichts sagen",false,"Dann schickt Mama vielleicht Geld an Betrüger."]]},
-        {bild:"▶️",text:"In einem Video heißt es: „Gratis-Skins! Link in der Beschreibung!“",optionen:[["Nicht klicken",true,"Genau. Hinter solchen Links steckt oft Betrug."],["Schnell klicken, bevor es weg ist",false,"Zeitdruck ist ein Trick!"]]},
-      ]}),
+        {von:"Anruf: Computer-Support",ico:"☎️",farbe:"#6b7390",text:"Dein PC hat Viren! Installier SOFORT dieses Programm!",antwort:"(Aufgelegt 📵)",
+          optionen:[["Auflegen und den Eltern erzählen",true,"Richtig. Echte Firmen rufen nicht einfach so an."],["Das Programm installieren",false,"Dann haben Betrüger Zugriff auf euren PC."]]},
+        {von:"Mama",ico:"👩",text:"Ich hab eine Nachricht bekommen: „Hallo Mama, neue Nummer, schick mir Geld.“ Warst du das?",antwort:"Gut, dass du es sagst! Ich schicke nichts. ❤️",
+          optionen:[["Nein, das ist Betrug! Nichts schicken!",true,"Super. Das ist ein bekannter Trick."],["Weiß nicht, schick ruhig",false,"Dann bekommen Betrüger Mamas Geld."]]},
+        {von:"YouTube-Video",ico:"▶️",farbe:"#c23b2e",text:"GRATIS-SKINS!!! Link in der Beschreibung – nur heute!",antwort:"(Video weitergeschaut ✓)",
+          optionen:[["Nicht klicken",true,"Genau. Hinter solchen Links steckt oft Betrug."],["Schnell klicken!",false,"Zeitdruck ist ein Trick!"]]}]}),
+    urlDetektiv({titel:"Gefälschte Adressen 2",punkte:10,auftrag:"Noch mehr Adressen. Wo ist der Trick?",
+      runden:[u("www.netfIix.com","I","Großes I statt kleinem l","🎬"),u("www.amazon.de",null,"Das ist die echte Amazon-Adresse.","🛒"),u("www.roblox.com.gratis-robux.net",".gratis-robux.net","Endet auf gratis-robux.net – nicht roblox.com","🎮"),
+        u("www.tagesschau.de",null,"Das ist die echte Tagesschau.","📺"),u("www.instagrarn.com","rn","rn statt m","📷")]}),
+    faktenCheck({titel:"Kann das stimmen? Teil 2",punkte:15,auftrag:"Noch mehr Meldungen. Prüfen, dann entscheiden!",
+      runden:[{bild:"📢",titel:"Morgen ist schulfrei für alle!",quelle:"Kettenbrief im Klassenchat",andere:[],echt:false},
+        {bild:"🚌",titel:"Ab Montag fahren neue Busse in Homberg.",quelle:"Webseite der Stadt Duisburg",andere:["WAZ: Neue Buslinien","DVG: Fahrplan-Änderung"],echt:true},
+        {bild:"🐉",titel:"Echter Drache in Moers entdeckt – Video!",quelle:"Video ohne Absender",andere:[],echt:false}]}),
+    fehlerJagd({titel:"Die Paket-SMS",punkte:15,skin:"sms",auftrag:"Eine SMS! Finde die 4 verdächtigen Stellen.",kopf:{von:"+44 7700 …"},
+      teile:[["Hallo!"],["Ihr Paket konnte nicht zugestellt werden.",true,"Hast du überhaupt etwas bestellt?"],["Bezahlen Sie 1,99 € Gebühr,",true,"Will Geld oder Bankdaten"],["sonst geht es heute zurück:",true,"Zeitdruck"],["bit.ly/p4k3t-dhl",true,"Versteckter Kurz-Link"]],
+      merke:"Paket-SMS mit Link und Gebühr sind fast immer Betrug. Frag lieber einen Erwachsenen."}),
+    meldenBlockieren({titel:"Melden und blockieren",punkte:10,auftrag:"Ein Fremder schreibt dir komisch. Was machst du?",
+      merke:"Bei komischen Fremden: <b>Screenshot</b> als Beweis, <b>melden</b>, <b>blockieren</b> – und einem Erwachsenen zeigen."}),
+    trickStempel({titel:"Tricks erkennen 2",punkte:10,auftrag:"Noch mehr Tricks. Welcher Stempel passt?",
+      runden:[["Dein Handy ist in Gefahr!!! Jetzt App laden!","Sicherheits-Alarm","⚠️",1],["Wer hat dich heimlich fotografiert? 👀 Hier schauen","Unbekannt","❓",3],["Hi, ich bin's, Oma. Mein Handy ist kaputt, schick mir Gutscheine!","+49 152 …","📱",4],
+        ["Letzte Chance! Angebot endet in 2 Minuten!","Mega-Shop","🛍️",0],["Gratis 500 € Gutschein für dich!","Gutschein-Welt","💶",2]]}),
+    fehlerJagd({titel:"Das Insta-Gewinnspiel",punkte:15,skin:"insta",auftrag:"Ein Gewinnspiel auf Insta. Finde die 4 verdächtigen Stellen!",kopf:{von:"apple_gewinnspiel_2026",av:"🍎",bild:"📱✨"},
+      teile:[["iPhone 17 zu verschenken! 🎉"],["Wir verlosen 100 iPhones – jeder gewinnt!",true,"Jeder gewinnt? Das gibt es nicht"],["Folge uns und schick uns deine Handynummer per DM,",true,"Will deine Daten"],["Account erst seit gestern online,",true,"Ganz neuer Account – verdächtig"],["Gewinner werden in 10 Minuten gezogen!",true,"Zeitdruck"]],
+      merke:"Große Firmen verlosen nicht über neue, fremde Accounts. Echte Accounts haben einen blauen Haken und viele alte Beiträge."}),
+    memoryPaare({titel:"Fake-Profi",punkte:10,auftrag:"Letztes Memory: Was tust du bei …?",
+      paare:[["🎁 Gratis-Gewinn","Ignorieren"],["👻 Kettenbrief","Löschen, nicht teilen"],["🔗 Komischer Link","Nicht klicken"],["⚠️ Viren-Pop-up","Mit ✕ schließen"],["😳 Fremder schreibt","Melden & blockieren"]],
+      merke:"Du bist jetzt Fake-Profi! Im Zweifel immer: <b>stopp, nicht klicken, Erwachsene fragen.</b> 🕵️"}),
   ],
 });
+}
 
 /* Station 7 · Nett im Netz – Klassenchat, Cybermobbing, Privatsphäre, Recht am eigenen Bild, Hilfe holen */
 station({
@@ -7865,7 +8218,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["ordner","tippen","passwort"]);
+const AGENT_STATIONEN=new Set(["ordner","tippen","passwort","fake"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */
