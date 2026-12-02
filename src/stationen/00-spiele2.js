@@ -1,0 +1,430 @@
+/* ---------- Laptop-Spiele (seit 02.12.2026) ----------
+   Alles spielt auf demselben gezeichneten Laptop wie ordnerSpiel: echte Fenster, echte Ordner, Rechtsklick, Doppelklick, Ziehen.
+   Regeln: kaum Text (den Auftrag sagt das Tier über das Feld `auftrag`), eine Handlung auf einmal, sofort sichtbare Folge,
+   kleine Belohnungs-Effekte („Zack!“, „Raus!“), Fehler = kurzes rotes Blitzen + Grund in einem Satz. */
+
+const LP_UHR=()=>{const t=new Date();return`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`};
+const LP_ART={"Bilder":"b","Videos":"v","Musik":"m","Dokumente":"d"};
+const lpOrdnerArt=pfad=>LP_ART[pfad[0]]||"x";
+const lpZuf=a=>a[Math.floor(Math.random()*a.length)];
+/* Laptop-Rahmen: innen = Inhalt des Bildschirms */
+function laptop(innen,{leiste="",cls=""}={}){return`<div class="os-buehne ${cls}"><div class="os-kamera"></div><div class="os-schirm lp" id="oss">
+  <div class="os-sonne"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div>${innen}
+  <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr">${leiste}</span><b class="os-uhr">${LP_UHR()}</b></div></div></div>${MLD}`}
+/* Effekte auf dem Bildschirm */
+function lpFx(el){const s=el.querySelector("#oss");
+  const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
+  const fx={schirm:s,rel,
+    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);setTimeout(()=>p.remove(),900)},
+    popAn(e,t,farbe,dx=0,dy=-34){const p=rel(e);fx.pop(p.x+dx,p.y+dy,t,farbe)},
+    jubel(e,t){fx.popAn(e,t||lpZuf(["Zack!","Top!","Sauber!","Bäm!","Genau!"]),"#0f7a5f")},
+    nein(e,t="Nein!"){fx.popAn(e,t,"#c23b2e");fx.blitz();if(e)fx.wackel(e)},
+    banner(t){const b=document.createElement("div");b.className="os-banner";b.textContent=t;s.append(b);setTimeout(()=>b.remove(),1700)},
+    blitz(){s.classList.remove("blitz");void s.offsetWidth;s.classList.add("blitz")},
+    wackel(e){e.classList.remove("nein");void e.offsetWidth;e.classList.add("nein")},
+    hopp(e){e.classList.remove("hopp");void e.offsetWidth;e.classList.add("hopp")},
+    leiste(t){const r=el.querySelector("#osr");if(r)r.textContent=t},
+    sag(ok,html){meldung(el,ok,html)},
+    still(){const m=el.querySelector(".mld");if(m){m.className="mld";m.innerHTML=""}}};
+  return fx}
+/* Symbole */
+const lpDatei=(name,attr="",zusatz="")=>`<button class="lp-icon datei" ${attr}><span class="lp-i">${dateiBild(name)}${zusatz}</span><span class="lp-n">${esc(name)}</span></button>`;
+const lpOrdner=(name,art,attr="")=>`<button class="lp-icon ordner" ${attr}><span class="lp-i">${ordnerBild(art)}</span><span class="lp-n">${esc(name)}</span></button>`;
+const LP_PC='<svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="11" rx="1.5" fill="#4a8fe6"/><path d="M8 20h8M12 16v4" stroke="#4a5068" stroke-width="2"/></svg>';
+const LP_STICK='<svg viewBox="0 0 64 64"><rect x="18" y="22" width="28" height="36" rx="6" fill="#2f6fd6"/><rect x="24" y="6" width="16" height="18" rx="2" fill="#c9cfdd"/><rect x="28" y="11" width="3" height="5" fill="#8a91a8"/><rect x="33" y="11" width="3" height="5" fill="#8a91a8"/><rect x="24" y="34" width="16" height="6" rx="3" fill="#fff" opacity=".7"/></svg>';
+const LP_KORB=(voll)=>`<svg viewBox="0 0 64 64"><path d="M14 18 H50 L46 58 Q45.5 61 42 61 H22 Q18.5 61 18 58Z" fill="#dfe4ee" stroke="#9aa3b5" stroke-width="2"/><path d="M24 26 V52 M32 26 V52 M40 26 V52" stroke="#b9c0d0" stroke-width="2.5" stroke-linecap="round"/>${voll?'<path d="M20 18 Q24 8 32 12 Q40 6 46 18Z" fill="#f2c94c" stroke="#d9a400" stroke-width="1.5"/>':""}<rect x="10" y="13" width="44" height="6" rx="3" fill="#b9c0d0"/><rect x="26" y="8" width="12" height="5" rx="2" fill="#b9c0d0"/></svg>`;
+/* Fenster */
+const lpFenster=(titel,ico,inhalt,{pfad="",cls="",fuss="",id=""}={})=>`<div class="lw ${cls}"${id?` id="${id}"`:""}><div class="lw-kopf"><span class="lw-ico">${ico}</span><b>${esc(titel)}</b><i class="lw-kn"><u></u><u></u><u class="x"></u></i></div>${pfad}<div class="lw-inhalt">${inhalt}</div>${fuss}</div>`;
+const lpPfad=(teile,{klick=false,zurueck=false}={})=>`<div class="lw-pfad">${zurueck?`<button class="lw-zur" id="lwzur" ${teile.length?"":"disabled"} aria-label="Zurück">‹</button>`:""}<span class="lw-crumbs"><span class="lw-c pc"${klick?' data-c="0"':""}>${LP_PC} Dieser PC</span>${teile.map((t,k)=>`<i>›</i><span class="lw-c"${klick?` data-c="${k+1}"`:""}>${ordnerBild(LP_ART[teile[0]]||"x").replace('<svg','<svg width="18" height="15"')} ${esc(t)}</span>`).join("")}</span></div>`;
+
+/* Ziehen mit Feder, Neigung und Ziel-Erkennung. beimLoslassen(ziel) gibt true zurück, wenn das Element verschwindet. */
+function lpZiehbar(f,{ziele,beimLoslassen,beiKlick}){
+  let z=null,ueber=null,dx=0,dy=0,neig=0,raf=0;
+  const setze=()=>{f.style.transform=`translate3d(${dx}px,${dy}px,0) rotate(${neig}deg) scale(${z?1.08:1})`};
+  const tick=()=>{neig*=.82;setze();if(z||Math.abs(neig)>.2)raf=requestAnimationFrame(tick)};
+  const drin=(o,e)=>{const r=o.getBoundingClientRect();return e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12};
+  f.style.touchAction="none";
+  f.addEventListener("pointerdown",e=>{if(f.dataset.aus||e.button>0)return;e.preventDefault();z={x:e.clientX-dx,y:e.clientY-dy,lx:e.clientX,sx:e.clientX,sy:e.clientY};
+    f.setPointerCapture(e.pointerId);f.classList.add("zieht");cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)});
+  f.addEventListener("pointermove",e=>{if(!z)return;dx=e.clientX-z.x;dy=e.clientY-z.y;neig=Math.max(-12,Math.min(12,neig+(e.clientX-z.lx)*.5));z.lx=e.clientX;
+    const t=ziele().find(o=>o!==f&&drin(o,e));if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}});
+  const zurueck=()=>{const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();f.animate([{transform:`translate3d(${vx}px,${vy}px,0)`},{transform:"translate3d(0,0,0)"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"})};
+  const los=e=>{if(!z)return;const weit=Math.hypot(e.clientX-z.sx,e.clientY-z.sy);z=null;f.classList.remove("zieht");const t=ueber;ueber=null;t?.classList.remove("offen");
+    if(weit<6&&beiKlick){zurueck();beiKlick(e);return}
+    if(!(t&&beimLoslassen(t)===true))zurueck()};
+  f.addEventListener("pointerup",los);f.addEventListener("pointercancel",los);
+  return{zurueck,einsaugen(t,cb){f.dataset.aus=1;const a=f.getBoundingClientRect(),b=t.getBoundingClientRect(),st=f.style.transform||"";
+    const zx=b.left+b.width/2-(a.left+a.width/2),zy=b.top+b.height/2-(a.top+a.height/2);
+    f.animate([{transform:st,opacity:1},{transform:`${st} translate(${zx*.55}px,${zy*.55-26}px) scale(.7) rotate(-8deg)`,opacity:1,offset:.55},{transform:`${st} translate(${zx}px,${zy}px) scale(.12) rotate(-16deg)`,opacity:0}],
+      {duration:420,easing:"cubic-bezier(.45,0,.55,1)",fill:"forwards"}).onfinish=()=>cb&&cb()}}}
+
+/* Rechtsklick-Menü (auch langes Drücken auf dem iPad) */
+function lpRechtsklick(e,fn){let t=0;
+  e.addEventListener("contextmenu",ev=>{ev.preventDefault();ev.stopPropagation();fn(ev.clientX,ev.clientY)});
+  e.addEventListener("pointerdown",ev=>{if(ev.pointerType==="mouse")return;t=setTimeout(()=>fn(ev.clientX,ev.clientY),550)});
+  ["pointerup","pointercancel","pointermove"].forEach(n=>e.addEventListener(n,()=>clearTimeout(t)))}
+function lpMenue(fx,x,y,punkte,wahl){fx.schirm.querySelectorAll(".lp-menue").forEach(m=>m.remove());
+  const m=document.createElement("div");m.className="lp-menue";const a=fx.schirm.getBoundingClientRect();
+  m.innerHTML=punkte.map(p=>p==="-"?"<hr>":`<button data-p="${p.id}"><span>${p.ico||""}</span>${p.t}${p.sub?"<em>›</em>":""}</button>`).join("");
+  fx.schirm.append(m);m.style.left=Math.min(x-a.left,a.width-m.offsetWidth-8)+"px";m.style.top=Math.min(y-a.top,a.height-m.offsetHeight-40)+"px";
+  m.querySelectorAll("[data-p]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const p=punkte.find(q=>q.id===b.dataset.p);
+    if(p.sub){const r=b.getBoundingClientRect();lpMenue(fx,r.right-4,r.top,p.sub,wahl);return}m.remove();wahl(p.id)});
+  setTimeout(()=>document.addEventListener("pointerdown",function weg(ev){if(!m.contains(ev.target)&&!ev.target.closest(".lp-menue")){fx.schirm.querySelectorAll(".lp-menue").forEach(x=>x.remove());document.removeEventListener("pointerdown",weg)}}),0);
+  return m}
+const LP_MI={offen:"📂",kopie:"📄",ausschn:"✂️",umben:"✏️",loesch:"🗑️",neu:"➕",ordner:"📁",text:"📝",einf:"📋"};
+
+/* Inhalt eines geöffneten Programms (für Endungs-Doktor) */
+const LP_PROG={".mp4":["Video-Player","video"],".jpg":["Fotos","foto"],".mp3":["Musik-Player","musik"],".docx":["Word","text"]};
+function lpProgInhalt(art){
+  if(art==="video")return`<div class="pg-video"><div class="pg-play">▶</div><div class="pg-bar"><i></i></div></div>`;
+  if(art==="foto")return`<div class="pg-foto"><svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#bfe3ff"/><circle cx="92" cy="18" r="9" fill="#ffd54a"/><path d="M0 70 L35 30 L60 55 L80 38 L120 70Z" fill="#5fb38a"/><path d="M50 62 q6-14 12 0" fill="#fff"/></svg></div>`;
+  if(art==="musik")return`<div class="pg-musik">${"<i></i>".repeat(9)}</div>`;
+  return`<div class="pg-text"><b>Aufstellung Samstag</b>${"<i></i>".repeat(5)}</div>`}
+
+/* ===== 1. Endungs-Doktor: kaputte Datei, die richtige Endung draufziehen ===== */
+function endungDoktor({titel,punkte=15,merke,auftrag,dateien,art="Ausprobieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.ed=d.ed||0;const ENDS=Object.keys(LP_PROG);
+  const zeichne=()=>{
+    const fertig=d.ed>=dateien.length,D=dateien[d.ed]||{};
+    el.innerHTML=laptop(`<div class="ed-feld">${fertig?`<div class="os-alles">Alle Dateien gehen wieder auf!</div>`
+      :`<div class="ed-patient" id="edp"><span class="lp-i"><svg viewBox="0 0 64 76"><path d="M8 4 H42 L58 20 V70 Q58 74 54 74 H10 Q6 74 6 70 V8 Q6 4 10 4Z" fill="#eef0f5" stroke="#b9c0d0" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M42 4 V16 Q42 20 46 20 H58" fill="#e1e5ee" stroke="#b9c0d0" stroke-width="1.5"/><text x="32" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#9aa3b5" font-family="Fredoka,sans-serif">?</text></svg></span>
+        <span class="lp-n">${esc(D.name)}<b class="ed-loch">.???</b></span></div>
+        <div class="ed-tablett">${ENDS.map(e=>`<span class="ed-end" data-e="${e}" style="--f:${ENDUNG_FARBE[e.slice(1)]}">${e}</span>`).join("")}</div>`}</div>
+      <div class="ed-prog" id="edprog"></div>`,{leiste:fertig?"Alles repariert":`Datei ${d.ed+1} von ${dateien.length} ist kaputt`});
+    if(fertig)return;
+    const fx=lpFx(el),pat=el.querySelector("#edp"),prog=el.querySelector("#edprog");
+    const versuch=(e,chip)=>{const [pname,part]=LP_PROG[e],ok=e===D.echt;
+      prog.innerHTML=lpFenster(pname,"",ok?lpProgInhalt(part):`<div class="pg-fehler"><b>⚠</b><p>${pname} kann diese Datei nicht öffnen.</p></div>`,{cls:"auf"+(ok?"":" kaputt")});
+      if(ok){chip.dataset.aus=1;chip.classList.add("weg");pat.querySelector(".lp-i").innerHTML=dateiBild("x"+e);pat.querySelector(".ed-loch").textContent=e;pat.classList.add("heil");fx.jubel(pat,"Geheilt!");
+        d.ed++;ctx.speichern();setTimeout(()=>{zeichne();if(d.ed>=dateien.length){fx.still();ctx.geschafft(punkte)}},1700)}
+      else{fx.nein(pat,"Geht nicht!");setTimeout(()=>{prog.innerHTML=""},1300)}};
+    el.querySelectorAll(".ed-end").forEach(c=>{const z=lpZiehbar(c,{ziele:()=>[pat],beimLoslassen:()=>{versuch(c.dataset.e,c);return c.dataset.e===D.echt},beiKlick:()=>versuch(c.dataset.e,c)})});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.ed>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh eine Endung auf die kaputte Datei.");return false};
+  ctx.loesung=()=>{d.ed=dateien.length;zeichne()};
+}}}
+
+/* ===== 2. Endungs-Memory: Endung und Inhalt finden ===== */
+function endungMemory({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  if(!d.mk||d.mk.length!==paare.length*2){d.mk=mischen(paare.flatMap((_,i)=>[i*2,i*2+1]));d.ok=[];ctx.speichern()}
+  d.ok=d.ok||[];let offen=[],sperre=false;
+  const karte=k=>{const [e,was,ico]=paare[k>>1];return k%2===0?`<b class="mm-end" style="--f:${ENDUNG_FARBE[e.replace(/^\./,"").split(" ")[0]]||"#6b7280"}">${esc(e)}</b>`:`<span class="mm-was"><i>${ico}</i>${esc(was)}</span>`};
+  el.innerHTML=laptop(`<div class="mm-feld">${d.mk.map(k=>`<button class="mm-k${d.ok.includes(k>>1)?" auf fertig":""}" data-k="${k}"><span class="mm-in"><span class="mm-r"></span><span class="mm-v">${karte(k)}</span></span></button>`).join("")}</div>`,{leiste:`${d.ok.length} von ${paare.length} Paaren`});
+  const fx=lpFx(el);
+  el.querySelectorAll(".mm-k").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(sperre||b.classList.contains("auf"))return;
+    b.classList.add("auf");offen.push(b);if(offen.length<2)return;
+    const [a,c]=offen.map(x=>+x.dataset.k);
+    if(a>>1===c>>1){d.ok.push(a>>1);ctx.speichern();offen.forEach(x=>{x.classList.add("fertig");fx.hopp(x)});fx.jubel(offen[1],"Paar!");offen=[];fx.leiste(`${d.ok.length} von ${paare.length} Paaren`);
+      if(d.ok.length>=paare.length)setTimeout(()=>ctx.geschafft(punkte),500)}
+    else{sperre=true;offen.forEach(x=>fx.wackel(x));setTimeout(()=>{offen.forEach(x=>x.classList.remove("auf"));offen=[];sperre=false},900)}});
+  ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde zuerst alle Paare.");return false};
+  ctx.loesung=()=>{d.ok=paare.map((_,i)=>i);ctx.speichern();el.querySelectorAll(".mm-k").forEach(b=>b.classList.add("auf","fertig"))};
+}}}
+
+/* ===== 3. Eindringling: Ordner-Fenster, eine Datei gehört nicht hinein → rauswerfen ===== */
+function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.ei=d.ei||0;
+  const zeichne=()=>{
+    const fertig=d.ei>=runden.length,R=runden[d.ei]||{};
+    if(!fertig&&(!d.eo||d.eo.length!==R.dateien.length))d.eo=mischen(R.dateien.map((_,i)=>i));
+    el.innerHTML=laptop(`<div class="ei-feld">${fertig?`<div class="os-alles">Alle Ordner sind sauber!</div>`
+      :lpFenster(R.ordner.join(" › "),ordnerBild(LP_ART[R.ordner[0]]).replace("<svg",'<svg width="20" height="16"'),`<div class="lw-grid">${d.eo.map(i=>lpDatei(R.dateien[i],`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross"})}</div>`,
+      {leiste:fertig?"Alles ordentlich":`Ordner ${d.ei+1} von ${runden.length}`});
+    if(fertig)return;
+    const fx=lpFx(el);
+    el.querySelectorAll(".lp-icon").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(i===0){b.dataset.aus=1;fx.jubel(b,"Raus!");b.animate([{transform:"none",opacity:1},{transform:"translate(260px,-160px) rotate(220deg) scale(.4)",opacity:0}],{duration:600,easing:"cubic-bezier(.4,0,.9,.6)",fill:"forwards"});
+        d.ei++;d.eo=null;ctx.speichern();setTimeout(()=>{zeichne();if(d.ei>=runden.length)ctx.geschafft(punkte)},800)}
+      else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`)}});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
+  ctx.loesung=()=>{d.ei=runden.length;zeichne()};
+}}}
+
+/* ===== 4. Ordner-Reise: echtes Explorer-Fenster. Doppelklick öffnet, oben wächst der Pfad mit.
+   modus "speichern": Datei im Zielordner speichern. modus "finden": Zieldatei doppelklicken. modus "raetsel": Hinweis-Dateien lesen, Codewort ins Schloss. ===== */
+function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=[],datei="",hilfe=false,code="",art="Ordner"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  if(!Array.isArray(d.rp))d.rp=[];if(d.fertig==null)d.fertig=false;
+  const knoten=p=>p.reduce((o,n)=>o&&o[n],baum);
+  let auswahl=null,klickHinweis=0;
+  const zeichne=(rein)=>{
+    const hier=knoten(d.rp)||{},namen=Object.keys(hier).sort((a,b)=>(typeof hier[a]==="string")-(typeof hier[b]==="string")||a.localeCompare(b,"de",{numeric:true}));
+    const naechster=hilfe&&!d.fertig&&ziel.slice(0,d.rp.length).every((n,k)=>n===d.rp[k])?ziel[d.rp.length]:null;
+    const inhalt=namen.length?`<div class="lw-grid">${namen.map(n=>typeof hier[n]==="string"||hier[n]===null?lpDatei(n,`data-f="${esc(n)}"`):lpOrdner(n,lpOrdnerArt(d.rp.length?d.rp:[n]),`data-n="${esc(n)}"${n===naechster?' data-tipp="1"':""}`)).join("")}</div>`:`<p class="lw-leer">Dieser Ordner ist leer.</p>`;
+    const fuss=modus==="speichern"?`<div class="lw-fuss"><span class="lw-mitnahme">${dateiBild(datei).replace("<svg",'<svg width="24"')} ${esc(datei)}</span><button class="btn" id="speich" ${d.fertig?"disabled":""}>Hier speichern</button></div>`
+      :modus==="raetsel"?`<div class="lw-fuss"><span class="lw-schloss">🔒 Codewort</span><input type="text" id="cw" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(d.v||"")}" placeholder="…"><button class="btn" id="cwok">Öffnen</button></div>`:"";
+    el.innerHTML=laptop(`<div class="rs-feld">${lpFenster(d.rp.length?d.rp[d.rp.length-1]:"Dieser PC",LP_PC,inhalt,{pfad:lpPfad(d.rp,{zurueck:true}),cls:"auf gross"+(rein?" rein":""),fuss})}<div class="ed-prog" id="txt"></div></div>`,
+      {leiste:modus==="speichern"?`Speichere: ${datei}`:modus==="finden"?`Suche: ${datei}`:"Folge den Hinweisen"});
+    const fx=lpFx(el);
+    el.querySelector("#lwzur").onclick=()=>{if(!d.rp.length)return;d.rp.pop();ctx.speichern();zeichne(true)};
+    el.querySelectorAll("[data-n]").forEach(b=>{
+      b.ondblclick=()=>{d.rp.push(b.dataset.n);ctx.speichern();zeichne(true)};
+      b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+        if(e.pointerType!=="mouse"&&e.detail===1&&matchMedia("(pointer:coarse)").matches){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
+        if(++klickHinweis===2)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
+    el.querySelectorAll("[data-f]").forEach(b=>{const n=b.dataset.f;
+      const oeffne=()=>{if(modus==="finden"){if(d.rp.join("/")===ziel.join("/")&&n===datei){if(!d.fertig){d.fertig=true;ctx.speichern();fx.jubel(b,"Gefunden!");ctx.geschafft(punkte)}}else{ctx.fehler();fx.nein(b,"Falsche Datei")}}
+        else if(modus==="raetsel"&&typeof hier[n]==="string"){el.querySelector("#txt").innerHTML=lpFenster(n,"📝",`<p class="pg-notiz">${hier[n]}</p>`,{cls:"auf"})}};
+      b.ondblclick=oeffne;b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");if(matchMedia("(pointer:coarse)").matches)oeffne()}});
+    const sp=el.querySelector("#speich");if(sp)sp.onclick=()=>{if(d.fertig)return;
+      if(d.rp.join("/")===ziel.join("/")){d.fertig=true;ctx.speichern();sp.disabled=true;
+        const grid=el.querySelector(".lw-grid")||el.querySelector(".lw-inhalt");grid.insertAdjacentHTML(grid.classList.contains("lw-grid")?"beforeend":"afterbegin",lpDatei(datei,'data-neu="1"'));
+        const neu=el.querySelector("[data-neu]");neu.classList.add("plopp");fx.jubel(neu,"Gespeichert!");setTimeout(()=>ctx.geschafft(punkte),500)}
+      else{ctx.fehler();fx.nein(sp,"Falscher Ordner");fx.sag(false,d.rp.length?`Hier nicht. Der Weg ist: <b>${ziel.join(" › ")}</b>`:"Öffne zuerst einen Ordner mit Doppelklick.")}};
+    const cw=el.querySelector("#cw");if(cw){cw.oninput=()=>{d.v=cw.value;ctx.speichern()};
+      const pruef=()=>{const v=(d.v||"").trim().toUpperCase();if(!v)return;if(v===code){if(!d.fertig){d.fertig=true;ctx.speichern();fx.banner("Schrank offen! 🏆");ctx.geschafft(punkte)}}else if(d.falsch!==v){d.falsch=v;ctx.fehler();fx.nein(cw,"Falsch")}else fx.nein(cw,"Falsch")};
+      el.querySelector("#cwok").onclick=pruef;cw.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pruef()}}}
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}
+    meldung(el,false,modus==="speichern"?"Öffne den richtigen Ordner und tippe auf „Hier speichern“.":modus==="finden"?"Öffne die Ordner bis zur Datei. Dann Doppelklick auf die Datei.":"Folge den Hinweisen. Das Codewort steht in der letzten Datei.");return false};
+  ctx.loesung=()=>{d.rp=modus==="raetsel"?[]:ziel.slice();if(modus==="raetsel")d.v=code;zeichne()};
+}}}
+
+/* ===== 5. Pfad-Detektiv: auf den Ordner im Pfad tippen, in dem die Datei direkt liegt ===== */
+function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.pz=d.pz??null;
+  const zeichne=()=>{const k=d.pz,inhalt=k==null?`<p class="lw-leer">Tippe oben auf einen Ordner.</p>`
+      :(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o);
+        return n.length?`<div class="lw-grid">${n.map(x=>x===datei?lpDatei(x,'data-ziel="1"'):typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}</div>`:`<p class="lw-leer">Leer.</p>`})();
+    el.innerHTML=laptop(`<div class="pd-feld"><div class="pd-gesucht">${dateiBild(datei).replace("<svg",'<svg width="34"')}<span>Wo liegt <b>${esc(datei)}</b>?</span></div>
+      ${lpFenster(k==null?"Dieser PC":k===0?"Dieser PC":pfad[k-1],LP_PC,inhalt,{pfad:lpPfad(pfad,{klick:true}),cls:"auf gross"})}</div>`,{leiste:"Tippe im Pfad auf den richtigen Ordner"});
+    const fx=lpFx(el);
+    el.querySelectorAll(".lw-c").forEach((c,i)=>{if(i===d.pz)c.classList.add("an");c.onclick=()=>{if(d.pz===pfad.length)return;d.pz=i;ctx.speichern();zeichne();
+      const cc=el.querySelectorAll(".lw-c")[i];
+      if(i===pfad.length){const z=el.querySelector("[data-ziel]");z.classList.add("plopp");fx.jubel(cc,"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),500)}
+      else{ctx.fehler();fx.nein(cc,i<pfad.length?"Tiefer!":"Nein");fx.sag(false,"Die Datei liegt nicht direkt hier. Sie liegt im <b>letzten</b> Ordner vor dem Dateinamen.")}}});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben im Pfad auf den Ordner, in dem die Datei liegt.");return false};
+  ctx.loesung=()=>{d.pz=pfad.length;zeichne()};
+}}}
+
+/* ===== 6. Ordner-Tiefe: Ordner öffnen sich wie Schachteln ineinander, dann die Zahl antippen ===== */
+function ordnerTiefe({titel,punkte=10,merke,auftrag,pfad,datei,antwort,art="Zählen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  
+  const schachtel=k=>k>=pfad.length?`<div class="tf-datei">${dateiBild(datei).replace("<svg",'<svg width="40"')}<span>${esc(datei)}</span></div>`
+    :`<div class="tf-box" style="--f:${ORDNER_FARBE[lpOrdnerArt(pfad)][0]}"><span class="tf-name">${ordnerBild(lpOrdnerArt(pfad)).replace("<svg",'<svg width="22" height="18"')} ${esc(pfad[k])}</span>${schachtel(k+1)}</div>`;
+  el.innerHTML=laptop(`<div class="tf-feld"><div class="tf-pc">${LP_PC} Dieser PC${schachtel(0)}</div>
+    <div class="tf-rechts"><div class="tf-frage"><b>Wie viele Ordner</b> musst du öffnen?</div><div class="tf-zahlen">${[2,3,4,5,6].map(z=>`<button class="tf-z" data-z="${z}">${z}</button>`).join("")}</div></div></div>`,{leiste:"Zähl die Ordner"});
+  const fx=lpFx(el);
+  el.querySelectorAll(".tf-box").forEach((b,k)=>b.style.animationDelay=(k*.35)+"s");
+  if(d.ok)el.querySelector(`[data-z="${antwort}"]`).classList.add("richtig");
+  el.querySelectorAll(".tf-z").forEach(b=>b.onclick=()=>{if(d.ok)return;
+    if(+b.dataset.z===antwort){d.ok=true;ctx.speichern();b.classList.add("richtig");fx.jubel(b,"Genau!");
+      el.querySelectorAll(".tf-name").forEach((n,k)=>setTimeout(()=>{n.dataset.n=k+1;n.classList.add("gezaehlt")},k*250));setTimeout(()=>ctx.geschafft(punkte),pfad.length*250+300)}
+    else{ctx.fehler();fx.nein(b);fx.sag(false,"Zähl nur die farbigen Ordner. „Dieser PC“ und die Datei zählen nicht.")}});
+  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe auf die richtige Zahl.");return false};
+  ctx.loesung=()=>{el.querySelector(`[data-z="${antwort}"]`).click()};
+}}}
+
+/* ===== 7. Such-Blitz: EIN Suchfeld. Was nicht passt, fliegt weg. Antwort per Antippen (Datei oder Zahl) ===== */
+function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.sb=d.sb||0;d.q=d.q||"";
+  const zeichne=()=>{
+    const fertig=d.sb>=fragen.length,F=fragen[d.sb]||{};
+    el.innerHTML=laptop(`<div class="sb-feld">${fertig?`<div class="os-alles">Such-Profi!</div>`:`
+      <div class="sb-frage"><span class="sb-nr">${d.sb+1}/${fragen.length}</span>${F.frage}</div>
+      ${lpFenster("Alle Dateien","🔍",`<div class="lw-grid klein" id="sbg">${dateien.map((n,i)=>lpDatei(n,`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross",pfad:`<div class="lw-pfad"><span class="sb-suche">🔍 <input type="text" id="sbq" placeholder="Suchen …" autocomplete="off" spellcheck="false" value="${esc(d.q)}"></span><span class="sb-zahl" id="sbz"></span></div>`})}
+      ${F.zahl?`<div class="tf-zahlen sb-z">${F.optionen.map(z=>`<button class="tf-z" data-z="${z}">${z}</button>`).join("")}</div>`:""}`}</div>`,{leiste:fertig?"Fertig":"Tippe ein Wort ins Suchfeld"});
+    if(fertig)return;
+    const fx=lpFx(el),q=el.querySelector("#sbq"),icons=[...el.querySelectorAll("#sbg .lp-icon")];
+    const filter=()=>{const s=d.q.trim().toLowerCase();let n=0;icons.forEach(b=>{const t=dateien[+b.dataset.i].toLowerCase().includes(s)||!s;b.classList.toggle("weg",!t);if(t)n++;if(t&&s)b.classList.add("treffer");else b.classList.remove("treffer")});
+      el.querySelector("#sbz").textContent=s?`${n} ${n===1?"Treffer":"Treffer"}`:""};
+    q.oninput=()=>{d.q=q.value;ctx.speichern();filter()};filter();setTimeout(()=>q.focus(),50);
+    const weiter=(b)=>{fx.jubel(b,"Richtig!");d.sb++;d.q="";ctx.speichern();setTimeout(()=>{zeichne();if(d.sb>=fragen.length)ctx.geschafft(punkte)},700)};
+    icons.forEach(b=>b.onclick=()=>{if(F.zahl)return;const n=dateien[+b.dataset.i];
+      if(F.antwort.includes(n))weiter(b);else{ctx.fehler();fx.nein(b);fx.sag(false,F.tipp||"Das ist nicht die gesuchte Datei.")}});
+    el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(String(b.dataset.z)===String(F.antwort[0]))weiter(b);else{ctx.fehler();fx.nein(b);fx.sag(false,F.tipp||"Zähl die Treffer noch einmal.")}});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.sb>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Benutze das Suchfeld und beantworte die Frage.");return false};
+  ctx.loesung=()=>{d.sb=fragen.length;zeichne()};
+}}}
+
+/* ===== 8. Sortier-Detektiv: Explorer-Liste, Spaltenkopf anklicken sortiert (mit Animation), dann die Datei oben antippen ===== */
+function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.sd=d.sd||0;let sort=null,ab=true,fehlR=0;const maxG=Math.max(...dateien.map(x=>x[4]));
+  const zeichne=()=>{
+    const fertig=d.sd>=fragen.length,F=fragen[d.sd]||{};
+    const rf=[...dateien];if(sort==="n")rf.sort((a,b)=>a[0].localeCompare(b[0]));if(sort==="d")rf.sort((a,b)=>b[2]-a[2]);if(sort==="g")rf.sort((a,b)=>b[4]-a[4]);if(sort&&!ab)rf.reverse();
+    const kopf=(k,t,ico)=>`<button class="sd-h${sort===k?" an":""}${fehlR>=2&&F.spalte===k?" tipp":""}" data-s="${k}">${ico} ${t}${sort===k?(ab?" ▼":" ▲"):""}</button>`;
+    el.innerHTML=laptop(`<div class="sb-feld">${fertig?`<div class="os-alles">Detektiv-Arbeit erledigt!</div>`:`
+      <div class="sb-frage"><span class="sb-nr">${d.sd+1}/${fragen.length}</span>${F.frage}</div>
+      ${lpFenster("Dateien vom Trainer","📁",`<div class="sd-tab"><div class="sd-kopf">${kopf("n","Name","🔤")}${kopf("d","Geändert am","📅")}${kopf("g","Größe","⚖️")}</div>
+        ${rf.map(x=>`<button class="sd-z" data-n="${esc(x[0])}"><span class="sd-n">${dateiBild(x[0]).replace("<svg",'<svg width="20"')} ${esc(x[0])}</span><span class="sd-d">${x[1]}</span><span class="sd-g"><i style="width:${Math.max(4,Math.round(Math.log10(x[4]+1)/Math.log10(maxG+1)*100))}%"></i>${x[3]}</span></button>`).join("")}</div>`,{cls:"auf gross"})}`}</div>`,
+      {leiste:fertig?"Fertig":"Tipp oben auf eine Spalte zum Sortieren"});
+    if(fertig)return;
+    const fx=lpFx(el);
+    el.querySelectorAll(".sd-h").forEach(h=>h.onclick=()=>{const k=h.dataset.s;
+      const vorher=new Map([...el.querySelectorAll(".sd-z")].map(z=>[z.dataset.n,z.getBoundingClientRect().top]));
+      if(sort===k)ab=!ab;else{sort=k;ab=true}zeichne();
+      el.querySelectorAll(".sd-z").forEach(z=>{const v=vorher.get(z.dataset.n),n=z.getBoundingClientRect().top;if(v!=null&&v!==n)z.animate([{transform:`translateY(${v-n}px)`},{transform:"none"}],{duration:450,easing:"cubic-bezier(.3,1.2,.5,1)"})})});
+    el.querySelectorAll(".sd-z").forEach(z=>z.onclick=()=>{if(z.dataset.n===F.antwort){fx.jubel(z,"Erwischt!");d.sd++;fehlR=0;ctx.speichern();setTimeout(()=>{sort=null;zeichne();if(d.sd>=fragen.length)ctx.geschafft(punkte)},700)}
+      else{ctx.fehler();fehlR++;fx.nein(z);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};
+  ctx.loesung=()=>{d.sd=fragen.length;zeichne()};
+}}}
+
+/* ===== 9. Namen-Check: Karten-Stapel, 👍 guter Name / 👎 schlechter Name (Knopf oder Wischen) ===== */
+function namenCheck({titel,punkte=10,merke,auftrag,karten,art="Entscheiden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  if(!d.nr||d.nr.length!==karten.length){d.nr=mischen(karten.map((_,i)=>i));d.nk=0;ctx.speichern()}
+  const zeichne=()=>{const fertig=d.nk>=karten.length;
+    el.innerHTML=laptop(`<div class="nc-feld">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`
+      <button class="nc-b nein" data-a="0">👎<span>schlecht</span></button>
+      <div class="nc-stapel">${d.nr.slice(d.nk,d.nk+3).reverse().map((i,k,a)=>`<div class="nc-karte${k===a.length-1?" oben":""}" style="--k:${a.length-1-k}" data-i="${i}">${dateiBild(karten[i][0]).replace("<svg",'<svg width="58"')}<b>${esc(karten[i][0])}</b><span>Weißt du, was drin ist?</span></div>`).join("")}</div>
+      <button class="nc-b ja" data-a="1">👍<span>gut</span></button>`}</div>`,{leiste:fertig?"Fertig":`Karte ${d.nk+1} von ${karten.length}`});
+    if(fertig)return;
+    const fx=lpFx(el),k=el.querySelector(".nc-karte.oben"),i=+k.dataset.i;
+    const urteil=gut=>{if(k.dataset.aus)return;
+      if(gut===karten[i][1]){k.dataset.aus=1;k.insertAdjacentHTML("beforeend",`<em class="nc-stempel ${gut?"g":"s"}">${gut?"GUT":"SCHLECHT"}</em>`);
+        k.animate([{transform:"none"},{transform:`translate(${gut?420:-420}px,-40px) rotate(${gut?24:-24}deg)`,opacity:0}],{duration:520,delay:280,easing:"cubic-bezier(.5,0,.8,.6)",fill:"forwards"});
+        d.nk++;ctx.speichern();setTimeout(()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)},820)}
+      else{ctx.fehler();fx.nein(k,gut?"Unklar!":"Der ist gut!");fx.sag(false,gut?"Bei diesem Namen weiß man nicht, was in der Datei ist.":"Dieser Name verrät, was drin ist. Das ist gut!")}};
+    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>urteil(b.dataset.a==="1"));
+    /* wischen */
+    let sx=null;k.onpointerdown=e=>{sx=e.clientX;k.setPointerCapture(e.pointerId)};k.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx;k.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`};
+    k.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;k.style.transform="";if(Math.abs(dx)>90)urteil(dx>0)};
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Entscheide bei jeder Karte: 👍 oder 👎.");return false};
+  ctx.loesung=()=>{d.nk=karten.length;zeichne()};
+}}}
+
+/* ===== 10. Umbenennen wie echt: Rechtsklick → Umbenennen → tippen → Enter ===== */
+function umbenennen({titel,punkte=15,merke,auftrag,runden,art="Umbenennen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.ub=d.ub||0;
+  const zeichne=()=>{const fertig=d.ub>=runden.length,R=runden[d.ub]||{};
+    el.innerHTML=laptop(`<div class="ub-feld">${fertig?`<div class="os-alles">Alles gut benannt!</div>`:`
+      ${R.was?`<div class="ub-was"><span>${R.bild}</span>${esc(R.was)}</div>`:""}
+      <div class="ub-platz">${lpDatei(d.neu||R.start,'id="ubd"',R.bild?`<em class="ub-vorschau">${R.bild}</em>`:"")}</div>
+      <div class="ub-schritte"><span class="${d.us>=1?"ok":""}">🖱️ Rechtsklick</span><span class="${d.us>=2?"ok":""}">✏️ Umbenennen</span><span class="${d.us>=3?"ok":""}">⌨️ Tippen + Enter</span></div>`}</div>`,
+      {leiste:fertig?"Fertig":runden.length>1?`Datei ${d.ub+1} von ${runden.length}`:"Gib der Datei einen guten Namen"});
+    if(fertig)return;
+    const fx=lpFx(el),f=el.querySelector("#ubd"),schritt=n=>{d.us=n;el.querySelectorAll(".ub-schritte span").forEach((s,k)=>s.classList.toggle("ok",k<n))};
+    f.onclick=()=>{f.classList.add("an")};
+    f.ondblclick=()=>fx.popAn(f,"Rechtsklick!","#2f6fd6");
+    lpRechtsklick(f,(x,y)=>{schritt(1);f.classList.add("an");lpMenue(fx,x,y,[{id:"offen",t:"Öffnen",ico:LP_MI.offen},{id:"kopie",t:"Kopieren",ico:LP_MI.kopie},{id:"umben",t:"Umbenennen",ico:LP_MI.umben},"-",{id:"loesch",t:"Löschen",ico:LP_MI.loesch}],
+      id=>{if(id!=="umben"){fx.nein(f,"Nicht das");return}schritt(2);
+        const lab=f.querySelector(".lp-n"),alt=R.start,punkt=alt.lastIndexOf(".");
+        lab.innerHTML=`<input class="ub-in" value="${esc(alt)}" spellcheck="false" autocomplete="off">`;const inp=lab.querySelector("input");inp.focus();inp.setSelectionRange(0,R.endung?alt.length:Math.max(0,punkt));
+        inp.onpointerdown=e=>e.stopPropagation();
+        inp.onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const v=inp.value.trim(),k=v.toLowerCase();schritt(3);
+          const fehler=R.pruef(k,v);
+          if(!fehler){lab.textContent=v;d.neu=null;d.us=0;fx.jubel(f,"Umbenannt!");d.ub++;ctx.speichern();setTimeout(()=>{zeichne();if(d.ub>=runden.length)ctx.geschafft(punkte)},900)}
+          else{ctx.fehler();fx.nein(inp,"Noch nicht");fx.sag(false,fehler)}}})});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.ub>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf die Datei → „Umbenennen“ → Namen tippen → Enter.");return false};
+  ctx.loesung=()=>{d.ub=runden.length;zeichne()};
+}}}
+
+/* ===== 11. Neuer Ordner wie echt: Rechtsklick auf freie Stelle → Neu → Ordner → Namen tippen → Enter ===== */
+function neuerOrdner({titel,punkte=10,merke,auftrag,name,art="Anlegen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="no-feld" id="nof">${lpOrdner("Bilder","b")}${lpOrdner("Videos","v")}${lpOrdner("Dokumente","d")}${d.ok?lpOrdner(name,"x",'data-neu="1"'):""}<span id="noplatz"></span></div>
+      <div class="ub-schritte unten"><span>🖱️ Rechtsklick auf eine freie Stelle</span><span>➕ Neu › Ordner</span><span>⌨️ ${esc(name)} + Enter</span></div>`,{leiste:d.ok?"Ordner angelegt":`Lege den Ordner „${name}“ an`});
+    if(d.ok)return;
+    const fx=lpFx(el),feld=el.querySelector("#nof"),sch=el.querySelectorAll(".ub-schritte span");
+    lpRechtsklick(feld,(x,y)=>{sch[0].classList.add("ok");lpMenue(fx,x,y,[{id:"ansicht",t:"Ansicht"},{id:"aktual",t:"Aktualisieren"},"-",{id:"neu",t:"Neu",ico:LP_MI.neu,sub:[{id:"ordner",t:"Ordner",ico:LP_MI.ordner},{id:"text",t:"Textdokument",ico:LP_MI.text}]}],
+      id=>{if(id!=="ordner"){fx.nein(null,"Nicht das");fx.sag(false,"Fahr auf „Neu“ und wähle dann „Ordner“.");return}sch[1].classList.add("ok");
+        const p=el.querySelector("#noplatz");p.outerHTML=`<span class="lp-icon ordner plopp" id="nneu"><span class="lp-i">${ordnerBild("x")}</span><span class="lp-n"><input class="ub-in" value="Neuer Ordner" spellcheck="false"></span></span>`;
+        const inp=el.querySelector("#nneu input");inp.focus();inp.select();
+        inp.onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();sch[2].classList.add("ok");
+          if(inp.value.trim().toLowerCase()===name.toLowerCase()){d.ok=true;ctx.speichern();el.querySelector("#nneu .lp-n").textContent=name;fx.jubel(el.querySelector("#nneu"),"Neuer Ordner!");setTimeout(()=>ctx.geschafft(punkte),600)}
+          else{ctx.fehler();fx.nein(inp,"Name?");fx.sag(false,`Der Ordner soll <b>${esc(name)}</b> heißen.`)}}})});
+    feld.querySelectorAll(".lp-icon").forEach(b=>b.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();fx.nein(b,"Freie Stelle!")}));
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf eine freie Stelle → Neu → Ordner.");return false};
+  ctx.loesung=()=>{d.ok=true;zeichne()};
+}}}
+
+/* ===== 12. Stick-Mission: Laptop-Desktop, USB-Stick-Fenster, Papierkorb. Ziehen auf den Stick fragt: Kopieren oder Verschieben? ===== */
+function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Ausprobieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.sm=d.sm||0;if(!d.o)d.o=JSON.parse(JSON.stringify(start));d.o.korb=d.o.korb||[];
+  const hat=(ort,n)=>d.o[ort].includes(n);
+  const zeichne=()=>{const fertig=d.sm>=missionen.length,M=missionen[d.sm]||{};
+    el.innerHTML=laptop(`<div class="sm-feld">
+      <div class="sm-auftrag">${fertig?"Alle Aufträge erledigt!":`<span class="sb-nr">${d.sm+1}/${missionen.length}</span>${M.auftrag}`}</div>
+      <div class="sm-desk" data-ort="laptop"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.o.laptop.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="laptop"`)).join("")}</div></div>
+      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="20" height="20"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-stick",id:"smst"})}
+      <button class="sm-korb" data-ort="korb" id="smk"><span>${LP_KORB(d.o.korb.length)}</span><b>Papierkorb</b></button>
+      ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf"}):""}
+    </div>`,{leiste:fertig?"Fertig":"Zieh Dateien hin und her"});
+    if(fertig)return;
+    const fx=lpFx(el),desk=el.querySelector(".sm-desk"),stick=el.querySelector("#smst"),korb=el.querySelector("#smk");
+    korb.ondblclick=()=>{d.korbAuf=!d.korbAuf;ctx.speichern();zeichne()};korb.onclick=()=>{if(matchMedia("(pointer:coarse)").matches){d.korbAuf=!d.korbAuf;zeichne()}};
+    const pruefe=()=>{if(M.test((o,n)=>o==="korb"?d.o.korb.includes(n):d.o[o].includes(n))){fx.banner("Auftrag erledigt!");d.sm++;d.korbAuf=false;ctx.speichern();setTimeout(()=>{zeichne();if(d.sm>=missionen.length)ctx.geschafft(punkte)},1200)}};
+    const raus=(von,n)=>{d.o[von]=d.o[von].filter(x=>x!==n)};
+    el.querySelectorAll(".lp-icon.datei").forEach(f=>{const von=f.dataset.von,n=f.dataset.n;
+      const z=lpZiehbar(f,{ziele:()=>[desk,stick,korb].filter(Boolean),beimLoslassen:t=>{
+        const ziel=t===stick?"stick":t===korb?"korb":"laptop";if(ziel===von)return false;
+        if(ziel==="korb"){raus(von,n);d.o.korb.push(n);ctx.speichern();z.einsaugen(korb,()=>{zeichne();pruefe()});fx.popAn(korb,"Gelöscht","#6b7280");return true}
+        if(von==="korb"){raus("korb",n);if(!d.o[ziel].includes(n))d.o[ziel].push(n);ctx.speichern();fx.jubel(t,"Zurück!");zeichne();pruefe();return true}
+        /* Laptop ↔ Stick: fragen */
+        const r=f.getBoundingClientRect();lpMenue(fx,r.left+20,r.top+10,[{id:"k",t:"Hierher kopieren",ico:LP_MI.kopie},{id:"v",t:"Hierher verschieben",ico:LP_MI.ausschn}],id=>{
+          if(id==="v")raus(von,n);if(!d.o[ziel].includes(n))d.o[ziel].push(n);ctx.speichern();fx.jubel(t,id==="k"?"Kopiert!":"Verschoben!");zeichne();pruefe()});
+        return false}})});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.sm>=missionen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst den Auftrag oben.");return false};
+  ctx.loesung=()=>{d.sm=missionen.length;zeichne()};
+}}}
+
+/* ===== 13. Papierkorb-Rettung: Papierkorb ist offen. Was der Trainer braucht, rausziehen (oder antippen) ===== */
+function korbRettung({titel,punkte=10,merke,auftrag,karten,art="Retten"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.kr=d.kr||[];const n=karten.filter(k=>k[1]).length;
+  const zeichne=()=>{const fertig=d.kr.length>=n;
+    el.innerHTML=laptop(`<div class="kr-feld"><div class="sm-desk kr-desk" id="krd"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.kr.map(i=>lpDatei(karten[i][0])).join("")}</div></div>
+      ${lpFenster("Papierkorb","🗑️",`<div class="lw-grid">${karten.map((k,i)=>d.kr.includes(i)?"":lpDatei(k[0],`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross kr-korb"})}</div>`,{leiste:fertig?"Alles Wichtige gerettet":`${d.kr.length} von ${n} gerettet`});
+    if(fertig)return;
+    const fx=lpFx(el),desk=el.querySelector("#krd");
+    const retten=(b,z)=>{const i=+b.dataset.i;
+      if(karten[i][1]){d.kr.push(i);ctx.speichern();const fertigJetzt=d.kr.length>=n;
+        const go=()=>{zeichne();fx.jubel(el.querySelector("#krd"),"Gerettet!");if(fertigJetzt)ctx.geschafft(punkte)};if(z)z.einsaugen(desk,go);else go();return true}
+      ctx.fehler();fx.nein(b,"Das ist Müll!");fx.sag(false,karten[i][2]||"Das braucht der Trainer nicht mehr.");return false};
+    el.querySelectorAll("[data-i]").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[desk],beimLoslassen:()=>retten(b,z),beiKlick:()=>retten(b,null)})});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien, die der Trainer braucht, aus dem Papierkorb.");return false};
+  ctx.loesung=()=>{d.kr=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);zeichne()};
+}}}
+
+/* ===== 14. Anruf: Videoanruf vom Trainer, drei große Bild-Antworten ===== */
+function anruf({titel,punkte=15,merke,auftrag,szenen,art="Helfen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  d.an=d.an||0;
+  const zeichne=()=>{const fertig=d.an>=szenen.length,S=szenen[d.an]||{};
+    if(!fertig&&(!d.ao||d.ao.length!==S.optionen.length))d.ao=mischen(S.optionen.map((_,i)=>i));
+    el.innerHTML=laptop(`<div class="an-feld">${fertig?`<div class="os-alles">Der Trainer sagt: Danke! ⚽</div>`:`
+      <div class="an-anruf"><div class="an-bild">⚽<i></i></div><div class="an-text"><span>Trainer · Anruf ${d.an+1}/${szenen.length}</span><p>${S.text}</p></div></div>
+      <div class="an-wahl">${d.ao.map(i=>`<button class="an-o" data-i="${i}"><span>${S.optionen[i][0]}</span>${S.optionen[i][1]}</button>`).join("")}</div>`}</div>`,{leiste:fertig?"Aufgelegt":"Was rätst du dem Trainer?"});
+    if(fertig)return;
+    const fx=lpFx(el);
+    el.querySelectorAll(".an-o").forEach(b=>b.onclick=()=>{const o=S.optionen[+b.dataset.i];
+      if(o[2]){b.classList.add("richtig");fx.jubel(b,"Super Tipp!");d.an++;d.ao=null;ctx.speichern();setTimeout(()=>{zeichne();if(d.an>=szenen.length)ctx.geschafft(punkte)},900)}
+      else{ctx.fehler();fx.nein(b);fx.sag(false,o[3]||"Das hilft dem Trainer nicht.")}});
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.an>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle den besten Tipp für den Trainer.");return false};
+  ctx.loesung=()=>{d.an=szenen.length;zeichne()};
+}}}

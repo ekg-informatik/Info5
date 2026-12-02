@@ -52,7 +52,7 @@ const AG_LOB=["Gut gemacht.","Richtig. Weiter so.","Genau.","Stark."];
 const AG_OOPS=["Schau noch mal genau hin.","Lies den Auftrag noch einmal.","Probier es noch mal."];
 const agZufall=a=>a[Math.floor(Math.random()*a.length)];
 function agentEinbauen(st,start){
-  document.body.classList.add("agent");aufraeumListe.push(()=>{document.body.classList.remove("agent");document.querySelector(".ag-helfer")?.remove()});
+  document.body.classList.add("agent");aufraeumListe.push(()=>{document.body.classList.remove("agent");document.querySelector(".ag-helfer")?.remove();document.querySelectorAll(".ag-ruf").forEach(x=>x.remove())});
   const h=document.createElement("aside");h.className="ag-helfer noprint";h.setAttribute("aria-live","polite");
   h.innerHTML=`<div class="ag-blase" id="agblase"></div><div class="ag-figur" id="agfigur">${agentFigur(agentTier())}</div><div class="ag-name">${esc(agentName())}</div>`;
   const ziel=$("#app h1");if(ziel)ziel.before(h);else $("#app").prepend(h);
