@@ -1,5 +1,5 @@
 /* Station 5 · Passwort-Werkstatt – starke Passwörter bauen, Satz-Trick, Passwort-Regeln
-   Seit 03.12.2026 als Laptop-Spiele (00-spiele4.js), 16 Teile.
+   Seit 03.12.2026 als Laptop-Spiele (00-spiele4.js), 22 Teile.
    Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"passwort",nr:5,ico:"🔐",titel:"Passwort-Werkstatt",kapitel:"netz",
@@ -12,9 +12,14 @@ station({
       karten:[["123456",false,"Steht ganz oben auf der Hacker-Liste."],["Blauer#Elefant9tanzt",true,"Lang und gemischt."],["hallo",false,"Kurz und bekannt."],["Lena2015",false,"Name + Jahr errät man leicht."],
         ["7Zwerge!kochen_Suppe",true,"Lang, mit Zahl und Zeichen."],["qwertz",false,"Das sind nur Tasten nebeneinander."],["fussball",false,"Ein Wort aus dem Wörterbuch."],["Mo&Di&Mi=3Tage!",true,"Lang und gemischt."]],
       merke:"Starke Passwörter sind <b>lang</b> (mindestens 10 Zeichen) und mischen <b>Groß, klein, Zahlen und Zeichen</b>."}),
+    pwDuell({titel:"Passwort-Duell",punkte:10,auftrag:"Welches Passwort hält länger? Tipp es an!",
+      paare:[["katze","Katze7!"],["Sonne7!","sonnenscheinbad"],["tiger","Tiger7Mond"],["BlauerHund","Blau#Hund7"],["hallo123","Pferd!Apfel9"]],
+      merke:"<b>Länge</b> ist das Wichtigste. Ein langes Passwort schlägt oft ein kurzes mit Sonderzeichen."}),
     knackSortieren({titel:"Wie lange braucht der Hacker?",punkte:10,auftrag:"Zieh jedes Passwort in die richtige Sanduhr!",
       karten:["abc","Tiger7Mo","Tiger7Mond","Tiger7!Mond#Eis","hund12","Sonne7!","Blau#Hund7","TigerMond7!"],
       merke:"Jedes Zeichen mehr macht das Knacken <b>viel</b> schwerer – nicht nur ein bisschen."}),
+    pwMixer({titel:"Passwort-Mixer",punkte:10,auftrag:"Mix ein Passwort! Alle 4 Zutaten – bis es ewig hält.",
+      merke:"Die besten Zutaten: Wörter, Zahlen, Zeichen und Großbuchstaben – und viel davon!"}),
     kontoLabor({titel:"Passwort-Labor",punkte:15,auftrag:"Bau ein Passwort, das alle Regeln schafft!",
       merke:"Ein gutes Passwort: lang, gemischt und kein bekanntes Wort."}),
     satzMaschine({titel:"Der Satz-Trick",punkte:10,auftrag:"Tipp die Wörter der Reihe nach an!",
@@ -22,6 +27,8 @@ station({
       merke:"<b>Satz-Trick:</b> Aus einem Satz, den du dir leicht merken kannst, wird ein Passwort, das niemand errät."}),
     satzTippen({titel:"Satz-Trick üben 1",punkte:10,hilfe:true,satz:"Ich esse 2 Eis am Tag!",auftrag:"Melde dich an – das Passwort steckt im Satz!",
       merke:"Achte auf Groß und klein: Für den Computer sind <b>A</b> und <b>a</b> verschiedene Zeichen."}),
+    satzAutomat({titel:"Satz-Automat",punkte:15,auftrag:"Zieh den Hebel! Aus dem verrückten Satz wird dein Passwort.",
+      merke:"Je verrückter der Satz, desto besser merkst du ihn dir – und desto weniger kann ihn jemand erraten."}),
     satzTippen({titel:"Satz-Trick üben 2",punkte:10,satz:"Am Sonntag spielt Lina 3 Stunden Fußball.",auftrag:"Jetzt ohne Hilfe! Erster Buchstabe, Zahlen und Zeichen bleiben.",
       merke:"Zahlen und Satzzeichen bleiben im Passwort – das macht es stärker."}),
     hackerDetektiv({titel:"Was gehört nicht ins Passwort?",punkte:10,auftrag:"Lies Lenas Profil. Welche Passwörter kann ein Hacker erraten?",
@@ -43,9 +50,16 @@ station({
       merke:"Passwörter gehören in deinen Kopf – oder gut versteckt nach Hause. Nie offen an den PC, aufs Mäppchen oder in den Chat."}),
     schluesselBund({titel:"Ein Passwort für alles?",punkte:10,auftrag:"Ein Passwort für alles – was passiert?",
       merke:"Für wichtige Konten immer <b>verschiedene</b> Passwörter. Dann ist nicht alles offen, wenn eins geknackt wird."}),
+    zweiFaktor({titel:"Doppelt gesichert",punkte:15,auftrag:"Melde dich an – mit Passwort und Handy-Code!",
+      merke:"<b>Zwei-Faktor:</b> Passwort + Code vom Handy. Wer nur dein Passwort klaut, kommt trotzdem nicht rein. Den Code gibst du niemals weiter."}),
     daumenCheck({titel:"Stark oder schwach? Teil 2",punkte:10,auftrag:"Neue Passwörter. Daumen hoch oder runter?",
       karten:[["messi10",false,"Name + Zahl errät man leicht."],["Rot#Fuchs7springt_hoch",true,"Lang und gemischt."],["passwort",false,"Steht auf der Hacker-Liste."],["11111111",false,"Nur eine Zahl, immer gleich."],
         ["Mi&Tim+2Katzen!",true,"Lang, gemischt, mit Zeichen."],["roblox2015",false,"Spiel + Jahr errät man leicht."],["Ich3ss?Gern-Pizza",true,"Lang und gemischt."]]}),
+    hackerDetektiv({titel:"Hacker-Detektiv 2",punkte:10,auftrag:"Jetzt Tims Profil. Welche Passwörter verraten ihn?",
+      profil:{name:"Tim",bild:"👦",infos:[["🐱","Katze: Minka"],["🎂","Geburtstag: 03.09.2014"],["🎮","Lieblingsspiel: Minecraft"],["👧","Schwester: Ela"]]},
+      karten:[["Minka2014",true,[0,1]],["minecraftTim",true,[2]],["Ela0309",true,[3,1]],["Grün!Zebra8hüpft",false],["Mo&Di=2Tage",false],["tim0309",true,[1]]]}),
+    pwDuell({titel:"Passwort-Duell 2",punkte:10,auftrag:"Noch ein Duell! Welches hält länger?",
+      paare:[["fussball","Fu$$ball"],["KäseBrot","käsebrotmitgurke"],["Lena2015","LenaTanzt2015!"],["superman1","Super!Man1st"]]}),
     satzTippen({titel:"Satz-Trick üben 3",punkte:10,satz:"Mein Bruder Ali isst 5 Pizzen pro Woche!",auftrag:"Mach aus dem Satz das Passwort und melde dich an!"}),
     handyChat({titel:"Hilfe, gehackt?",punkte:15,auftrag:"Was machst du?",
       szenen:[
