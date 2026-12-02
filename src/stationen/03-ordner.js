@@ -284,7 +284,7 @@ station({
         {frage:"Welche Datei ist am <b>kleinsten</b>?",antwort:"notiz.txt",spalte:"g"},{frage:"Welche Datei ist die <b>älteste</b>?",antwort:"torjubel.mp3",spalte:"d"}],
       merke:"Videos brauchen am meisten <b>Speicherplatz</b>."}),
     namenCheck({titel:"Gute Namen, schlechte Namen",punkte:10,
-      auftrag:"Verrät der Name, was in der Datei ist? Dann 👍, sonst 👎.",
+      auftrag:"Verrät der Name, was drin ist? Zieh die Datei auf die richtige Seite.",
       karten:[["aufstellung-pokal-2026.docx",true],["Neues Dokument (3).docx",false],["asdfgh.docx",false],["torwart-training-november.pdf",true],["bild.jpg",false],["mannschaftsfoto-2026.jpg",true],["dings.mp4",false],["elfmeter-finale.mp4",true]],
       merke:"Ein guter Name verrät, was <b>drin</b> ist."}),
     umbenennen({titel:"Du gibst den Namen",punkte:15,
