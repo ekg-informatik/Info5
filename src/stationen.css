@@ -856,3 +856,162 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .tr-ergebnis{text-align:center;font:500 1.05rem var(--sans);background:#fff;padding:10px 22px;border-radius:16px;line-height:1.6;box-shadow:0 6px 18px rgba(31,35,64,.12)}
 @media (max-width:640px){.tk{width:21px;height:22px;font-size:.62rem}.tk.leer{width:120px;margin-left:50px}.ar{flex-direction:column}.tm{flex-direction:column}.malen .tk{width:24px;height:26px}.malen .tk.leer{width:140px;margin-left:56px}.mw-gras,.mw-loch{width:28px}.nt-zeile,.tr-satz,.na-zeile{font-size:1.05rem}}
 @media (prefers-reduced-motion:reduce){.tk.an,.ar-ding svg,.na-sterne i{animation:none}}
+
+/* ===== Station 5: Passwort-Spiele (00-spiele4.js) ===== */
+.pw-warn{font:600 .74rem var(--sans);color:#a3402a;background:#fff1e8;border-radius:8px;padding:3px 10px;margin-bottom:6px}
+.pw-lab{display:block;font:600 .76rem var(--sans);color:#6b6880;margin:6px 0 3px}.pw-lab em{font-style:normal;color:#7a5af5}
+.pw-in{width:100%;box-sizing:border-box;font:500 1.05rem var(--mono,ui-monospace,monospace);padding:8px 12px;border:2px solid #dbe0ea;border-radius:10px;background:#fff;color:#1f2340;outline:none}
+.pw-in:focus{border-color:#7a5af5;box-shadow:0 0 0 3px rgba(122,90,245,.18)}
+.pw-fest{font:500 .95rem var(--mono,ui-monospace,monospace);padding:6px 12px;border-radius:10px;background:#f1f3f8;color:#6b6880}
+.lp-szene .btn:disabled{opacity:.5;cursor:default}
+/* Hacker-Roboter */
+.hr{flex-direction:row;gap:34px}
+.hr-handy{width:170px;padding:14px 12px 16px;border-radius:26px;background:#1f2340;box-shadow:0 14px 30px rgba(31,35,64,.3);display:flex;flex-direction:column;align-items:center;gap:10px;transition:background .3s}
+.hr-handy.offen{background:#19b48f}
+.hr-schloss{font-size:1.6rem}
+.hr-pin{display:flex;gap:10px}.hr-pin i{width:13px;height:13px;border-radius:50%;border:2px solid #fff}.hr-pin i.voll{background:#fff}
+.hr-tasten{display:grid;grid-template-columns:repeat(3,42px);gap:7px}
+.hr-tasten button{height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 1.15rem var(--sans);cursor:pointer}
+.hr-tasten button:hover{background:rgba(255,255,255,.26)}
+.hr-fenster{width:330px}.hr-fenster .lw-inhalt{padding:10px 14px 14px;display:flex;flex-direction:column}.hr-fenster .btn{margin-top:10px}
+.hr-robo{display:flex;flex-direction:column;align-items:center;gap:6px;width:220px}
+.hr-blase{position:relative;background:#fff;border-radius:16px;padding:8px 14px;font:500 .92rem/1.35 var(--sans);text-align:center;box-shadow:0 6px 16px rgba(31,35,64,.12)}
+.hr-blase::after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.hr-figur{font-size:4.6rem;line-height:1}.hr-figur.rechnet{animation:hr-wackel .25s infinite}.hr-figur.aufgabe{transform:rotate(-14deg)}
+@keyframes hr-wackel{50%{transform:translateX(-3px) rotate(-3deg)}}
+.hr-zahl{font:600 1.5rem var(--mono,ui-monospace,monospace);background:#1b2a1e;color:#5dff8f;padding:2px 14px;border-radius:8px;min-height:1.4em;min-width:90px;text-align:center}
+.hr-zahl:empty{visibility:hidden}.hr-zahl.rot{color:#ff7b6b}
+/* Daumen-Check */
+.dc{flex-direction:row;gap:26px}
+.dc-knopf{display:flex;flex-direction:column;align-items:center;gap:2px;width:110px;padding:14px 0;border:0;border-radius:22px;font:600 .9rem var(--sans);color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(31,35,64,.25);transition:transform .1s}
+.dc-knopf span{font-size:2.4rem}.dc-knopf:hover{transform:translateY(-3px)}.dc-knopf:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(31,35,64,.25)}
+.dc-knopf.schwach{background:#ff6b5e}.dc-knopf.stark{background:#19b48f}
+.dc-stapel{position:relative;width:300px;height:190px}
+.dc-karte,.dc-hinten{position:absolute;inset:0;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(31,35,64,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.dc-hinten{transform:rotate(4deg) translateY(6px);z-index:-1;background:#eef1f7}
+.dc-karte{animation:ws-rein .45s cubic-bezier(.2,1.2,.4,1);transition:transform .5s ease-in,opacity .5s}
+.dc-karte small{font:600 .72rem var(--sans);color:#9aa0b4;text-transform:uppercase;letter-spacing:.06em}
+.dc-karte b{font:500 1.45rem var(--mono,ui-monospace,monospace);word-break:break-all;text-align:center}
+.dc-grund{font:500 .85rem var(--sans);color:#6b6880;min-height:1.2em;text-align:center}
+.dc-karte.links{transform:translateX(-160%) rotate(-24deg);opacity:0}.dc-karte.rechts{transform:translateX(160%) rotate(24deg);opacity:0}
+/* Knack-Zeit */
+.ks{gap:14px;justify-content:flex-start;padding-top:6px}
+.ks-stapel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px;max-width:640px}
+.ks-pw{font:500 1rem var(--mono,ui-monospace,monospace);padding:7px 14px;border-radius:12px;border:2px solid #1f2340;background:#fff;cursor:grab;box-shadow:0 3px 0 #1f2340}
+.ks-pw.zieht{z-index:9;cursor:grabbing}
+.ks-zonen{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-self:stretch;flex:1;min-height:0}
+.ks-zone{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:16px;background:rgba(255,255,255,.88);border:2.5px dashed #c9ceda;transition:all .15s}
+.ks-zone b{font-size:1.8rem;line-height:1}.ks-zone span{font:600 .8rem/1.2 var(--sans);text-align:center}
+.ks-zone.offen{border-color:#f2643b;background:#fff4ee;transform:scale(1.04)}
+.ks-drin{display:flex;flex-direction:column;gap:4px;margin-top:4px;width:100%}
+.ks-drin i{font:500 .8rem var(--mono,ui-monospace,monospace);font-style:normal;background:#e3f6ef;border-radius:8px;padding:2px 6px;text-align:center;animation:tm-klecks .3s}
+.ks-drin small{display:block;font:500 .66rem var(--sans);color:#0f7a5f}
+/* Konto-Labor */
+.kl{flex-direction:row;gap:20px}
+.kl-fenster{width:330px}.kl-fenster .lw-inhalt{padding:10px 14px 14px;display:flex;flex-direction:column}
+.kl-balken{height:10px;border-radius:5px;background:#eef1f7;margin:8px 0 10px;overflow:hidden}.kl-balken i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s,background .3s}
+.kl-seite{display:flex;flex-direction:column;gap:10px;width:240px}
+.kl-robo{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 6px 16px rgba(31,35,64,.1)}
+.kl-robo span{font-size:2.4rem;line-height:1}.kl-robo small{font:500 .82rem/1.3 var(--sans)}
+.kl-regeln{list-style:none;margin:0;padding:8px 12px;background:rgba(255,255,255,.92);border-radius:16px;display:flex;flex-direction:column;gap:5px}
+.kl-regeln li{display:flex;align-items:center;gap:8px;font:500 .85rem var(--sans);color:#6b6880}
+.kl-regeln li i{width:18px;height:18px;border-radius:50%;border:2px solid #c9ceda;flex:none;display:grid;place-items:center;font-style:normal;font-size:.7rem}
+.kl-regeln li.ok{color:#1f2340}.kl-regeln li.ok i{background:#19b48f;border-color:#19b48f}.kl-regeln li.ok i::after{content:"✓";color:#fff;font-weight:700}
+/* Satz-Trick-Maschine */
+.sm5{gap:12px}
+.sm5-satz{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:660px}
+.sm5-w{font:500 1.15rem var(--sans);padding:8px 12px;border-radius:12px;border:0;background:#fff;box-shadow:0 4px 0 #c9cfdd,0 6px 14px rgba(31,35,64,.1);cursor:pointer;color:#6b6880;transition:all .2s}
+.sm5-w b{font:400 1.5rem var(--serif);color:#f2643b}
+.sm5-w:hover{transform:translateY(-2px)}
+.sm5-w.weg{opacity:.35;transform:scale(.92);cursor:default}.sm5-w.weg b{color:#9aa0b4}
+.sm5-pfeil{font-size:1.5rem;color:#9aa0b4}
+.sm5-pw{display:flex;align-items:center;gap:5px;background:#1f2340;padding:10px 14px;border-radius:16px}
+.sm5-lab{font:600 .8rem var(--sans);color:#aab0d8;margin-right:6px}
+.sm5-pw i{width:30px;height:40px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center;font:500 1.4rem var(--mono,ui-monospace,monospace);font-style:normal;color:#fff}
+.sm5-pw i.ok{background:#7a5af5;animation:tm-klecks .3s}
+.sm5-flug{position:absolute;z-index:8;font:400 1.6rem var(--serif);color:#f2643b;margin:-14px 0 0 -8px;transition:transform .4s cubic-bezier(.4,0,.3,1);pointer-events:none}
+/* Satz-Trick tippen */
+.st5{flex-direction:row;gap:26px}
+.st5-zettel{width:200px;background:#fff07a;padding:16px 14px;transform:rotate(-3deg);box-shadow:0 8px 18px rgba(31,35,64,.16);font:500 1.05rem/1.45 var(--sans)}
+.st5-zettel b{font:400 1.3rem var(--serif);color:#f2643b}
+.st5-fenster{width:330px}.st5-fenster .lw-inhalt{padding:10px 14px 14px;display:flex;flex-direction:column}
+.st5-slots{display:flex;gap:4px;margin:8px 0 10px}.st5-slots i{flex:1;height:6px;border-radius:3px;background:#e3e7ef}.st5-slots i.ok{background:#19b48f}.st5-slots i.no{background:#ff6b5e}
+.st5-fenster.drin{box-shadow:0 0 0 4px #19b48f,0 12px 30px rgba(31,35,64,.16)}
+/* Hacker-Detektiv */
+.hd{flex-direction:row;gap:20px;align-items:center}
+.hd-profil{width:250px}.hd-profil .lw-inhalt{padding:10px 12px}
+.hd-kopf{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hd-kopf b{font:400 1.4rem var(--serif)}
+.hd-bild{width:54px;height:54px;border-radius:50%;background:#ffd6e3;display:grid;place-items:center;font-size:2rem;border:2.5px solid #1f2340}
+.hd-info{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.hd-info li{display:flex;gap:8px;align-items:center;font:500 .88rem var(--sans);padding:4px 8px;border-radius:8px;background:#f6f7fb;transition:background .3s}
+.hd-info li.glueht{animation:hd-glueh 1.4s ease}
+@keyframes hd-glueh{0%,60%{background:#ffe07a;box-shadow:0 0 0 3px #f2a20c}}
+.hd-rechts{display:flex;flex-direction:column;gap:10px;width:330px}
+.hd-titel{font:600 .95rem var(--sans);background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(31,35,64,.1)}.hd-titel b{color:#f2643b}
+.hd-karten{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hd-k{font:500 .98rem var(--mono,ui-monospace,monospace);padding:10px 8px;border-radius:12px;border:2px solid #1f2340;background:#fff;cursor:pointer;box-shadow:0 3px 0 #1f2340;transition:all .2s}
+.hd-k:hover{transform:translateY(-2px)}
+.hd-k.erwischt{background:#ffe1dc;border-color:#c23b2e;box-shadow:0 3px 0 #c23b2e;color:#c23b2e;text-decoration:line-through 2px}
+.hd-k.sicher{background:#e3f6ef;border-color:#0f7a5f;box-shadow:0 3px 0 #0f7a5f}
+/* Handy-Chat */
+.hc{gap:12px}
+.hc-fenster{width:min(480px,100%);flex:none;height:200px;display:flex;flex-direction:column}
+.hc-fenster .lw-inhalt{flex:1;display:flex;flex-direction:column;min-height:0;padding:0;background:#f4f7fb}
+.hc-wahl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;transition:opacity .3s}.hc-wahl.weg{opacity:0;pointer-events:none}
+.hc-a{max-width:300px;font:500 .95rem/1.3 var(--sans);padding:10px 16px;border-radius:18px 18px 4px 18px;border:2px solid #19b48f;background:#fff;color:#1f2340;cursor:pointer;box-shadow:0 4px 12px rgba(31,35,64,.1);transition:transform .12s}
+.hc-a:hover{transform:translateY(-2px);background:#e9fbf3}
+.hc-a.falsch{border-color:#ff6b5e;background:#fdecea;color:#9b2a20}
+/* Wimmelbild */
+.wz{padding:0}
+.wz-raum{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(31,35,64,.16)}
+.wz-wand{position:absolute;inset:0 0 30% 0;background:repeating-linear-gradient(90deg,#fde7d3 0 40px,#fbe0c8 40px 80px)}
+.wz-boden{position:absolute;inset:70% 0 0 0;background:repeating-linear-gradient(90deg,#d9a46c 0 60px,#cf9860 60px 62px)}
+.wz-tisch{position:absolute;left:20%;right:24%;top:56%;height:14px;border-radius:6px;background:#8a5a3c;box-shadow:0 30px 0 -4px #8a5a3c}
+.wz-pflanze{position:absolute;left:58%;top:38%;font-size:2.4rem}
+.wz-d{position:absolute;border:0;background:none;padding:0;cursor:pointer;transform:translate(-50%,-10%);transition:transform .15s}
+.wz-d:hover{transform:translate(-50%,-10%) scale(1.06)}
+.wz-d.gefunden::after{content:"";position:absolute;inset:-10px;border:4px solid #ff4b3e;border-radius:50%;animation:tm-klecks .3s}
+.wz-d.okay{opacity:.8}
+.wz-monitor{width:130px;height:88px;border-radius:8px;background:#2a2d44;border:4px solid #1f2340;position:relative}
+.wz-bild{position:absolute;inset:6px;border-radius:4px;background:linear-gradient(#8fd0ff,#c9ecff)}
+.wz-monitor::after{content:"";position:absolute;left:50%;bottom:-18px;width:14px;height:14px;margin-left:-7px;background:#1f2340}
+.wz-zettel{position:absolute;right:-16px;top:-8px;width:52px;padding:4px;background:#fff07a;transform:rotate(8deg);font:600 .62rem/1.2 var(--sans);color:#1f2340;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.wz-handy{width:84px;padding:8px 6px;border-radius:14px;background:#1f2340;color:#fff;font:600 .58rem var(--sans);text-align:left}
+.wz-handy p{margin:4px 0 0;padding:4px 6px;border-radius:8px;background:#19b48f;font:500 .6rem/1.2 var(--sans)}
+.wz-etui{display:flex;align-items:center;gap:4px;padding:8px 12px;border-radius:20px;background:#4a8fe6;border:3px solid #1f2340;font-size:1.2rem}
+.wz-etui span{font:600 .66rem var(--sans);color:#fff}
+.wz-schublade{width:90px;height:54px;border-radius:6px;background:#a8754e;border:3px solid #1f2340;display:grid;place-items:center;font-size:1.6rem}
+.wz-kopf{display:flex;flex-direction:column;align-items:center;font-size:2rem;background:#fff;border-radius:50%;width:76px;height:76px;justify-content:center;border:3px dashed #9aa0b4}
+.wz-kopf span{font:600 .62rem var(--sans);color:#6b6880}
+.wz-poster{width:70px;height:90px;background:#ffe07a;border:3px solid #1f2340;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2rem;transform:rotate(-4deg)}
+.wz-poster b{font:400 1rem var(--serif)}
+.wz .ar-zahl{top:8px;right:8px}
+/* Schlüsselbund */
+.sb5{gap:18px}
+.sb5-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-self:stretch}
+.sb5-app{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(31,35,64,.12);border:3px solid transparent;transition:all .3s}
+.sb5-app.leer{border:3px dashed #c9ceda}.sb5-app.offen{border-color:#f2643b;transform:scale(1.04)}
+.sb5-app.gehackt{background:#ffe1dc;border-color:#ff4b3e;animation:tk-rot .45s}
+.sb5-ico{font-size:2.2rem}.sb5-app b{font:600 .9rem var(--sans)}
+.sb5-schloss{display:flex;flex-direction:column;align-items:center;min-height:52px;justify-content:center;font:600 .85rem var(--sans);color:#9aa0b4;position:relative}
+.sb5-schloss em{position:absolute;right:-18px;top:-6px;font-style:normal;font-size:1.3rem}
+.sb-svg{width:64px;height:32px}.sb5-schloss small,.sb5-k small{font:500 .7rem var(--mono,ui-monospace,monospace);color:#1f2340}
+.sb5-hack{font-size:1rem}
+.sb5-bund{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.sb5-k{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border-radius:14px;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(31,35,64,.12);cursor:grab}
+.sb5-k.zieht{z-index:9}
+/* Passwort ändern */
+.pa{gap:10px}.pa-reihe{display:flex;align-items:center;gap:18px}
+.pa-info{font:500 .92rem var(--sans);background:#fff;padding:5px 16px;border-radius:999px;border:2px solid #7a5af5;white-space:nowrap;z-index:3}
+.pa-fenster{width:360px}.pa-fenster .lw-inhalt{padding:12px 14px;min-height:170px}
+.pa-zahn{border:0;background:rgba(255,255,255,.25);border-radius:8px;font-size:1rem;padding:1px 6px;margin-left:auto;cursor:pointer}
+.pa-zahn.puls{animation:pa-puls 1.2s infinite;box-shadow:0 0 0 0 rgba(255,255,255,.8)}
+@keyframes pa-puls{50%{box-shadow:0 0 0 6px rgba(255,255,255,0);transform:rotate(30deg)}}
+.pa-fenster .lw-kopf{gap:8px}.pa-fenster .lw-kn{margin-left:0}
+.pa-start{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 0;cursor:default}.pa-ico{font-size:2.6rem}.pa-start b{font:400 1.3rem var(--serif)}.pa-start small{color:#6b6880}
+.pa-menue{display:flex;flex-direction:column;gap:4px}
+.pa-m{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:0;background:#f6f7fb;font:500 .95rem var(--sans);cursor:pointer;text-align:left}
+.pa-m:hover{background:#ece6ff}.pa-m em{margin-left:auto;font-style:normal;color:#9aa0b4}
+.pa-form{display:flex;flex-direction:column}.pa-form .btn{margin-top:10px}.pa-form .pw-in{padding:4px 10px;font-size:.95rem;min-height:0;height:34px}.pa-form .pw-lab{margin:4px 0 2px}
+.pa-zettel{width:150px}
+@media (max-width:640px){.hr,.dc,.kl,.st5,.hd{flex-direction:column;gap:10px}.ks-zonen,.sb5-apps{grid-template-columns:1fr 1fr}}

@@ -1864,6 +1864,165 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .tr-ergebnis{text-align:center;font:500 1.05rem var(--sans);background:#fff;padding:10px 22px;border-radius:16px;line-height:1.6;box-shadow:0 6px 18px rgba(31,35,64,.12)}
 @media (max-width:640px){.tk{width:21px;height:22px;font-size:.62rem}.tk.leer{width:120px;margin-left:50px}.ar{flex-direction:column}.tm{flex-direction:column}.malen .tk{width:24px;height:26px}.malen .tk.leer{width:140px;margin-left:56px}.mw-gras,.mw-loch{width:28px}.nt-zeile,.tr-satz,.na-zeile{font-size:1.05rem}}
 @media (prefers-reduced-motion:reduce){.tk.an,.ar-ding svg,.na-sterne i{animation:none}}
+
+/* ===== Station 5: Passwort-Spiele (00-spiele4.js) ===== */
+.pw-warn{font:600 .74rem var(--sans);color:#a3402a;background:#fff1e8;border-radius:8px;padding:3px 10px;margin-bottom:6px}
+.pw-lab{display:block;font:600 .76rem var(--sans);color:#6b6880;margin:6px 0 3px}.pw-lab em{font-style:normal;color:#7a5af5}
+.pw-in{width:100%;box-sizing:border-box;font:500 1.05rem var(--mono,ui-monospace,monospace);padding:8px 12px;border:2px solid #dbe0ea;border-radius:10px;background:#fff;color:#1f2340;outline:none}
+.pw-in:focus{border-color:#7a5af5;box-shadow:0 0 0 3px rgba(122,90,245,.18)}
+.pw-fest{font:500 .95rem var(--mono,ui-monospace,monospace);padding:6px 12px;border-radius:10px;background:#f1f3f8;color:#6b6880}
+.lp-szene .btn:disabled{opacity:.5;cursor:default}
+/* Hacker-Roboter */
+.hr{flex-direction:row;gap:34px}
+.hr-handy{width:170px;padding:14px 12px 16px;border-radius:26px;background:#1f2340;box-shadow:0 14px 30px rgba(31,35,64,.3);display:flex;flex-direction:column;align-items:center;gap:10px;transition:background .3s}
+.hr-handy.offen{background:#19b48f}
+.hr-schloss{font-size:1.6rem}
+.hr-pin{display:flex;gap:10px}.hr-pin i{width:13px;height:13px;border-radius:50%;border:2px solid #fff}.hr-pin i.voll{background:#fff}
+.hr-tasten{display:grid;grid-template-columns:repeat(3,42px);gap:7px}
+.hr-tasten button{height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 1.15rem var(--sans);cursor:pointer}
+.hr-tasten button:hover{background:rgba(255,255,255,.26)}
+.hr-fenster{width:330px}.hr-fenster .lw-inhalt{padding:10px 14px 14px;display:flex;flex-direction:column}.hr-fenster .btn{margin-top:10px}
+.hr-robo{display:flex;flex-direction:column;align-items:center;gap:6px;width:220px}
+.hr-blase{position:relative;background:#fff;border-radius:16px;padding:8px 14px;font:500 .92rem/1.35 var(--sans);text-align:center;box-shadow:0 6px 16px rgba(31,35,64,.12)}
+.hr-blase::after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.hr-figur{font-size:4.6rem;line-height:1}.hr-figur.rechnet{animation:hr-wackel .25s infinite}.hr-figur.aufgabe{transform:rotate(-14deg)}
+@keyframes hr-wackel{50%{transform:translateX(-3px) rotate(-3deg)}}
+.hr-zahl{font:600 1.5rem var(--mono,ui-monospace,monospace);background:#1b2a1e;color:#5dff8f;padding:2px 14px;border-radius:8px;min-height:1.4em;min-width:90px;text-align:center}
+.hr-zahl:empty{visibility:hidden}.hr-zahl.rot{color:#ff7b6b}
+/* Daumen-Check */
+.dc{flex-direction:row;gap:26px}
+.dc-knopf{display:flex;flex-direction:column;align-items:center;gap:2px;width:110px;padding:14px 0;border:0;border-radius:22px;font:600 .9rem var(--sans);color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(31,35,64,.25);transition:transform .1s}
+.dc-knopf span{font-size:2.4rem}.dc-knopf:hover{transform:translateY(-3px)}.dc-knopf:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(31,35,64,.25)}
+.dc-knopf.schwach{background:#ff6b5e}.dc-knopf.stark{background:#19b48f}
+.dc-stapel{position:relative;width:300px;height:190px}
+.dc-karte,.dc-hinten{position:absolute;inset:0;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(31,35,64,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+.dc-hinten{transform:rotate(4deg) translateY(6px);z-index:-1;background:#eef1f7}
+.dc-karte{animation:ws-rein .45s cubic-bezier(.2,1.2,.4,1);transition:transform .5s ease-in,opacity .5s}
+.dc-karte small{font:600 .72rem var(--sans);color:#9aa0b4;text-transform:uppercase;letter-spacing:.06em}
+.dc-karte b{font:500 1.45rem var(--mono,ui-monospace,monospace);word-break:break-all;text-align:center}
+.dc-grund{font:500 .85rem var(--sans);color:#6b6880;min-height:1.2em;text-align:center}
+.dc-karte.links{transform:translateX(-160%) rotate(-24deg);opacity:0}.dc-karte.rechts{transform:translateX(160%) rotate(24deg);opacity:0}
+/* Knack-Zeit */
+.ks{gap:14px;justify-content:flex-start;padding-top:6px}
+.ks-stapel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px;max-width:640px}
+.ks-pw{font:500 1rem var(--mono,ui-monospace,monospace);padding:7px 14px;border-radius:12px;border:2px solid #1f2340;background:#fff;cursor:grab;box-shadow:0 3px 0 #1f2340}
+.ks-pw.zieht{z-index:9;cursor:grabbing}
+.ks-zonen{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-self:stretch;flex:1;min-height:0}
+.ks-zone{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:16px;background:rgba(255,255,255,.88);border:2.5px dashed #c9ceda;transition:all .15s}
+.ks-zone b{font-size:1.8rem;line-height:1}.ks-zone span{font:600 .8rem/1.2 var(--sans);text-align:center}
+.ks-zone.offen{border-color:#f2643b;background:#fff4ee;transform:scale(1.04)}
+.ks-drin{display:flex;flex-direction:column;gap:4px;margin-top:4px;width:100%}
+.ks-drin i{font:500 .8rem var(--mono,ui-monospace,monospace);font-style:normal;background:#e3f6ef;border-radius:8px;padding:2px 6px;text-align:center;animation:tm-klecks .3s}
+.ks-drin small{display:block;font:500 .66rem var(--sans);color:#0f7a5f}
+/* Konto-Labor */
+.kl{flex-direction:row;gap:20px}
+.kl-fenster{width:330px}.kl-fenster .lw-inhalt{padding:10px 14px 14px;display:flex;flex-direction:column}
+.kl-balken{height:10px;border-radius:5px;background:#eef1f7;margin:8px 0 10px;overflow:hidden}.kl-balken i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s,background .3s}
+.kl-seite{display:flex;flex-direction:column;gap:10px;width:240px}
+.kl-robo{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 6px 16px rgba(31,35,64,.1)}
+.kl-robo span{font-size:2.4rem;line-height:1}.kl-robo small{font:500 .82rem/1.3 var(--sans)}
+.kl-regeln{list-style:none;margin:0;padding:8px 12px;background:rgba(255,255,255,.92);border-radius:16px;display:flex;flex-direction:column;gap:5px}
+.kl-regeln li{display:flex;align-items:center;gap:8px;font:500 .85rem var(--sans);color:#6b6880}
+.kl-regeln li i{width:18px;height:18px;border-radius:50%;border:2px solid #c9ceda;flex:none;display:grid;place-items:center;font-style:normal;font-size:.7rem}
+.kl-regeln li.ok{color:#1f2340}.kl-regeln li.ok i{background:#19b48f;border-color:#19b48f}.kl-regeln li.ok i::after{content:"✓";color:#fff;font-weight:700}
+/* Satz-Trick-Maschine */
+.sm5{gap:12px}
+.sm5-satz{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:660px}
+.sm5-w{font:500 1.15rem var(--sans);padding:8px 12px;border-radius:12px;border:0;background:#fff;box-shadow:0 4px 0 #c9cfdd,0 6px 14px rgba(31,35,64,.1);cursor:pointer;color:#6b6880;transition:all .2s}
+.sm5-w b{font:400 1.5rem var(--serif);color:#f2643b}
+.sm5-w:hover{transform:translateY(-2px)}
+.sm5-w.weg{opacity:.35;transform:scale(.92);cursor:default}.sm5-w.weg b{color:#9aa0b4}
+.sm5-pfeil{font-size:1.5rem;color:#9aa0b4}
+.sm5-pw{display:flex;align-items:center;gap:5px;background:#1f2340;padding:10px 14px;border-radius:16px}
+.sm5-lab{font:600 .8rem var(--sans);color:#aab0d8;margin-right:6px}
+.sm5-pw i{width:30px;height:40px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center;font:500 1.4rem var(--mono,ui-monospace,monospace);font-style:normal;color:#fff}
+.sm5-pw i.ok{background:#7a5af5;animation:tm-klecks .3s}
+.sm5-flug{position:absolute;z-index:8;font:400 1.6rem var(--serif);color:#f2643b;margin:-14px 0 0 -8px;transition:transform .4s cubic-bezier(.4,0,.3,1);pointer-events:none}
+/* Satz-Trick tippen */
+.st5{flex-direction:row;gap:26px}
+.st5-zettel{width:200px;background:#fff07a;padding:16px 14px;transform:rotate(-3deg);box-shadow:0 8px 18px rgba(31,35,64,.16);font:500 1.05rem/1.45 var(--sans)}
+.st5-zettel b{font:400 1.3rem var(--serif);color:#f2643b}
+.st5-fenster{width:330px}.st5-fenster .lw-inhalt{padding:10px 14px 14px;display:flex;flex-direction:column}
+.st5-slots{display:flex;gap:4px;margin:8px 0 10px}.st5-slots i{flex:1;height:6px;border-radius:3px;background:#e3e7ef}.st5-slots i.ok{background:#19b48f}.st5-slots i.no{background:#ff6b5e}
+.st5-fenster.drin{box-shadow:0 0 0 4px #19b48f,0 12px 30px rgba(31,35,64,.16)}
+/* Hacker-Detektiv */
+.hd{flex-direction:row;gap:20px;align-items:center}
+.hd-profil{width:250px}.hd-profil .lw-inhalt{padding:10px 12px}
+.hd-kopf{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hd-kopf b{font:400 1.4rem var(--serif)}
+.hd-bild{width:54px;height:54px;border-radius:50%;background:#ffd6e3;display:grid;place-items:center;font-size:2rem;border:2.5px solid #1f2340}
+.hd-info{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.hd-info li{display:flex;gap:8px;align-items:center;font:500 .88rem var(--sans);padding:4px 8px;border-radius:8px;background:#f6f7fb;transition:background .3s}
+.hd-info li.glueht{animation:hd-glueh 1.4s ease}
+@keyframes hd-glueh{0%,60%{background:#ffe07a;box-shadow:0 0 0 3px #f2a20c}}
+.hd-rechts{display:flex;flex-direction:column;gap:10px;width:330px}
+.hd-titel{font:600 .95rem var(--sans);background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(31,35,64,.1)}.hd-titel b{color:#f2643b}
+.hd-karten{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hd-k{font:500 .98rem var(--mono,ui-monospace,monospace);padding:10px 8px;border-radius:12px;border:2px solid #1f2340;background:#fff;cursor:pointer;box-shadow:0 3px 0 #1f2340;transition:all .2s}
+.hd-k:hover{transform:translateY(-2px)}
+.hd-k.erwischt{background:#ffe1dc;border-color:#c23b2e;box-shadow:0 3px 0 #c23b2e;color:#c23b2e;text-decoration:line-through 2px}
+.hd-k.sicher{background:#e3f6ef;border-color:#0f7a5f;box-shadow:0 3px 0 #0f7a5f}
+/* Handy-Chat */
+.hc{gap:12px}
+.hc-fenster{width:min(480px,100%);flex:none;height:200px;display:flex;flex-direction:column}
+.hc-fenster .lw-inhalt{flex:1;display:flex;flex-direction:column;min-height:0;padding:0;background:#f4f7fb}
+.hc-wahl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;transition:opacity .3s}.hc-wahl.weg{opacity:0;pointer-events:none}
+.hc-a{max-width:300px;font:500 .95rem/1.3 var(--sans);padding:10px 16px;border-radius:18px 18px 4px 18px;border:2px solid #19b48f;background:#fff;color:#1f2340;cursor:pointer;box-shadow:0 4px 12px rgba(31,35,64,.1);transition:transform .12s}
+.hc-a:hover{transform:translateY(-2px);background:#e9fbf3}
+.hc-a.falsch{border-color:#ff6b5e;background:#fdecea;color:#9b2a20}
+/* Wimmelbild */
+.wz{padding:0}
+.wz-raum{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(31,35,64,.16)}
+.wz-wand{position:absolute;inset:0 0 30% 0;background:repeating-linear-gradient(90deg,#fde7d3 0 40px,#fbe0c8 40px 80px)}
+.wz-boden{position:absolute;inset:70% 0 0 0;background:repeating-linear-gradient(90deg,#d9a46c 0 60px,#cf9860 60px 62px)}
+.wz-tisch{position:absolute;left:20%;right:24%;top:56%;height:14px;border-radius:6px;background:#8a5a3c;box-shadow:0 30px 0 -4px #8a5a3c}
+.wz-pflanze{position:absolute;left:58%;top:38%;font-size:2.4rem}
+.wz-d{position:absolute;border:0;background:none;padding:0;cursor:pointer;transform:translate(-50%,-10%);transition:transform .15s}
+.wz-d:hover{transform:translate(-50%,-10%) scale(1.06)}
+.wz-d.gefunden::after{content:"";position:absolute;inset:-10px;border:4px solid #ff4b3e;border-radius:50%;animation:tm-klecks .3s}
+.wz-d.okay{opacity:.8}
+.wz-monitor{width:130px;height:88px;border-radius:8px;background:#2a2d44;border:4px solid #1f2340;position:relative}
+.wz-bild{position:absolute;inset:6px;border-radius:4px;background:linear-gradient(#8fd0ff,#c9ecff)}
+.wz-monitor::after{content:"";position:absolute;left:50%;bottom:-18px;width:14px;height:14px;margin-left:-7px;background:#1f2340}
+.wz-zettel{position:absolute;right:-16px;top:-8px;width:52px;padding:4px;background:#fff07a;transform:rotate(8deg);font:600 .62rem/1.2 var(--sans);color:#1f2340;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.wz-handy{width:84px;padding:8px 6px;border-radius:14px;background:#1f2340;color:#fff;font:600 .58rem var(--sans);text-align:left}
+.wz-handy p{margin:4px 0 0;padding:4px 6px;border-radius:8px;background:#19b48f;font:500 .6rem/1.2 var(--sans)}
+.wz-etui{display:flex;align-items:center;gap:4px;padding:8px 12px;border-radius:20px;background:#4a8fe6;border:3px solid #1f2340;font-size:1.2rem}
+.wz-etui span{font:600 .66rem var(--sans);color:#fff}
+.wz-schublade{width:90px;height:54px;border-radius:6px;background:#a8754e;border:3px solid #1f2340;display:grid;place-items:center;font-size:1.6rem}
+.wz-kopf{display:flex;flex-direction:column;align-items:center;font-size:2rem;background:#fff;border-radius:50%;width:76px;height:76px;justify-content:center;border:3px dashed #9aa0b4}
+.wz-kopf span{font:600 .62rem var(--sans);color:#6b6880}
+.wz-poster{width:70px;height:90px;background:#ffe07a;border:3px solid #1f2340;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2rem;transform:rotate(-4deg)}
+.wz-poster b{font:400 1rem var(--serif)}
+.wz .ar-zahl{top:8px;right:8px}
+/* Schlüsselbund */
+.sb5{gap:18px}
+.sb5-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-self:stretch}
+.sb5-app{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(31,35,64,.12);border:3px solid transparent;transition:all .3s}
+.sb5-app.leer{border:3px dashed #c9ceda}.sb5-app.offen{border-color:#f2643b;transform:scale(1.04)}
+.sb5-app.gehackt{background:#ffe1dc;border-color:#ff4b3e;animation:tk-rot .45s}
+.sb5-ico{font-size:2.2rem}.sb5-app b{font:600 .9rem var(--sans)}
+.sb5-schloss{display:flex;flex-direction:column;align-items:center;min-height:52px;justify-content:center;font:600 .85rem var(--sans);color:#9aa0b4;position:relative}
+.sb5-schloss em{position:absolute;right:-18px;top:-6px;font-style:normal;font-size:1.3rem}
+.sb-svg{width:64px;height:32px}.sb5-schloss small,.sb5-k small{font:500 .7rem var(--mono,ui-monospace,monospace);color:#1f2340}
+.sb5-hack{font-size:1rem}
+.sb5-bund{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.sb5-k{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border-radius:14px;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(31,35,64,.12);cursor:grab}
+.sb5-k.zieht{z-index:9}
+/* Passwort ändern */
+.pa{gap:10px}.pa-reihe{display:flex;align-items:center;gap:18px}
+.pa-info{font:500 .92rem var(--sans);background:#fff;padding:5px 16px;border-radius:999px;border:2px solid #7a5af5;white-space:nowrap;z-index:3}
+.pa-fenster{width:360px}.pa-fenster .lw-inhalt{padding:12px 14px;min-height:170px}
+.pa-zahn{border:0;background:rgba(255,255,255,.25);border-radius:8px;font-size:1rem;padding:1px 6px;margin-left:auto;cursor:pointer}
+.pa-zahn.puls{animation:pa-puls 1.2s infinite;box-shadow:0 0 0 0 rgba(255,255,255,.8)}
+@keyframes pa-puls{50%{box-shadow:0 0 0 6px rgba(255,255,255,0);transform:rotate(30deg)}}
+.pa-fenster .lw-kopf{gap:8px}.pa-fenster .lw-kn{margin-left:0}
+.pa-start{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 0;cursor:default}.pa-ico{font-size:2.6rem}.pa-start b{font:400 1.3rem var(--serif)}.pa-start small{color:#6b6880}
+.pa-menue{display:flex;flex-direction:column;gap:4px}
+.pa-m{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:0;background:#f6f7fb;font:500 .95rem var(--sans);cursor:pointer;text-align:left}
+.pa-m:hover{background:#ece6ff}.pa-m em{margin-left:auto;font-style:normal;color:#9aa0b4}
+.pa-form{display:flex;flex-direction:column}.pa-form .btn{margin-top:10px}.pa-form .pw-in{padding:4px 10px;font-size:.95rem;min-height:0;height:34px}.pa-form .pw-lab{margin:4px 0 2px}
+.pa-zettel{width:150px}
+@media (max-width:640px){.hr,.dc,.kl,.st5,.hd{flex-direction:column;gap:10px}.ks-zonen,.sb5-apps{grid-template-columns:1fr 1fr}}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2018,7 +2177,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="07cfff40fe";
+const VERSION="73b1bd6ff4";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -5462,6 +5621,273 @@ function tempoRennen({titel,punkte=10,merke,auftrag,satz,art="Tempo"}){return{ti
   ctx.loesung=()=>{d.zeit=d.zeit||15000;zeichne()};
 }}}
 
+/* ---------- Passwort-Spiele auf dem Laptop (Station 5, seit 03.12.2026) ----------
+   Gleiche Regeln wie die anderen Laptop-Spiele: Auftrag oben, wenig Text, sofort sichtbare Folge, Merksatz erst nach dem Lösen.
+   Spielarten: hackerRoboter, daumenCheck, knackSortieren, kontoLabor, satzMaschine, satzTippen, hackerDetektiv,
+   handyChat, wimmelZimmer, schluesselBund, passwortAendern. Eingetippte Passwörter werden nie gespeichert. */
+const PW_WARN=`<div class="pw-warn">⚠️ Nicht dein echtes Passwort – denk dir eins aus!</div>`;
+const pwStufe=sek=>sek<1?0:sek<86400?1:sek<3.15e10?2:3;   // sofort · Stunden · Jahre · über 1000 Jahre
+const PW_STUFEN=[["⚡","Sofort"],["⏰","Stunden"],["📅","Jahre"],["🦕","Ewig – über 1000 Jahre"]];
+const PW_ROBO=["😈","😏","😐","😰","😵"];
+const pwRobo=(sek,leer)=>leer?"🤖":PW_ROBO[sek<1?0:sek<86400?1:sek<3.15e7?2:sek<3.15e10?3:4];
+const pwInput=(id,ph="Passwort")=>`<input id="${id}" class="pw-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${ph}">`;
+
+/* ===== 1. Hacker-Roboter: erst PIN (sofort geknackt), dann langes Passwort (Roboter gibt auf) ===== */
+function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ph=d.ph||0;let lauf=0;
+  const zeichne=()=>{
+    const links=d.ph===0?`<div class="hr-handy"><div class="hr-schloss">🔒</div><div class="hr-pin" id="hrp">${"<i></i>".repeat(4)}</div>
+        <div class="hr-tasten">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(z=>z===""?"<span></span>":`<button data-z="${z}">${z}</button>`).join("")}</div></div>`
+      :d.ph===1?`${lpFenster("Anmelden","🔑",`${PW_WARN}<label class="pw-lab">Langes Passwort (mind. 12 Zeichen)</label>${pwInput("hri","z. B. Mein!Hund7tanzt")}<button class="btn" id="hrlos" disabled>Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
+      :`<div class="os-alles">Der Roboter gibt auf! 😵</div>`;
+    el.innerHTML=laptop(`<div class="kb-feld hr">${links}
+      <div class="hr-robo"><div class="hr-blase" id="hrb">${d.ph===0?"Gib eine PIN ein. Ich knacke sie! 😈":d.ph===1?"Und jetzt? Ein langes Passwort? 😏":"Zu lang für mich … 💤"}</div><div class="hr-figur" id="hrf">${d.ph===2?"😵":"🤖"}</div><div class="hr-zahl" id="hrz"></div></div></div>`,{leiste:"Hacker-Roboter",fort:[d.ph,2]});
+    const fx=lpFx(el),b=el.querySelector("#hrb"),f=el.querySelector("#hrf"),z=el.querySelector("#hrz");
+    if(d.ph===0){let pin="";const zeige=()=>el.querySelectorAll("#hrp i").forEach((x,i)=>x.classList.toggle("voll",i<pin.length));
+      el.querySelectorAll(".hr-tasten button").forEach(t=>t.onclick=()=>{if(lauf)return;const v=t.dataset.z;if(v==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=v;zeige();
+        if(pin.length===4){const ziel=+pin;let i=0;b.textContent="Ich probiere alles durch …";f.classList.add("rechnet");
+          lauf=setInterval(()=>{i=Math.min(ziel,i+Math.max(37,Math.ceil(ziel/40)));z.textContent=String(i).padStart(4,"0");
+            if(i>=ziel){clearInterval(lauf);lauf=0;f.classList.remove("rechnet");f.textContent="😈";z.classList.add("rot");el.querySelector(".hr-schloss").textContent="🔓";el.querySelector(".hr-handy").classList.add("offen");
+              b.innerHTML="Geknackt! In <b>0,001 Sekunden</b>.";fx.banner("Geknackt! 🔓");d.ph=1;ctx.speichern();setTimeout(()=>{if(d.ph===1)zeichne()},2600)}},28)}})}
+    else if(d.ph===1){const inp=el.querySelector("#hri"),btn=el.querySelector("#hrlos");inp.focus();
+      inp.oninput=()=>{btn.disabled=inp.value.length<12;btn.textContent=inp.value.length<12?`Noch ${12-inp.value.length} Zeichen`:"Hacker los!"};inp.oninput();
+      btn.onclick=()=>{const pw=inp.value,[sek,t]=knackzeit(pw);inp.disabled=true;btn.disabled=true;f.classList.add("rechnet");b.textContent="Ich probiere alles durch …";
+        const zeichen="abcdefghijkABCDEFGH0123456789!#?&";let n=0;
+        lauf=setInterval(()=>{z.textContent=Array.from({length:Math.min(pw.length,10)},()=>zeichen[Math.floor(Math.random()*zeichen.length)]).join("");
+          if(++n>55){clearInterval(lauf);lauf=0;f.classList.remove("rechnet");
+            if(sek<3.15e7){f.textContent="😏";b.innerHTML=`Das dauert nur <b>${t}</b>. Mach es stärker!`;inp.disabled=false;inp.value="";inp.oninput();z.textContent="";agentSag("Misch Groß, klein, Zahlen und Zeichen!","oops")}
+            else{f.textContent="😵";f.classList.add("aufgabe");z.textContent="💤";b.innerHTML=`Das dauert <b>${t}</b>! Ich gebe auf …`;fx.banner("Sicher! 🛡️");d.ph=2;ctx.speichern();ctx.geschafft(punkte)}}},45)}}};
+  ctx.beimVerlassen(()=>clearInterval(lauf));
+  zeichne();
+  ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,"Lass zuerst den Hacker-Roboter arbeiten.");return false};
+  ctx.loesung=()=>{d.ph=2;zeichne()};
+}}}
+
+/* ===== 2. Daumen-Check: Passwort-Karte → 👎 schwach oder 👍 stark (auch mit ← →) ===== */
+function daumenCheck({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
+  const fertig=()=>d.i>=karten.length;
+  const zeichne=()=>{const k=karten[d.i];
+    el.innerHTML=laptop(`<div class="kb-feld dc">
+      <button class="dc-knopf schwach" data-w="0"><span>👎</span>schwach</button>
+      <div class="dc-stapel">${fertig()?"":`<div class="dc-karte" id="dck"><small>Passwort</small><b>${esc(k[0])}</b><div class="dc-grund" id="dcg"></div></div><div class="dc-hinten"></div>`}</div>
+      <button class="dc-knopf stark" data-w="1"><span>👍</span>stark</button></div>`,{leiste:"Daumen-Check",fort:[d.i,karten.length]});
+    if(fertig()){tfFertig(el,"Alle geprüft! 🔍");return}
+    el.querySelectorAll(".dc-knopf").forEach(b=>b.onclick=()=>wahl(+b.dataset.w))};
+  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],ok=(w===1)===k[1],c=el.querySelector("#dck"),fx=lpFx(el);
+    el.querySelector("#dcg").innerHTML=k[2]||"";
+    if(ok){warte=true;c.classList.add(w?"rechts":"links");fx.popAn(c,w?"Stark! 💪":"Erkannt! 🔓",w?"#0f7a5f":"#c23b2e",0,-60);d.i++;ctx.speichern();
+      setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1100)}
+    else{ctx.fehler();c.classList.add("zeigt");fx.wackel(c);agentSag(k[1]?"Das ist stark – schau, wie lang!":"Das knackt der Hacker sofort!","oops")}};
+  const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Passwörter.");return false};
+  ctx.loesung=()=>{d.i=karten.length;zeichne()};
+}}}
+
+/* ===== 3. Knack-Zeit: Passwörter in die richtige Sanduhr ziehen ===== */
+function knackSortieren({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
+  const st=pw=>pwStufe(knackzeit(pw)[0]);
+  const zeichne=()=>{const rest=karten.filter(k=>!d.ok.includes(k));
+    el.innerHTML=laptop(`<div class="kb-feld ks"><div class="ks-stapel">${rest.map(k=>`<button class="ks-pw" data-k="${esc(k)}">${esc(k)}</button>`).join("")||"&nbsp;"}</div>
+      <div class="ks-zonen">${PW_STUFEN.map(([i,t],s)=>`<div class="ks-zone" data-s="${s}"><b>${i}</b><span>${t}</span><div class="ks-drin">${d.ok.filter(k=>st(k)===s).map(k=>`<i>${esc(k)}<small>${knackzeit(k)[1]}</small></i>`).join("")}</div></div>`).join("")}</div></div>`,
+      {leiste:"Knack-Zeit",fort:[d.ok.length,karten.length]});
+    if(!rest.length){tfFertig(el,"Richtig sortiert! ⏳");return}
+    const fx=lpFx(el),zonen=[...el.querySelectorAll(".ks-zone")];
+    el.querySelectorAll(".ks-pw").forEach(b=>{const k=b.dataset.k;const z=lpZiehbar(b,{ziele:()=>zonen,beimLoslassen:t=>{
+      if(+t.dataset.s===st(k)){z.einsaugen(t,()=>{d.ok.push(k);ctx.speichern();zeichne();if(d.ok.length>=karten.length)ctx.geschafft(punkte)});fx.jubel(t,knackzeit(k)[1]);return true}
+      ctx.fehler();fx.nein(t,+t.dataset.s<st(k)?"Länger!":"Schneller!");return false}})})};
+  zeichne();
+  ctx.pruefer=()=>{if(d.ok.length>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh jedes Passwort in eine Sanduhr.");return false};
+  ctx.loesung=()=>{d.ok=[...karten];zeichne()};
+}}}
+
+/* ===== 4. Konto-Labor: Konto anlegen, Regeln haken sich ab, Hacker-Gesicht reagiert ===== */
+function kontoLabor({titel,punkte=15,merke,auftrag,app=["PixelPlay","🎮","#7a5af5"],tipp="",art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});
+  el.innerHTML=laptop(`<div class="kb-feld kl">${lpFenster("Neues Konto – "+app[0],app[1],`${PW_WARN}
+      <label class="pw-lab">Benutzername</label><div class="pw-fest">pixel_kid</div>
+      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli")}
+      <div class="kl-balken"><i id="klb"></i></div>
+      <button class="btn" id="klok" disabled>Konto erstellen</button>`,{cls:"auf kl-fenster",farbe:app[2]})}
+    <div class="kl-seite"><div class="kl-robo"><span id="klr">🤖</span><small id="klz">Hacker wartet …</small></div>
+      <ul class="kl-regeln">${PW_REGELN.map(([r],i)=>`<li data-i="${i}"><i></i>${r}</li>`).join("")}</ul></div></div>`,{leiste:app[0]});
+  const inp=el.querySelector("#kli"),btn=el.querySelector("#klok"),fx=lpFx(el);let vorher=[];
+  const pruef=()=>{const p=inp.value,ok=PW_REGELN.map(([,f])=>f(p)),n=ok.filter(Boolean).length,[sek,t]=knackzeit(p);
+    el.querySelectorAll(".kl-regeln li").forEach((li,i)=>{li.classList.toggle("ok",ok[i]&&!!p);if(ok[i]&&p&&!vorher[i])fx.hopp(li)});vorher=ok.map(x=>x&&!!p);
+    const b=el.querySelector("#klb");b.style.width=(p?Math.max(8,n/6*100):0)+"%";b.style.background=n>=6?"#19b48f":n>=4?"#f5c518":"#ff6b5e";
+    el.querySelector("#klr").textContent=pwRobo(sek,!p);el.querySelector("#klz").innerHTML=p?`Knacken dauert: <b>${t}</b>`:"Hacker wartet …";
+    btn.disabled=n<6;return n>=6};
+  inp.oninput=pruef;pruef();
+  if(d.ok){inp.value="●●●●●●●●●●●●";inp.disabled=true;btn.disabled=true;btn.textContent="Konto erstellt ✓"}
+  btn.onclick=()=>{if(!pruef())return;d.ok=true;ctx.speichern();inp.disabled=true;btn.textContent="Konto erstellt ✓";btn.disabled=true;fx.banner("Konto sicher! 🛡️");ctx.geschafft(punkte)};
+  ctx.pruefer=()=>{if(d.ok||pruef()){d.ok=true;ctx.speichern();ctx.geschafft(punkte);return true}meldung(el,false,"Dein Passwort schafft noch nicht alle Regeln.");return false};
+  ctx.loesung=()=>{inp.value="Mein!Hund7Bello";pruef()};
+}}}
+
+/* ===== 5. Satz-Trick-Maschine: Wörter antippen → erster Buchstabe fliegt ins Passwort ===== */
+const pwStuecke=s=>s.match(/[\p{L}]+|\d+|[^\s\p{L}\d]/gu);
+const pwAusSatz=s=>pwStuecke(s).map(w=>/^\d+$/.test(w)||!/\p{L}/u.test(w)?w:w[0]).join("");
+function satzMaschine({titel,punkte=10,merke,auftrag,saetze,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;d.p=d.p||0;
+  const fertig=()=>d.s>=saetze.length;
+  const zeichne=()=>{const st=fertig()?[]:pwStuecke(saetze[d.s]),pw=fertig()?"":pwAusSatz(saetze[d.s]);
+    el.innerHTML=laptop(`<div class="kb-feld sm5">${fertig()?"":`<div class="sm5-satz">${st.map((w,i)=>`<button class="sm5-w${i<d.p?" weg":""}" data-i="${i}">${/^\d+$/.test(w)||!/\p{L}/u.test(w)?`<b>${esc(w)}</b>`:`<b>${esc(w[0])}</b>${esc(w.slice(1))}`}</button>`).join("")}</div>
+      <div class="sm5-pfeil">⬇</div>
+      <div class="sm5-pw"><span class="sm5-lab">🔑 Passwort</span>${[...pw].map((c,i)=>`<i class="${i<d.p?"ok":""}">${i<d.p?esc(c):""}</i>`).join("")}</div>`}</div>`,{leiste:"Satz-Trick-Maschine",fort:[d.s,saetze.length]});
+    if(fertig()){tfFertig(el,"Satz-Trick kann ich! 🧠");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".sm5-w").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i<d.p)return;
+      if(i!==d.p){fx.nein(b,"Der Reihe nach!");return}
+      const fl=document.createElement("b");fl.className="sm5-flug";fl.textContent=pw[i];const a=fx.rel(b.querySelector("b")),slot=el.querySelectorAll(".sm5-pw i")[i],z=fx.rel(slot);
+      fl.style.left=a.x+"px";fl.style.top=a.y+"px";fx.schirm.append(fl);requestAnimationFrame(()=>{fl.style.transform=`translate(${z.x-a.x}px,${z.y-a.y}px) scale(1.2)`});
+      b.classList.add("weg");d.p++;ctx.speichern();
+      setTimeout(()=>{fl.remove();slot.textContent=pw[i];slot.classList.add("ok");
+        if(d.p>=pw.length){fx.banner(pw);setTimeout(()=>{d.s++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(punkte)},1500)}},420)})};
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe die Wörter der Reihe nach an.");return false};
+  ctx.loesung=()=>{d.s=saetze.length;zeichne()};
+}}}
+
+/* ===== 6. Satz-Trick tippen: Satz auf dem Zettel → im Anmelde-Fenster als Passwort eintippen ===== */
+function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe=false,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={}),pw=pwAusSatz(satz);
+  const zettel=hilfe?pwStuecke(satz).map(w=>/^\d+$/.test(w)||!/\p{L}/u.test(w)?`<b>${esc(w)}</b>`:`<b>${esc(w[0])}</b>${esc(w.slice(1))}`).join(" ").replace(/ (<b>[^\p{L}\d]<\/b>)/gu,"$1"):esc(satz);
+  el.innerHTML=laptop(`<div class="kb-feld st5"><div class="st5-zettel">${zettel}</div>
+    ${lpFenster("Anmelden","🔑",`<label class="pw-lab">Passwort aus dem Satz</label>${pwInput("sti","Passwort")}
+      <div class="st5-slots">${[...pw].map(()=>"<i></i>").join("")}</div><button class="btn" id="stok">Anmelden</button>`,{cls:"auf st5-fenster",farbe:"#2f6fd6"})}</div>`,{leiste:"Anmelden"});
+  const inp=el.querySelector("#sti"),fx=lpFx(el),slots=[...el.querySelectorAll(".st5-slots i")];
+  const pruef=()=>{const v=inp.value;slots.forEach((s,i)=>{s.className=i<v.length?(v[i]===pw[i]?"ok":"no"):""});return v===pw};
+  inp.oninput=pruef;
+  const fertig=()=>{inp.value=pw;pruef();inp.disabled=true;el.querySelector("#stok").textContent="Angemeldet ✓";el.querySelector(".st5-fenster").classList.add("drin")};
+  if(d.ok)fertig();else inp.focus();
+  const los=()=>{if(d.ok)return;if(pruef()){d.ok=true;ctx.speichern();fertig();fx.banner("Willkommen! 🔓");ctx.geschafft(punkte);return}
+    ctx.fehler();fx.wackel(el.querySelector(".st5-fenster"));const i=[...inp.value].findIndex((c,k)=>c!==pw[k]);
+    agentSag(i>=0?`Das ${i+1}. Zeichen stimmt nicht.`:inp.value.length<pw.length?"Da fehlt noch was!":"Zu lang!","oops")};
+  el.querySelector("#stok").onclick=los;inp.onkeydown=e=>{if(e.key==="Enter")los()};
+  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}los();return d.ok};
+  ctx.loesung=()=>{inp.value=pw;pruef()};
+}}}
+
+/* ===== 7. Hacker-Detektiv: Profil lesen, erratbare Passwörter finden ===== */
+function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
+  const ziel=karten.filter(k=>k[1]).length;
+  el.innerHTML=laptop(`<div class="kb-feld hd">${lpFenster(profil.name+" · Profil","👤",`<div class="hd-kopf"><span class="hd-bild">${profil.bild}</span><b>${esc(profil.name)}</b></div>
+      <ul class="hd-info">${profil.infos.map(([i,t],n)=>`<li data-n="${n}"><span>${i}</span>${esc(t)}</li>`).join("")}</ul>`,{cls:"auf hd-profil",farbe:"#e86fa0"})}
+    <div class="hd-rechts"><div class="hd-titel">🕵️ Welche kann ein Hacker erraten? <b id="hdz">${d.ok.length}/${ziel}</b></div>
+      <div class="hd-karten">${karten.map(([pw,err,info],i)=>`<button class="hd-k${d.ok.includes(i)?" erwischt":""}" data-i="${i}">${esc(pw)}</button>`).join("")}</div></div></div>`,{leiste:"Hacker-Detektiv"});
+  const fx=lpFx(el);
+  if(d.ok.length>=ziel)tfFertig(el,"Alle durchschaut! 🕵️");
+  el.querySelectorAll(".hd-k").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,[pw,err,info]=karten[i];if(d.ok.includes(i)||d.ok.length>=ziel)return;
+    if(err){d.ok.push(i);ctx.speichern();b.classList.add("erwischt");fx.popAn(b,"Erratbar!","#c23b2e",0,-30);
+      (info||[]).forEach(n=>{const li=el.querySelector(`.hd-info li[data-n="${n}"]`);li?.classList.remove("glueht");void li?.offsetWidth;li?.classList.add("glueht")});
+      el.querySelector("#hdz").textContent=`${d.ok.length}/${ziel}`;
+      if(d.ok.length>=ziel){setTimeout(()=>tfFertig(el,"Alle durchschaut! 🕵️"),600);ctx.geschafft(punkte)}}
+    else{ctx.fehler();b.classList.add("sicher");fx.popAn(b,"Sicher! ✓","#0f7a5f",0,-30);agentSag("Das steht nirgends im Profil.","oops")}});
+  ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Passwörter, die man aus dem Profil erraten kann.");return false};
+  ctx.loesung=()=>{d.ok=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);ctx.speichern()};
+}}}
+
+/* ===== 8. Handy-Chat: Nachricht kommt, Antwort-Blase antippen ===== */
+function handyChat({titel,punkte=15,merke,auftrag,szenen,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;let warte=false;
+  const fertig=()=>d.s>=szenen.length;
+  const zeichne=()=>{const s=szenen[d.s]||{};
+    el.innerHTML=laptop(`<div class="kb-feld hc">${fertig()?"":lpFenster(s.von,`<span class="ch-av">${s.ico}</span>`,`<div class="ch-verlauf" id="hcv"><p class="ch-b du neu">${s.text}</p></div>`,{cls:"auf hc-fenster",farbe:s.farbe||"#19b48f"})}
+      ${fertig()?"":`<div class="hc-wahl">${s.optionen.map(([t],i)=>`<button class="hc-a" data-i="${i}">${t}</button>`).join("")}</div>`}</div>`,{leiste:"Nachrichten",fort:[d.s,szenen.length]});
+    if(fertig()){tfFertig(el,"Passwort-Profi! 🛡️");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".hc-a").forEach(b=>b.onclick=()=>{if(warte)return;const [t,ok,reakt]=s.optionen[+b.dataset.i];
+      if(ok){warte=true;const v=el.querySelector("#hcv");v.insertAdjacentHTML("beforeend",`<p class="ch-b ich neu">${t}</p>`);el.querySelector(".hc-wahl").classList.add("weg");
+        setTimeout(()=>v.insertAdjacentHTML("beforeend",`<p class="ch-b du tippt"><i></i><i></i><i></i></p>`),400);
+        setTimeout(()=>{v.querySelector(".tippt")?.remove();v.insertAdjacentHTML("beforeend",`<p class="ch-b du neu">${s.antwort||"👍"}</p>`);fx.jubel(el.querySelector(".hc-fenster .lw-kopf b"),"Richtig!");agentSag(reakt,"gut")},1300);
+        setTimeout(()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},3300)}
+      else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops")}})};
+  zeichne();
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
+  ctx.loesung=()=>{d.s=szenen.length;zeichne()};
+}}}
+
+/* ===== 9. Wimmelbild: Kinderzimmer – gefährliche Passwort-Verstecke finden ===== */
+function wimmelZimmer({titel,punkte=10,merke,auftrag,art="Suchen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
+  const DINGE=[
+    {id:"zettel",x:30,y:20,gefahr:true,html:`<div class="wz-monitor"><div class="wz-bild"></div><span class="wz-zettel">PW:<br>Bello12</span></div>`,info:"Zettel am Bildschirm – jeder sieht ihn!"},
+    {id:"handy",x:64,y:52,gefahr:true,html:`<div class="wz-handy"><span>Klassenchat</span><p>mein pw ist tiger7 😜</p></div>`,info:"Im Klassenchat lesen es alle!"},
+    {id:"etui",x:12,y:66,gefahr:true,html:`<div class="wz-etui">✏️<span>pw: Bello12</span></div>`,info:"Auf dem Mäppchen – das sieht die ganze Klasse!"},
+    {id:"heft",x:84,y:70,gefahr:false,html:`<div class="wz-schublade"><span>📒</span></div>`,info:"Passwort-Heft gut versteckt zu Hause – okay."},
+    {id:"kopf",x:86,y:14,gefahr:false,html:`<div class="wz-kopf">🧠<span>Im Kopf</span></div>`,info:"Im Kopf ist es am sichersten!"},
+    {id:"poster",x:8,y:12,gefahr:false,html:`<div class="wz-poster">⚽<b>BVB</b></div>`,info:"Nur ein Poster – kein Passwort."}];
+  const ziel=DINGE.filter(x=>x.gefahr).length;
+  el.innerHTML=laptop(`<div class="kb-feld wz"><div class="wz-raum"><div class="wz-wand"></div><div class="wz-boden"></div><div class="wz-tisch"></div><span class="wz-pflanze">🪴</span>
+    ${DINGE.map(x=>`<button class="wz-d${d.ok.includes(x.id)?" gefunden":""}" data-id="${x.id}" style="left:${x.x}%;top:${x.y}%">${x.html}</button>`).join("")}
+    <div class="ar-zahl" id="wzz">🔍 <b>${d.ok.length}</b> / ${ziel}</div></div></div>`,{leiste:"Zimmer-Check"});
+  const fx=lpFx(el);if(d.ok.length>=ziel)tfFertig(el,"Alle Verstecke gefunden! 🔍");
+  el.querySelectorAll(".wz-d").forEach(b=>b.onclick=()=>{const x=DINGE.find(q=>q.id===b.dataset.id);
+    if(x.gefahr){if(d.ok.includes(x.id)||d.ok.length>=ziel)return;d.ok.push(x.id);ctx.speichern();b.classList.add("gefunden");fx.popAn(b,"Gefunden! ❌","#c23b2e",0,-20);agentSag(x.info,"gut");
+      const z=el.querySelector("#wzz b");z.textContent=d.ok.length;fx.hopp(z.parentNode);
+      if(d.ok.length>=ziel){setTimeout(()=>tfFertig(el,"Alle Verstecke gefunden! 🔍"),700);ctx.geschafft(punkte)}}
+    else{b.classList.add("okay");fx.popAn(b,"Okay ✓","#0f7a5f",0,-20);agentSag(x.info,"gut")}});
+  ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} gefährlichen Stellen.`);return false};
+  ctx.loesung=()=>{d.ok=DINGE.filter(x=>x.gefahr).map(x=>x.id);ctx.speichern()};
+}}}
+
+/* ===== 10. Schlüsselbund: ein Passwort für alles → Hacker kommt überall rein. Dann jedem Konto eigenen Schlüssel geben. ===== */
+function schluesselBund({titel,punkte=10,merke,auftrag,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ph=d.ph||0;d.zu=d.zu||{};
+  const APPS=[["spiel","🎮","Spiel"],["mail","📧","E-Mail"],["chat","💬","Chat"],["schule","🏫","Schul-Konto"]];
+  const KEYS=[["a","#ff9fb8","Rot#Fuchs7"],["b","#8fe0a8","Mo&Di=2Tage"],["c","#ffe07a","Blau!Eis9x"],["e","#c3a6ff","7Zwerge_tanzen"]];
+  const schl=(f,t)=>`<svg viewBox="0 0 60 30" class="sb-svg"><circle cx="13" cy="15" r="10" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><circle cx="13" cy="15" r="3.5" fill="#fff" stroke="#1f2340" stroke-width="2"/><path d="M23 13 H56 V18 H50 V23 H45 V18 H23Z" fill="${f}" stroke="#1f2340" stroke-width="2.5" stroke-linejoin="round"/></svg>${t?`<small>${esc(t)}</small>`:""}`;
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld sb5"><div class="sb5-apps">${APPS.map(([id,i,t])=>{const k=d.ph===0?["x","#ffb347","Fussball10"]:KEYS.find(k=>k[0]===d.zu[id]);
+        return`<div class="sb5-app${d.ph===1&&!k?" leer":""}" data-id="${id}"><span class="sb5-ico">${i}</span><b>${t}</b><div class="sb5-schloss">${k?schl(k[1],k[2]):"🔒 ?"}</div></div>`}).join("")}</div>
+      ${d.ph===0?`<button class="btn sb5-hack" id="sbh">😈 Hacker knackt das Spiel …</button>`:d.ph===1?`<div class="sb5-bund">${KEYS.filter(k=>!Object.values(d.zu).includes(k[0])).map(k=>`<button class="sb5-k" data-k="${k[0]}">${schl(k[1],k[2])}</button>`).join("")}</div>`:""}</div>`,
+      {leiste:"Schlüsselbund",fort:[d.ph,2]});
+    const fx=lpFx(el);
+    if(d.ph===0)el.querySelector("#sbh").onclick=e=>{e.target.disabled=true;const apps=[...el.querySelectorAll(".sb5-app")];
+      apps.forEach((a,i)=>setTimeout(()=>{a.classList.add("gehackt");a.querySelector(".sb5-schloss").insertAdjacentHTML("beforeend","<em>🔓</em>");fx.popAn(a,i===0?"Geknackt!":"Auch offen!","#c23b2e",0,-30)},i*550));
+      setTimeout(()=>{fx.banner("Überall drin! 😱");agentSag("Ein Passwort für alles = ein Schlüssel für alle Türen!","oops")},apps.length*550+200);
+      setTimeout(()=>{d.ph=1;ctx.speichern();zeichne()},apps.length*550+2600)};
+    if(d.ph===1){const apps=[...el.querySelectorAll(".sb5-app")];
+      el.querySelectorAll(".sb5-k").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>apps.filter(a=>!d.zu[a.dataset.id]),beimLoslassen:t=>{
+        z.einsaugen(t,()=>{d.zu[t.dataset.id]=b.dataset.k;ctx.speichern();
+          if(Object.keys(d.zu).length>=APPS.length){d.ph=2;ctx.speichern();zeichne();fx.banner("Jedes Konto eigenes Passwort! 🛡️");ctx.geschafft(punkte)}else zeichne()});return true}})})}
+    if(d.ph===2)tfFertig(el,"Jedes Konto eigener Schlüssel! 🔑")};
+  zeichne();
+  ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,d.ph===0?"Lass zuerst den Hacker los.":"Gib jedem Konto einen eigenen Schlüssel.");return false};
+  ctx.loesung=()=>{d.ph=2;APPS.forEach(([id],i)=>d.zu[id]=KEYS[i][0]);zeichne()};
+}}}
+
+/* ===== 11. Passwort ändern: echtes Einstellungs-Fenster durchklicken ===== */
+function passwortAendern({titel,punkte=10,merke,auftrag,alt="Blau#Hund7",art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;
+  const HINWEIS=["Öffne die <b>Einstellungen</b> ⚙️","Wähle <b>Passwort ändern</b>","Altes Passwort, dann zweimal ein neues starkes","Geschafft!"];
+  const zeichne=()=>{const s=d.s;let inhalt;
+    if(s===0)inhalt=`<div class="pa-start"><span class="pa-ico">🎮</span><b>Hallo pixel_kid!</b><small>Level 12 · 340 Münzen</small></div>`;
+    else if(s===1)inhalt=`<div class="pa-menue">${[["👤","Profil"],["🔔","Benachrichtigungen"],["🔑","Passwort ändern","pw"],["🎨","Aussehen"],["❓","Hilfe"]].map(([i,t,id])=>`<button class="pa-m" data-id="${id||""}"><span>${i}</span>${t}<em>›</em></button>`).join("")}</div>`;
+    else if(s===2)inhalt=`<div class="pa-form"><label class="pw-lab">Altes Passwort</label>${pwInput("pa1","steht auf dem Zettel")}<label class="pw-lab">Neues Passwort</label>${pwInput("pa2","stark: 10+ Zeichen, gemischt")}<label class="pw-lab">Neues Passwort wiederholen</label>${pwInput("pa3","noch einmal")}<button class="btn" id="paok">Speichern</button></div>`;
+    else inhalt=`<div class="pa-start"><span class="pa-ico">✅</span><b>Passwort geändert!</b><small>Ab jetzt gilt das neue.</small></div>`;
+    el.innerHTML=laptop(`<div class="kb-feld pa"><div class="pa-info">${HINWEIS[Math.min(s,3)]}</div><div class="pa-reihe">${s===2?`<div class="st5-zettel pa-zettel">Altes Passwort:<br><b>${esc(alt)}</b></div>`:""}
+      ${lpFenster("PixelPlay","🎮",inhalt,{cls:"auf pa-fenster",farbe:"#7a5af5"}).replace('<i class="lw-kn">',`<button class="pa-zahn${s===0?" puls":""}" id="paz" title="Einstellungen">⚙️</button><i class="lw-kn">`)}</div></div>`,{leiste:"Einstellungen",fort:[Math.min(s,3),3]});
+    const fx=lpFx(el);
+    el.querySelector("#paz").onclick=()=>{if(d.s===0){d.s=1;ctx.speichern();zeichne()}};
+    if(s===0)el.querySelector(".pa-start").onclick=()=>{fx.nein(el.querySelector(".pa-start"),"Oben: ⚙️");};
+    if(s===1)el.querySelectorAll(".pa-m").forEach(b=>b.onclick=()=>{if(b.dataset.id==="pw"){d.s=2;ctx.speichern();zeichne()}else{ctx.fehler();fx.nein(b,"Nicht hier!")}});
+    if(s===2){const [a,b,c]=["#pa1","#pa2","#pa3"].map(q=>el.querySelector(q));a.focus();
+      el.querySelector("#paok").onclick=()=>{const fehl=(e,t)=>{ctx.fehler();fx.nein(e,t);e.focus()};
+        if(a.value!==alt)return fehl(a,"Altes Passwort falsch!");
+        if(PW_REGELN.filter(([,f])=>f(b.value)).length<6)return fehl(b,"Noch nicht stark!");
+        if(b.value===alt)return fehl(b,"Das ist das alte!");
+        if(c.value!==b.value)return fehl(c,"Nicht gleich!");
+        d.s=3;ctx.speichern();zeichne();fx.banner("Gespeichert! 🔐");ctx.geschafft(punkte)}}
+    if(s>=3)tfFertig(el,"Passwort geändert! 🔐")};
+  zeichne();
+  ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Ändere zuerst das Passwort.");return false};
+  ctx.loesung=()=>{d.s=3;zeichne()};
+}}}
+
 /* Station 1 · Maus & Tastatur – der Einstieg: sicher klicken, ziehen, tippen, kopieren */
 station({
   id:"maus",nr:1,ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
@@ -6087,74 +6513,70 @@ station({
   ],
 });
 
-/* Station 5 · Passwort-Werkstatt – starke Passwörter bauen, Satz-Trick, Passwort-Regeln */
-{
-const zeitVon=pw=>knackzeit(pw)[1];
+/* Station 5 · Passwort-Werkstatt – starke Passwörter bauen, Satz-Trick, Passwort-Regeln
+   Seit 03.12.2026 als Laptop-Spiele (00-spiele4.js), 16 Teile.
+   Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"passwort",nr:5,ico:"🔐",titel:"Passwort-Werkstatt",kapitel:"netz",
   kurz:"Wie Hacker Passwörter knacken – und wie du dich schützt",
   klp:"Informatik, Mensch und Gesellschaft: Datensicherheit – sichere Passwörter erstellen und schützen (Medienkompetenzrahmen NRW 4.4)",
   schritte:[
-    pinKnacker({titel:"Der Hacker-Computer",punkte:5,
-      text:"Denk dir eine PIN mit 4 Ziffern aus (nicht deine echte!) und tippe sie ein. Dann schau zu, wie schnell ein Computer sie errät.",
-      merke:"Computer können <b>Milliarden</b> Passwörter pro Sekunde ausprobieren. Darum müssen Passwörter lang sein."}),
-    sortieren({titel:"Stark oder schwach?",punkte:10,text:"Welche Passwörter sind leicht zu knacken, welche sind stark? Sortiere!",
-      toepfe:[["s","Schwach – schnell geknackt","🔓"],["k","Stark – sicher","🔒"]],
-      karten:[["123456","","s"],["hallo","","s"],["Lena2015","","s"],["fussball","","s"],["qwertz","","s"],["Blauer#Elefant9tanzt","","k"],["7Zwerge!kochen_Suppe","","k"],["Mo&Di&Mi=3Tage!","","k"]],
-      warum:"<b>123456</b> und <b>hallo</b> stehen ganz oben auf der Hacker-Liste. Ein Name mit Geburtsjahr ist leicht zu erraten. Starke Passwörter sind lang und gemischt.",
+    hackerRoboter({titel:"Der Hacker-Roboter",punkte:10,auftrag:"Kann der Roboter dein Passwort knacken?",
+      merke:"Computer probieren <b>Milliarden</b> Passwörter pro Sekunde. Eine PIN knacken sie sofort – ein langes, gemischtes Passwort nicht."}),
+    daumenCheck({titel:"Stark oder schwach?",punkte:10,auftrag:"Stark oder schwach? Daumen hoch oder runter!",
+      karten:[["123456",false,"Steht ganz oben auf der Hacker-Liste."],["Blauer#Elefant9tanzt",true,"Lang und gemischt."],["hallo",false,"Kurz und bekannt."],["Lena2015",false,"Name + Jahr errät man leicht."],
+        ["7Zwerge!kochen_Suppe",true,"Lang, mit Zahl und Zeichen."],["qwertz",false,"Das sind nur Tasten nebeneinander."],["fussball",false,"Ein Wort aus dem Wörterbuch."],["Mo&Di&Mi=3Tage!",true,"Lang und gemischt."]],
       merke:"Starke Passwörter sind <b>lang</b> (mindestens 10 Zeichen) und mischen <b>Groß, klein, Zahlen und Zeichen</b>."}),
-    paare({titel:"Wie lange braucht ein Hacker?",punkte:10,text:"Ein Hacker-Computer probiert alle Möglichkeiten aus. Wie lange braucht er für diese Passwörter?",
-      paare:[["abc",zeitVon("abc")],["Tiger7",zeitVon("Tiger7")],["Tiger7Mond",zeitVon("Tiger7Mond")],["Tiger7!Mond#Eis",zeitVon("Tiger7!Mond#Eis")]],
+    knackSortieren({titel:"Wie lange braucht der Hacker?",punkte:10,auftrag:"Zieh jedes Passwort in die richtige Sanduhr!",
+      karten:["abc","Tiger7Mo","Tiger7Mond","Tiger7!Mond#Eis","hund12","Sonne7!","Blau#Hund7","TigerMond7!"],
       merke:"Jedes Zeichen mehr macht das Knacken <b>viel</b> schwerer – nicht nur ein bisschen."}),
-    passwortTester({titel:"Passwort-Labor",punkte:15,
-      text:"Bau ein Passwort, das <b>alle Regeln</b> schafft. Schau, wie die Knack-Zeit wächst, wenn du Zeichen dazunimmst!"}),
-    reihenfolge({titel:"Der Satz-Trick",punkte:10,text:"Wie merkt man sich ein langes Passwort? Mit dem <b>Satz-Trick</b>! Bring die Schritte in die richtige Reihenfolge.",
-      schritte:["Denk dir einen Satz aus: „Mein Hund Bello frisst 3 Würste am Tag!“","Nimm von jedem Wort den ersten Buchstaben: M H B f 3 W a T","Das Satzzeichen kommt auch dazu: MHBf3WaT!","Fertig ist ein starkes Passwort, das du dir gut merken kannst"],
+    kontoLabor({titel:"Passwort-Labor",punkte:15,auftrag:"Bau ein Passwort, das alle Regeln schafft!",
+      merke:"Ein gutes Passwort: lang, gemischt und kein bekanntes Wort."}),
+    satzMaschine({titel:"Der Satz-Trick",punkte:10,auftrag:"Tipp die Wörter der Reihe nach an!",
+      saetze:["Mein Hund Bello frisst 3 Würste am Tag!","Wir spielen um 5 Uhr Fußball!"],
       merke:"<b>Satz-Trick:</b> Aus einem Satz, den du dir leicht merken kannst, wird ein Passwort, das niemand errät."}),
-    eingabe({titel:"Satz-Trick üben 1",punkte:10,egal:"nichts",
-      text:"Mach aus diesem Satz ein Passwort: Nimm von jedem Wort den <b>ersten Buchstaben</b> (groß oder klein, wie im Satz). Zahlen und Satzzeichen bleiben.",
-      html:vorlage(`„<b>I</b>ch <b>e</b>sse <b>2</b> <b>E</b>is <b>a</b>m <b>T</b>ag<b>!</b>“`,"Aus diesem Satz wird ein Passwort"),
-      antwort:["Ie2EaT!"],platz:"Passwort",
+    satzTippen({titel:"Satz-Trick üben 1",punkte:10,hilfe:true,satz:"Ich esse 2 Eis am Tag!",auftrag:"Melde dich an – das Passwort steckt im Satz!",
       merke:"Achte auf Groß und klein: Für den Computer sind <b>A</b> und <b>a</b> verschiedene Zeichen."}),
-    eingabe({titel:"Satz-Trick üben 2",punkte:10,egal:"nichts",
-      text:"Jetzt ohne Hilfe: Erster Buchstabe von jedem Wort, Zahlen und Satzzeichen bleiben.",
-      html:vorlage(`„Am Sonntag spielt Lina 3 Stunden Fußball.“`,"Aus diesem Satz wird ein Passwort"),
-      antwort:["AsL3SF."],platz:"Passwort"}),
-    entscheidung({titel:"Passwort-Profi",punkte:15,text:"Was machst du?",
-      szenen:[
-        {bild:"🤫",text:"Deine beste Freundin fragt nach deinem Passwort. Sie will „nur mal gucken“.",optionen:[["Nein sagen – mein Passwort bleibt geheim",true,"Richtig! Passwörter sind wie Zahnbürsten: Die teilt man mit niemandem."],["Es ihr sagen, sie ist ja meine Freundin",false,"Auch Freundschaften gehen mal kaputt. Dann hat sie dein Passwort."],["Es ihr aufschreiben",false,"Zettel gehen schnell verloren."]]},
-        {bild:"💾",text:"Am Schul-PC fragt der Browser: „Passwort speichern?“",optionen:[["Nein – an diesem PC arbeiten viele",true,"Genau! Sonst kann die nächste Person einfach in dein Konto."],["Ja, dann muss ich es nicht mehr tippen",false,"Dann kann jede und jeder nach dir in dein Konto."]]},
-        {bild:"🔁",text:"Du hast für alle Spiele und Apps das gleiche Passwort.",optionen:[["Für wichtige Konten verschiedene Passwörter nehmen",true,"Richtig! Wird eins geknackt, sind die anderen noch sicher."],["Ist doch praktisch, so bleibt es",false,"Wird es einmal geknackt, kommt der Hacker überall rein."]]},
-        {bild:"📩",text:"Eine Nachricht: „Dein Konto wird gesperrt! Schick uns sofort dein Passwort.“",optionen:[["Nicht antworten und einem Erwachsenen zeigen",true,"Super! Echte Firmen fragen nie nach deinem Passwort."],["Schnell das Passwort schicken",false,"Das ist ein Trick von Betrügern!"]]},
-      ],merke:"Dein Passwort kennst <b>nur du</b> (und vielleicht deine Eltern)."}),
-    sortieren({titel:"Wo ist das Passwort sicher?",punkte:10,text:"Wo darf ein Passwort stehen – und wo auf keinen Fall?",
-      toepfe:[["ok","Okay","✅"],["no","Gefährlich","❌"]],
-      karten:[["In deinem Kopf","🧠","ok"],["Auf einem Zettel am Bildschirm","📝","no"],["Im Klassenchat","💬","no"],["Auf dem Federmäppchen","✏️","no"],["In einem Passwort-Heft gut versteckt zu Hause","📒","ok"],["In einem Passwort-Programm (mit den Eltern einrichten)","🔐","ok"]]}),
-    passwortTester({titel:"Dein Meister-Passwort",punkte:15,
-      text:"Zum Schluss: Erfinde mit dem <b>Satz-Trick</b> ein neues Passwort, das alle Regeln schafft. (Ein ausgedachtes – nicht dein echtes!)",
-      merke:"Geschafft. Du weißt jetzt mehr über Passwörter als viele Erwachsene. 🛡️"}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    auswaehlen({titel:"Was gehört nicht ins Passwort?",punkte:10,text:"Hacker probieren zuerst Dinge aus, die man über dich wissen kann. Was gehört <b>nicht</b> in ein Passwort? Tippe es an.",
-      karten:[["Dein Vorname",true],["Dein Geburtstag",true],["Der Name von deinem Haustier",true],["123456",true],["Dein Lieblingsverein",true],["Ein ausgedachter Satz",false],["Sonderzeichen wie # oder !",false],["Zahlen, die nichts mit dir zu tun haben",false]],
+    satzTippen({titel:"Satz-Trick üben 2",punkte:10,satz:"Am Sonntag spielt Lina 3 Stunden Fußball.",auftrag:"Jetzt ohne Hilfe! Erster Buchstabe, Zahlen und Zeichen bleiben.",
+      merke:"Zahlen und Satzzeichen bleiben im Passwort – das macht es stärker."}),
+    hackerDetektiv({titel:"Was gehört nicht ins Passwort?",punkte:10,auftrag:"Lies Lenas Profil. Welche Passwörter kann ein Hacker erraten?",
+      profil:{name:"Lena",bild:"👧",infos:[["🎂","Geburtstag: 12.05.2015"],["🐶","Hund: Bello"],["⚽","Lieblingsverein: BVB"],["🏠","Wohnt in: Duisburg"]]},
+      karten:[["Bello2015",true,[0,1]],["BVBlena",true,[2]],["Duisburg12",true,[3]],["lena1205",true,[0]],["Rot#Fuchs7tanzt",false],["7Zwerge!kochen",false]],
       merke:"Alles, was Freunde oder Fremde über dich wissen, kann ein Hacker auch herausfinden."}),
-    sortieren({titel:"Stark oder schwach? Teil 2",punkte:10,text:"Neue Passwörter. Welche sind schwach, welche stark?",
-      toepfe:[["s","Schwach – schnell geknackt","🔓"],["k","Stark – sicher","🔒"]],
-      karten:[["messi10","","s"],["passwort","","s"],["11111111","","s"],["roblox2015","","s"],["Mi&Tim+2Katzen!","","k"],["Rot#Fuchs7springt_hoch","","k"],["Ich3ss?Gern-Pizza","","k"]]}),
-    eingabe({titel:"Satz-Trick üben 3",punkte:10,egal:"nichts",
-      text:"Mach aus diesem Satz ein Passwort: erster Buchstabe von jedem Wort, Zahlen und Satzzeichen bleiben.",
-      html:vorlage(`„Mein Bruder Ali isst 5 Pizzen pro Woche!“`,"Aus diesem Satz wird ein Passwort"),
-      antwort:["MBAi5PpW!"],platz:"Passwort"}),
-    entscheidung({titel:"Hilfe, gehackt?",punkte:15,text:"Was machst du?",
+    handyChat({titel:"Passwort-Profi",punkte:15,auftrag:"Was antwortest du?",
       szenen:[
-        {bild:"😨",text:"Dein Freund sagt: „Dein Spiele-Konto schreibt mir komische Nachrichten.“",optionen:[["Sofort das Passwort ändern und einem Erwachsenen Bescheid sagen",true,"Richtig. Vielleicht kennt jemand dein Passwort."],["Nichts tun, das geht von allein weg",false,"Nein. Der Hacker macht sonst weiter."],["Das Konto einfach nie mehr benutzen",false,"Dann bleibt der Hacker drin. Erst Passwort ändern!"]]},
-        {bild:"👀",text:"Jemand hat dir beim Eintippen über die Schulter geschaut.",optionen:[["Das Passwort bald ändern",true,"Genau. Sicher ist sicher."],["Ihm sagen, dass er es vergessen soll",false,"Vergessen kann man nicht auf Befehl."]]},
-        {bild:"💻",text:"Du warst am Schul-PC in deinem Konto und musst schnell weg.",optionen:[["Kurz abmelden, dann gehen",true,"Super. Sonst ist die nächste Person in deinem Konto."],["Einfach gehen, der Nächste guckt schon nicht",false,"Doch, das kann passieren."]]},
-      ]}),
-    reihenfolge({titel:"Ein Passwort ändern",punkte:10,text:"So änderst du ein Passwort. Bring die Schritte in die richtige Reihenfolge.",
-      schritte:["Ins Konto einloggen","Die Einstellungen öffnen","„Passwort ändern“ wählen","Das alte Passwort eingeben","Das neue starke Passwort zweimal eingeben","Speichern"]}),
+        {von:"Emma",ico:"👧",text:"Sag mal dein Passwort, ich will nur kurz gucken 🙏",antwort:"Okay, verstehe ich 👍",
+          optionen:[["Nein, mein Passwort bleibt geheim 🤐",true,"Richtig! Passwörter sind wie Zahnbürsten – die teilt man nicht."],["Klar, du bist ja meine Freundin",false,"Freundschaften gehen auch mal kaputt. Dann hat sie dein Passwort."]]},
+        {von:"Browser",ico:"🌐",farbe:"#4a8fe6",text:"Passwort für dieses Konto am <b>Schul-PC</b> speichern?",antwort:"Passwort wurde nicht gespeichert.",
+          optionen:[["Nein, hier arbeiten viele",true,"Genau! Sonst kommt die nächste Person in dein Konto."],["Ja, dann muss ich nicht tippen",false,"Dann kommt jeder nach dir in dein Konto."]]},
+        {von:"Konto-Service",ico:"⚠️",farbe:"#c23b2e",text:"Dein Konto wird GESPERRT!!! Schick uns SOFORT dein Passwort!",antwort:"(keine Antwort mehr)",
+          optionen:[["Nicht antworten, einem Erwachsenen zeigen",true,"Super! Echte Firmen fragen nie nach deinem Passwort."],["Schnell das Passwort schicken",false,"Das ist ein Trick von Betrügern!"]]},
+        {von:"Ben",ico:"👦",text:"Ich nehm für alle Apps das gleiche Passwort. Du auch?",antwort:"Hm, dann ändere ich das 🤔",
+          optionen:[["Nein, für wichtige Konten verschiedene",true,"Richtig! Wird eins geknackt, sind die anderen noch sicher."],["Ja, ist doch praktisch",false,"Wird es einmal geknackt, kommt der Hacker überall rein."]]}],
+      merke:"Dein Passwort kennst <b>nur du</b> (und vielleicht deine Eltern)."}),
+    wimmelZimmer({titel:"Wo ist das Passwort sicher?",punkte:10,auftrag:"Finde die 3 gefährlichen Stellen im Zimmer!",
+      merke:"Passwörter gehören in deinen Kopf – oder gut versteckt nach Hause. Nie offen an den PC, aufs Mäppchen oder in den Chat."}),
+    schluesselBund({titel:"Ein Passwort für alles?",punkte:10,auftrag:"Ein Passwort für alles – was passiert?",
+      merke:"Für wichtige Konten immer <b>verschiedene</b> Passwörter. Dann ist nicht alles offen, wenn eins geknackt wird."}),
+    daumenCheck({titel:"Stark oder schwach? Teil 2",punkte:10,auftrag:"Neue Passwörter. Daumen hoch oder runter?",
+      karten:[["messi10",false,"Name + Zahl errät man leicht."],["Rot#Fuchs7springt_hoch",true,"Lang und gemischt."],["passwort",false,"Steht auf der Hacker-Liste."],["11111111",false,"Nur eine Zahl, immer gleich."],
+        ["Mi&Tim+2Katzen!",true,"Lang, gemischt, mit Zeichen."],["roblox2015",false,"Spiel + Jahr errät man leicht."],["Ich3ss?Gern-Pizza",true,"Lang und gemischt."]]}),
+    satzTippen({titel:"Satz-Trick üben 3",punkte:10,satz:"Mein Bruder Ali isst 5 Pizzen pro Woche!",auftrag:"Mach aus dem Satz das Passwort und melde dich an!"}),
+    handyChat({titel:"Hilfe, gehackt?",punkte:15,auftrag:"Was machst du?",
+      szenen:[
+        {von:"Jonas",ico:"🧒",text:"Dein Spiele-Konto schreibt mir komische Nachrichten 😳",antwort:"Gut, dann ist es wieder sicher 👍",
+          optionen:[["Ich ändere sofort mein Passwort und sag es meinen Eltern",true,"Richtig. Vielleicht kennt jemand dein Passwort."],["Egal, das geht von allein weg",false,"Nein. Der Hacker macht sonst weiter."]]},
+        {von:"Mia",ico:"👧",text:"Ich hab dir vorhin beim Eintippen über die Schulter geguckt 😅",antwort:"Sorry! Gute Idee 👍",
+          optionen:[["Dann ändere ich mein Passwort bald",true,"Genau. Sicher ist sicher."],["Vergiss es einfach wieder!",false,"Vergessen kann man nicht auf Befehl."]]},
+        {von:"Schul-PC",ico:"💻",farbe:"#4a8fe6",text:"Du bist noch angemeldet. Die Pause beginnt!",antwort:"Abgemeldet. Bis bald!",
+          optionen:[["Schnell abmelden, dann gehen",true,"Super. Sonst ist die nächste Person in deinem Konto."],["Einfach gehen",false,"Dann kann jemand anderes in dein Konto."]]}],
+      merke:"Wenn etwas komisch ist: Passwort ändern und einem Erwachsenen Bescheid sagen."}),
+    passwortAendern({titel:"Ein Passwort ändern",punkte:10,auftrag:"Ändere dein Passwort im Spiel!",
+      merke:"Passwort ändern: Einstellungen → Passwort ändern → altes eingeben → neues zweimal → Speichern."}),
+    kontoLabor({titel:"Dein Meister-Passwort",punkte:15,app:["Schul-Konto","🏫","#19b48f"],tipp:"(Tipp: Satz-Trick!)",auftrag:"Erfinde mit dem Satz-Trick ein Meister-Passwort!",
+      merke:"Geschafft. Du weißt jetzt mehr über Passwörter als viele Erwachsene. 🛡️"}),
   ],
 });
-}
 
 /* Station 6 · Echt oder Fake? – Phishing, Fake-Gewinne, Kettenbriefe, Falschmeldungen */
 station({
@@ -7237,7 +7659,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["ordner","tippen"]);
+const AGENT_STATIONEN=new Set(["ordner","tippen","passwort"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */
