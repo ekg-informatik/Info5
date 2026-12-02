@@ -8,6 +8,18 @@ Eine Lehrkraft unterrichtet sechs Halbgruppen der 5. Klasse, jede eine Doppelstu
 
 Maßstab: So, als hätten eine Grundschul-Didaktikerin, ein Fachleiter Informatik, eine Produktdesignerin und jemand für Barrierefreiheit gemeinsam daran gearbeitet.
 
+## Neue Richtung: Agenten-Stil (Pilot seit 02.12.2026)
+
+Talib möchte die Stationen spielerischer und bunter haben, nach dem Vorbild seiner Maus-Mission. Zuerst nur **Station 3**, nach seinem Okay für die anderen (Liste `AGENT_STATIONEN` in `src/agent.js`, Aussehen in `src/agent.css`, alles hängt an `body.agent`).
+
+- Farben und Schrift der Maus-Mission: Creme-Papier mit Punkten, Sonnengelb, Koralle, Minze, dicke dunkle Umrisse und harte Schatten. Lilita One für Überschriften, Fredoka für Text (beide liegen in `fonts/`, keine fremden Server).
+- Das eigene Tier des Kindes ist der Agent mit Hut und Mantel. Es steht mit Sprechblase neben dem Blatt, hüpft bei Erfolg und wackelt bei Fehlern.
+- Die Art des Teils steht als gelbe Auftrags-Leiste mit Symbol über der Überschrift.
+- Nach jedem gelösten Teil: großes „GESCHAFFT!“ mit Punkten, Konfetti, Stern fliegt zur Punkte-Anzeige. Rundenwechsel: kleines „RUNDE GESCHAFFT!“.
+- Bewusst nicht übernommen: Countdown, Blitz-Timer, Bestzeiten. Kein zusätzlicher Zeitdruck, kein Vergleich.
+
+Für Stationen im Agenten-Stil gelten die Regeln unten zu Konfetti, Schatten und Pillen nicht mehr. Alle anderen Regeln (Lesbarkeit, ein Bildschirm eine Aufgabe, „Weiter“ immer sichtbar, Kontrast, Tastatur, Dunkelmodus) gelten weiter.
+
 ## Die Rolle
 
 Arbeite als dieses Team. Triff Entscheidungen selbst und begründe sie kurz. Nichts wird übernommen, nur weil es schon da ist. Nichts wird hinzugefügt, was einem Kind in der Stunde nicht hilft.

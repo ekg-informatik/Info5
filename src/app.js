@@ -281,19 +281,24 @@ async function planLaden(){
   if(!p||!Array.isArray(p.klassen))return;lsSet("if5-plan",p);
   if(planAnwenden(p)&&!laufend&&!location.hash.startsWith("#lehrer")&&!/^#?(v\/)?s\//.test(location.hash))render()}
 const lzOffen=nr=>VS||!LZ_AB[nr]||LZ_AB[nr]<=isoTag(new Date());
-const LZ_VERSUCHE=3;
+/* Seit 02.12.2026: keine Sperre mehr – das Kind darf so oft probieren, wie es will.
+   Ab LZ_HILFE falschen Versuchen am selben Tag kommt der Hinweis, die Lehrkraft zu rufen. */
+const LZ_HILFE=5;
 let vLern={karten:{}};
 const lernStand=()=>VS||!sitzung?vLern:(staende.lernzeit=staende.lernzeit||{karten:{}});
+/* Rückmeldung bei falscher Abgabe: nie gesperrt; ab LZ_HILFE Versuchen Hinweis auf die Lehrkraft */
+const lzMeldung=(r,w)=>{const a=w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht.";
+  return r==="hilfe"?`${a} Du hast es schon oft probiert. Heb die Hand und ruf deine Lehrkraft, dann schaut ihr zusammen auf deine Karte.`
+    :`${a} Schau noch mal auf deine Karte und probier es wieder.`};
 function lernAbgeben(nr,woerter){
   if(!lzOffen(nr))return"zu";
   const k=LERNZEIT[nr],p=lernStand();p.karten=p.karten||{};const e=p.karten[nr]=p.karten[nr]||{};
   if(e.am)return"schon";
   const heute=new Date().toDateString();if(e.tag!==heute){e.tag=heute;e.falsch=0}
-  if(e.falsch>=LZ_VERSUCHE)return"gesperrt";
   const ok=k.w.every((h,i)=>lzHash(woerter[i])===h);
   if(ok){e.am=Date.now();delete e.falsch;delete e.tag}else e.falsch=(e.falsch||0)+1;
   if(!VS&&sitzung){staendeLokal();pushWarte.add("lernzeit");clearTimeout(pushTimer);pushTimer=setTimeout(hochladen,ok?0:1500)}
-  return ok?"ok":e.falsch>=LZ_VERSUCHE?"gesperrt":"falsch";
+  return ok?"ok":e.falsch>=LZ_HILFE?"hilfe":"falsch";
 }
 function speichern(sofort){
   if(!laufend)return;
@@ -578,8 +583,7 @@ function lernErinnern(){
       if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
       const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
       if(r==="ok"){dlg.close();dlg.remove();toast(`Super! Karte ${nr} ist abgegeben.`);seiteStart();return}
-      m.className="msg no";m.textContent=r==="gesperrt"?`Das waren ${LZ_VERSUCHE} falsche Versuche. Schau morgen noch mal auf deine Karte.`
-        :`${w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht."} Schau auf deine Karte. Noch ${LZ_VERSUCHE-(e.falsch||0)} ${LZ_VERSUCHE-(e.falsch||0)===1?"Versuch":"Versuche"} heute.`};
+      m.className="msg no";m.textContent=lzMeldung(r,w);};
     $("#dlzab").onclick=los;dlg.querySelectorAll(".dlzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
     $("#dlzspaeter").onclick=()=>{dlg.close();dlg.remove()};
     const f=dlg.querySelector(".dlzw");if(f)setTimeout(()=>f.focus(),50)};
@@ -604,8 +608,7 @@ function lernBinden(){
     const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
     if(r==="ok"){toast(`Karte ${nr} abgegeben.`);seiteStart();return}
     m.className="msg no";
-    m.textContent=r==="gesperrt"?`Das waren ${LZ_VERSUCHE} falsche Versuche. Schau morgen noch mal auf deine Karte und such den Fehler.`
-      :`${w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht."} Schau auf deine Karte. Noch ${LZ_VERSUCHE-(e.falsch||0)} ${LZ_VERSUCHE-(e.falsch||0)===1?"Versuch":"Versuche"} heute.`};
+    m.textContent=lzMeldung(r,w);};
   b.onclick=los;binde();
 }
 
@@ -648,6 +651,9 @@ function seiteStation(st){
   </div>`;
   if(!vb)prog.weitester=Math.max(prog.weitester||0,i);
   kopfAktiv();
+  const AG=agentAn(st);
+  if(AG){const art=$(".art i");if(art)art.outerHTML=agentArtIcon(sch.art);
+    agentEinbauen(st,geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Ich bin ${agentName()}. Lies deinen Auftrag und leg los!`:agZufall(["Neuer Auftrag! Du schaffst das.","Auf geht's, Agent!","Lies erst, dann los!"]))}
   /* Übersicht: jederzeit zurück zum Lernpfad (z. B. für die Lernzeit-Wörter). Der Stand ist gespeichert; Fortsetzen über die Station. */
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
   prog.daten[i]=prog.daten[i]||{};
@@ -665,7 +671,7 @@ function seiteStation(st){
     geloest,
     speichern:()=>speichern(),
     /* Ein falscher Versuch kostet 1 Punkt, aber höchstens die Hälfte der Punkte dieses Teils (bis 18.11.2026: 2 Punkte) */
-    fehler(){fk[i]=(fk[i]||0)+1;speichern();aufgabeZeigen();
+    fehler(){fk[i]=(fk[i]||0)+1;speichern();aufgabeZeigen();if(AG)agentFehler();
       if(fk[i]>=6)hilfeBox(true);else if(fk[i]%3===0)hilfeBox(false);
       /* Raten erkennen: zwei falsche Versuche innerhalb weniger Sekunden → kurze Lese-Pause statt weiterem Raten */
       const jetzt=Date.now();serie=jetzt-letzterFehler<7000?serie+1:1;letzterFehler=jetzt;
@@ -675,7 +681,7 @@ function seiteStation(st){
           prog.erg={...prog.erg,p:summe(prog),z:zeichenAus(prozent(st,prog))}}
         else prog.punkte[i]=p;
         speichern(true);const h=$("#hilfe");if(h)h.innerHTML="";
-        if(p>0)toast(`Geschafft, +${p} Punkte`);
+        if(AG)agentGeschafft(p);else if(p>0)toast(`Geschafft, +${p} Punkte`);
         $(".pts").textContent=`${summe(prog)} Punkte`;
         $(".steps").children[i].className="ok";
         if(!frei)setTimeout(()=>{if(!sperre)autoWeiter()},0)}   // Teil von selbst gelöst (nicht über „Weiter“): gleich automatisch weiter
@@ -735,6 +741,7 @@ function rundenBeobachten(b){if(!b)return;let letzte=null;
       const fr=[...b.querySelectorAll(".frage")].filter(x=>x.offsetParent)[0];
       /* ruhig (27.11.): kleines „✓ Geschafft“ in derselben Zeile, nichts verschiebt sich; die neue Aufgabe wird sanft hinterlegt */
       e.insertAdjacentHTML("beforeend",`<span class="r-geschafft" role="status">✓ Geschafft</span>`);
+      if(document.body.classList.contains("agent"))agentRunde();
       [e,fr].forEach(x=>{if(!x)return;x.classList.remove("runde-neu");void x.offsetWidth;x.classList.add("runde-neu")});
       const r=e.getBoundingClientRect();if(r.top<60||r.top>innerHeight*.6)e.scrollIntoView({block:"center",behavior:"smooth"})}
     letzte=a};
@@ -784,6 +791,10 @@ function seiteErgebnis(st,prog){
   <div class="nav noprint"><button class="btn ghost" id="zur">Zum Lernpfad</button>${offen.length?`<button class="btn${z==="+"&&spielZeit()?" ghost":""}" id="besser">Note verbessern</button>`:""}${!VS&&z==="+"&&spielZeit()?`<button class="btn" id="spielen">Zum Spielplatz</button>`:""}</div>
   `;
   kopfAktiv();
+  if(agentAn(st)){document.body.classList.add("agent");aufraeumListe.push(()=>document.body.classList.remove("agent"));
+    $(".ergebnis h1").insertAdjacentHTML("beforebegin",`<div class="ag-erg-figur">${agentFigur(agentTier(),"")}</div>`);
+    $(".ergebnis h1").textContent=z==="+"?`Mission erfüllt, ${agentName()}!`:z==="o"?`Gut gemacht, ${agentName()}!`:`Station beendet, ${agentName()}.`;
+    if(z!=="−"&&z!=="-")agentKonfetti(180)}
   if(st.nachErgebnis)st.nachErgebnis(prog.daten);
   $("#zur").onclick=()=>location.hash=home();
   if($("#besser"))$("#besser").onclick=()=>{

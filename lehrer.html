@@ -13,6 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="IF5 Lehrkraft">
 <style>@font-face{font-family:"Hyperlegible";font-style:normal;font-weight:200 800;font-display:swap;src:url("fonts/ahl-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Hyperlegible";font-style:normal;font-weight:200 800;font-display:swap;src:url("fonts/ahl-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Lilita One";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/lilita-latin.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/fredoka-latin-500.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/fredoka-latin-600.woff2") format("woff2")}
+@font-face{font-family:"Fredoka";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/fredoka-latin-700.woff2") format("woff2")}
 @font-face{font-family:"Hyperlegible Mono";font-style:normal;font-weight:200 800;font-display:swap;src:url("fonts/ahm-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Informatik 5 — „Rechenheft“: kariertes Papier, Füllertinte, Textmarker, Stempel. Siehe DESIGN.md */
 :root{color-scheme:light;
@@ -1191,6 +1195,142 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .tr-wahl{display:flex;align-items:center;gap:8px;width:100%;padding:7px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
 .tr-wahl:hover{background:var(--tint)}
 .tr-wahl.an{background:color-mix(in srgb,#F2B705 22%,transparent);font-weight:700}
+/* ---------- Agenten-Stil (Pilot 02.12.2026) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
+   Farben und Schrift wie in der Maus-Mission: Creme-Papier mit Punkten, Sonnengelb, Koralle, Minze, dicke Tinte-Umrisse. */
+body.agent{
+  --bg:#fff3e3; --karo:#f2d9bb; --surface:#ffffff; --ink:#1b1f3b; --muted:#6c6283; --line:#f1dcc3;
+  --fill:rgba(59,164,255,.08); --fill2:rgba(27,31,59,.12);
+  --accent:#2378e0; --accent-ink:#ffffff; --marker:#ffc531; --marker-ink:#1b1f3b;
+  --good:#0b7a62; --bad:#c8352a; --good-soft:#d6f7ee; --bad-soft:#ffe3df; --gold:#1b1f3b;
+  --tint:rgba(59,164,255,.13);
+  --sans:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif; --serif:"Lilita One",var(--sans);
+  --r:14px; --r-l:30px; --r-m:18px;
+  --rand:#1b1f3b; --sun:#ffc531; --coral:#ff6a3d; --coral-d:#c94a22; --mint:#19c4a0; --sky:#3ba4ff; --lila:#8b7bff;
+  --schatten:#1b1f3b; --karte:#ffffff;
+  font-weight:500;
+  background:radial-gradient(circle at 8% 14%,#ffe1c2 0 150px,transparent 151px),radial-gradient(circle at 94% 70%,#ebe5ff 0 130px,transparent 131px),radial-gradient(#f2d9bb 1.4px,transparent 1.7px) 0 0/24px 24px,var(--bg);
+  background-attachment:fixed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.agent{
+  --bg:#17153a; --karo:#2b2764; --surface:#24215a; --ink:#f3f1ff; --muted:#bdb6e0; --line:#3a3584;
+  --fill:rgba(111,182,255,.1); --fill2:rgba(243,241,255,.16);
+  --accent:#7cc0ff; --accent-ink:#10123a; --good:#5fe3be; --bad:#ff9a8a; --good-soft:#163e3a; --bad-soft:#4a2230; --gold:#f3f1ff;
+  --tint:rgba(124,192,255,.16); --rand:#6a62d6; --schatten:#0c0a26; --karte:#2c2869;
+  background:radial-gradient(circle at 8% 14%,#221f52 0 150px,transparent 151px),radial-gradient(circle at 94% 70%,#2a2660 0 130px,transparent 131px),radial-gradient(#2b2764 1.4px,transparent 1.7px) 0 0/24px 24px,var(--bg);background-attachment:fixed}}
+:root[data-theme="dark"] body.agent{
+  --bg:#17153a; --karo:#2b2764; --surface:#24215a; --ink:#f3f1ff; --muted:#bdb6e0; --line:#3a3584;
+  --fill:rgba(111,182,255,.1); --fill2:rgba(243,241,255,.16);
+  --accent:#7cc0ff; --accent-ink:#10123a; --good:#5fe3be; --bad:#ff9a8a; --good-soft:#163e3a; --bad-soft:#4a2230; --gold:#f3f1ff;
+  --tint:rgba(124,192,255,.16); --rand:#6a62d6; --schatten:#0c0a26; --karte:#2c2869;
+  background:radial-gradient(circle at 8% 14%,#221f52 0 150px,transparent 151px),radial-gradient(circle at 94% 70%,#2a2660 0 130px,transparent 131px),radial-gradient(#2b2764 1.4px,transparent 1.7px) 0 0/24px 24px,var(--bg);background-attachment:fixed}
+
+/* Blatt */
+body.agent #app{border:4px solid var(--rand);border-radius:30px;box-shadow:0 10px 0 var(--schatten)}
+body.agent h1{font:400 clamp(2rem,4.4vw,2.6rem)/1.05 var(--serif);letter-spacing:.3px;margin:6px 0 14px}
+body.agent h2{font-family:var(--serif);font-weight:400;letter-spacing:.2px}
+body.agent b,body.agent strong{font-weight:700}
+body.agent .frage{font-weight:600;font-size:1.25rem}
+body.agent .eyebrow{font-weight:600;letter-spacing:.04em}
+
+/* Kopfzeile */
+body.agent .leiste{font-weight:600}
+body.agent .leiste .haus{border:3px solid var(--rand)!important;border-radius:99px!important;box-shadow:0 3px 0 var(--schatten);background:var(--karte)!important;color:var(--ink)!important}
+body.agent .leiste .pts{background:var(--sun);color:#1b1f3b;border:3px solid #1b1f3b;border-radius:99px;padding:3px 14px 3px 34px;font:400 1.15rem/1.2 var(--serif);position:relative;box-shadow:0 3px 0 #1b1f3b}
+body.agent .leiste .pts::before{content:"";position:absolute;left:8px;top:50%;width:21px;height:21px;margin-top:-10.5px;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="%23fff" stroke="%231b1f3b" stroke-width="2" stroke-linejoin="round"/></svg>') center/contain no-repeat}
+body.agent .leiste .pts.ag-bump{animation:ag-bump .45s cubic-bezier(.2,1.8,.5,1)}
+@keyframes ag-bump{40%{transform:scale(1.3)}}
+
+/* Missionspfad: runde Stationen statt Kästchen */
+body.agent .steps{gap:6px;margin:0 0 18px}
+body.agent .steps i{width:24px;height:24px;border-radius:50%;border:3px solid var(--rand);background:var(--karte);opacity:.75}
+body.agent .steps i.ok{background:var(--mint) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8" fill="none" stroke="%23fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/80% no-repeat;border-color:#1b1f3b;opacity:1}
+body.agent .steps i.now,body.agent .steps i.hier{background:var(--sun);border-color:#1b1f3b;opacity:1;transform:scale(1.22);box-shadow:0 0 0 4px rgba(255,197,49,.38)}
+body.agent .steps.springen i{height:24px}
+
+/* Auftrags-Leiste (vorher kleiner blauer Punkt + Wort) */
+body.agent .art{display:inline-flex;align-items:center;gap:10px;background:var(--sun);color:#1b1f3b;border:3px solid #1b1f3b;border-radius:16px;padding:5px 16px 5px 6px;font:600 1.05rem/1.2 var(--sans);box-shadow:0 4px 0 #1b1f3b;margin:2px 0 8px}
+body.agent .art .ag-ico{width:36px;height:36px;background:#fff;border-radius:10px;display:grid;place-items:center;padding:4px;flex:none}
+body.agent .art .ag-ico svg{width:100%;height:100%}
+
+/* Merke als gelber Klebezettel */
+body.agent .aha,body.agent .aha.merke{background:#fff1a8;color:#1b1f3b;border:3px solid #1b1f3b;border-radius:14px;padding:10px 16px;box-shadow:0 4px 0 #1b1f3b;font-size:1.05rem;margin:4px 0 18px}
+body.agent .aha b:first-child{background:var(--coral);color:#fff;border-radius:8px;padding:1px 8px;margin-right:4px;font-family:var(--serif);font-weight:400}
+
+/* Knöpfe: dick, rund, drücken sich ein */
+body.agent .btn{background:var(--coral);color:#fff;border-radius:16px;font:400 1.3rem/1 var(--serif);letter-spacing:.4px;box-shadow:0 6px 0 var(--coral-d);border:3px solid #1b1f3b;transition:transform .1s,box-shadow .1s}
+body.agent .btn:hover:not(:disabled){background:color-mix(in srgb,var(--coral) 90%,#000)}
+body.agent .btn.ghost:hover:not(:disabled){background:var(--tint)}
+body.agent .btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--coral-d);filter:none}
+body.agent .btn.ghost{background:var(--karte);color:var(--ink);border:3px solid var(--rand);box-shadow:0 5px 0 var(--schatten)}
+body.agent .btn.ghost:active:not(:disabled){box-shadow:0 1px 0 var(--schatten)}
+body.agent .btn:disabled{opacity:.45}
+body.agent .btn.puls{animation:ag-atmen 1.2s ease-in-out infinite}
+@keyframes ag-atmen{50%{transform:scale(1.06)}}
+body.agent #weiter.puls{animation:ag-atmen 1.2s ease-in-out infinite}
+body.agent .nav{border-top:3px dashed var(--line);border-radius:0 0 26px 26px}
+
+/* Karten, Antworten, Ordner-Kästen */
+body.agent .karte,body.agent .wkarte,body.agent .antwort{border:3px solid var(--rand);border-radius:14px;background:var(--karte);box-shadow:0 4px 0 var(--schatten);font-weight:600;transition:transform .12s,box-shadow .12s}
+body.agent .karte:hover:not(:disabled),body.agent .antwort:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--schatten)}
+body.agent .karte:active,body.agent .antwort:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--schatten)}
+body.agent .karte.an{background:#fff1a8;color:#1b1f3b;border-color:var(--coral);box-shadow:0 4px 0 var(--coral-d),0 0 0 4px rgba(255,106,61,.25);transform:translateY(-3px) rotate(-1deg)}
+body.agent .karte.falsch,body.agent .antwort.falsch{animation:ag-wackel .35s}
+body.agent .antwort.richtig{background:var(--good-soft);border-color:var(--mint);color:var(--good)}
+body.agent .topf{border:3px dashed color-mix(in srgb,var(--tc,var(--rand)) 70%,var(--rand));border-radius:18px}
+body.agent .topf.bereit{border-style:solid;border-color:var(--mint);background:rgba(25,196,160,.12);box-shadow:0 0 0 4px rgba(25,196,160,.2)}
+body.agent .figur .nb{border-radius:14px;border:3px solid var(--rand);width:52px;height:52px}
+body.agent .figur>div{border:3px solid var(--rand);border-radius:6px 18px 18px 18px;box-shadow:0 4px 0 var(--schatten);background:var(--karte)}
+body.agent .nachricht{border:3px solid var(--rand);border-radius:18px;box-shadow:0 4px 0 var(--schatten)}
+body.agent input[type=text],body.agent select{border:3px solid var(--rand);border-radius:14px;font-weight:600}
+body.agent input[type=text]:focus,body.agent select:focus{border-color:var(--sky);box-shadow:0 0 0 4px rgba(59,164,255,.3)}
+
+/* Rückmeldungen */
+body.agent .msg{border:3px solid currentColor;border-left-width:3px;border-radius:14px;font-weight:600}
+body.agent .msg.ok{background:var(--good-soft);color:var(--good)}
+body.agent .msg.no{background:var(--bad-soft);color:var(--bad);animation:ag-wackel .35s}
+body.agent .toast{border-radius:99px;font-weight:600;border:3px solid #1b1f3b;background:var(--sun);color:#1b1f3b;box-shadow:0 5px 0 #1b1f3b}
+body.agent .hilfe-box{border:3px solid var(--rand);border-radius:18px;box-shadow:0 4px 0 var(--schatten)}
+
+/* Helfer: das eigene Tier mit Sprechblase */
+.ag-helfer{display:none}
+body.agent .ag-helfer{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.ag-figur{width:76px;flex:none}.ag-figur svg{width:100%;height:auto;display:block}
+.ag-figur.hops{animation:ag-hops .6s}.ag-figur.wackel{animation:ag-wackel .4s}
+@keyframes ag-hops{30%{transform:translateY(-22px) rotate(-6deg)}60%{transform:translateY(0)}75%{transform:translateY(-7px)}}
+@keyframes ag-wackel{25%{transform:rotate(-6deg) translateX(-3px)}75%{transform:rotate(6deg) translateX(3px)}}
+.ag-blase{order:2;position:relative;background:var(--karte);color:var(--ink);border:3px solid var(--rand);border-radius:18px;padding:8px 14px;font-weight:600;font-size:1.05rem;line-height:1.3;min-height:48px;display:flex;align-items:center}
+.ag-blase::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:12px solid var(--rand);border-left:0}
+.ag-blase.gut{background:var(--good-soft);color:var(--good)}.ag-blase.oops{background:var(--bad-soft);color:var(--bad)}
+.ag-name{display:none}
+/* Breite Bildschirme (Schul-PC 1366 px): Helfer steht links neben dem Blatt, groß, mit Blase darüber */
+@media (min-width:1300px){
+  body.agent .ag-helfer{position:fixed;left:max(10px,calc(50% - 26rem - 232px));bottom:96px;width:210px;flex-direction:column;gap:6px;margin:0;z-index:4}
+  body.agent .ag-blase{order:0;width:100%;justify-content:center;text-align:center;min-height:70px}
+  body.agent .ag-blase::before{left:50%;top:auto;bottom:-15px;margin:0 0 0 -11px;border:11px solid transparent;border-top:13px solid var(--rand);border-bottom:0}
+  body.agent .ag-figur{width:150px}
+  body.agent .ag-name{display:block;background:var(--lila);color:#fff;border:3px solid #1b1f3b;border-radius:99px;padding:1px 14px;font:400 1rem/1.4 var(--serif);letter-spacing:.3px}
+}
+
+/* Großer Zwischenruf */
+.ag-ruf{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:35;pointer-events:none;padding:16px}
+.ag-ruf b{font:400 clamp(52px,10vw,118px)/1 "Lilita One",sans-serif;color:var(--coral,#ff6a3d);-webkit-text-stroke:4px #1b1f3b;paint-order:stroke fill;text-shadow:0 8px 0 #1b1f3b;animation:ag-slam 1.5s forwards}
+.ag-ruf.mini b{font-size:clamp(36px,6vw,72px);animation-duration:1s}
+.ag-ruf span{font:400 clamp(22px,3vw,34px) "Lilita One",sans-serif;color:#1b1f3b;background:#ffd23f;border:4px solid #1b1f3b;border-radius:99px;padding:4px 24px;margin-top:14px;animation:ag-slam 1.5s forwards}
+@keyframes ag-slam{0%{transform:scale(3) rotate(-8deg);opacity:0}12%{transform:scale(.9) rotate(-3deg);opacity:1}20%{transform:scale(1.06) rotate(-2deg)}80%{transform:scale(1) rotate(-2deg);opacity:1}100%{transform:scale(.85);opacity:0}}
+.ag-konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:34}
+.ag-flieger{position:fixed;z-index:40;width:60px;height:60px;pointer-events:none;filter:drop-shadow(0 0 12px #ffc531)}.ag-flieger svg{width:100%;height:100%}
+
+/* Runden-Anzeige */
+body.agent .r-punkte i{border-radius:50%}
+body.agent .r-geschafft{background:var(--mint);color:#fff;border-radius:99px;padding:1px 10px;border:2px solid #1b1f3b}
+
+/* Ergebnis */
+body.agent .ag-erg-figur{width:130px;margin:0 0 6px;animation:ag-hops .8s .3s}
+body.agent .ag-erg-figur svg{width:100%;height:auto}
+body.agent .ergebnis h1{font-size:clamp(1.8rem,4vw,2.4rem)}
+body.agent .stempel{border:5px solid var(--coral);color:var(--coral);border-radius:20px;background:var(--karte);box-shadow:0 6px 0 var(--coral-d)}
+body.agent .stempel .z{font-family:var(--serif);font-weight:400}
+
+@media (prefers-reduced-motion:reduce){body.agent *,.ag-ruf *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1205,7 +1345,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="1dd5741522";
+const VERSION="6869c8e2fa";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1710,19 +1850,24 @@ async function planLaden(){
   if(!p||!Array.isArray(p.klassen))return;lsSet("if5-plan",p);
   if(planAnwenden(p)&&!laufend&&!location.hash.startsWith("#lehrer")&&!/^#?(v\/)?s\//.test(location.hash))render()}
 const lzOffen=nr=>VS||!LZ_AB[nr]||LZ_AB[nr]<=isoTag(new Date());
-const LZ_VERSUCHE=3;
+/* Seit 02.12.2026: keine Sperre mehr – das Kind darf so oft probieren, wie es will.
+   Ab LZ_HILFE falschen Versuchen am selben Tag kommt der Hinweis, die Lehrkraft zu rufen. */
+const LZ_HILFE=5;
 let vLern={karten:{}};
 const lernStand=()=>VS||!sitzung?vLern:(staende.lernzeit=staende.lernzeit||{karten:{}});
+/* Rückmeldung bei falscher Abgabe: nie gesperrt; ab LZ_HILFE Versuchen Hinweis auf die Lehrkraft */
+const lzMeldung=(r,w)=>{const a=w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht.";
+  return r==="hilfe"?`${a} Du hast es schon oft probiert. Heb die Hand und ruf deine Lehrkraft, dann schaut ihr zusammen auf deine Karte.`
+    :`${a} Schau noch mal auf deine Karte und probier es wieder.`};
 function lernAbgeben(nr,woerter){
   if(!lzOffen(nr))return"zu";
   const k=LERNZEIT[nr],p=lernStand();p.karten=p.karten||{};const e=p.karten[nr]=p.karten[nr]||{};
   if(e.am)return"schon";
   const heute=new Date().toDateString();if(e.tag!==heute){e.tag=heute;e.falsch=0}
-  if(e.falsch>=LZ_VERSUCHE)return"gesperrt";
   const ok=k.w.every((h,i)=>lzHash(woerter[i])===h);
   if(ok){e.am=Date.now();delete e.falsch;delete e.tag}else e.falsch=(e.falsch||0)+1;
   if(!VS&&sitzung){staendeLokal();pushWarte.add("lernzeit");clearTimeout(pushTimer);pushTimer=setTimeout(hochladen,ok?0:1500)}
-  return ok?"ok":e.falsch>=LZ_VERSUCHE?"gesperrt":"falsch";
+  return ok?"ok":e.falsch>=LZ_HILFE?"hilfe":"falsch";
 }
 function speichern(sofort){
   if(!laufend)return;
@@ -2007,8 +2152,7 @@ function lernErinnern(){
       if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
       const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
       if(r==="ok"){dlg.close();dlg.remove();toast(`Super! Karte ${nr} ist abgegeben.`);seiteStart();return}
-      m.className="msg no";m.textContent=r==="gesperrt"?`Das waren ${LZ_VERSUCHE} falsche Versuche. Schau morgen noch mal auf deine Karte.`
-        :`${w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht."} Schau auf deine Karte. Noch ${LZ_VERSUCHE-(e.falsch||0)} ${LZ_VERSUCHE-(e.falsch||0)===1?"Versuch":"Versuche"} heute.`};
+      m.className="msg no";m.textContent=lzMeldung(r,w);};
     $("#dlzab").onclick=los;dlg.querySelectorAll(".dlzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
     $("#dlzspaeter").onclick=()=>{dlg.close();dlg.remove()};
     const f=dlg.querySelector(".dlzw");if(f)setTimeout(()=>f.focus(),50)};
@@ -2033,8 +2177,7 @@ function lernBinden(){
     const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
     if(r==="ok"){toast(`Karte ${nr} abgegeben.`);seiteStart();return}
     m.className="msg no";
-    m.textContent=r==="gesperrt"?`Das waren ${LZ_VERSUCHE} falsche Versuche. Schau morgen noch mal auf deine Karte und such den Fehler.`
-      :`${w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht."} Schau auf deine Karte. Noch ${LZ_VERSUCHE-(e.falsch||0)} ${LZ_VERSUCHE-(e.falsch||0)===1?"Versuch":"Versuche"} heute.`};
+    m.textContent=lzMeldung(r,w);};
   b.onclick=los;binde();
 }
 
@@ -2077,6 +2220,9 @@ function seiteStation(st){
   </div>`;
   if(!vb)prog.weitester=Math.max(prog.weitester||0,i);
   kopfAktiv();
+  const AG=agentAn(st);
+  if(AG){const art=$(".art i");if(art)art.outerHTML=agentArtIcon(sch.art);
+    agentEinbauen(st,geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Ich bin ${agentName()}. Lies deinen Auftrag und leg los!`:agZufall(["Neuer Auftrag! Du schaffst das.","Auf geht's, Agent!","Lies erst, dann los!"]))}
   /* Übersicht: jederzeit zurück zum Lernpfad (z. B. für die Lernzeit-Wörter). Der Stand ist gespeichert; Fortsetzen über die Station. */
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
   prog.daten[i]=prog.daten[i]||{};
@@ -2094,7 +2240,7 @@ function seiteStation(st){
     geloest,
     speichern:()=>speichern(),
     /* Ein falscher Versuch kostet 1 Punkt, aber höchstens die Hälfte der Punkte dieses Teils (bis 18.11.2026: 2 Punkte) */
-    fehler(){fk[i]=(fk[i]||0)+1;speichern();aufgabeZeigen();
+    fehler(){fk[i]=(fk[i]||0)+1;speichern();aufgabeZeigen();if(AG)agentFehler();
       if(fk[i]>=6)hilfeBox(true);else if(fk[i]%3===0)hilfeBox(false);
       /* Raten erkennen: zwei falsche Versuche innerhalb weniger Sekunden → kurze Lese-Pause statt weiterem Raten */
       const jetzt=Date.now();serie=jetzt-letzterFehler<7000?serie+1:1;letzterFehler=jetzt;
@@ -2104,7 +2250,7 @@ function seiteStation(st){
           prog.erg={...prog.erg,p:summe(prog),z:zeichenAus(prozent(st,prog))}}
         else prog.punkte[i]=p;
         speichern(true);const h=$("#hilfe");if(h)h.innerHTML="";
-        if(p>0)toast(`Geschafft, +${p} Punkte`);
+        if(AG)agentGeschafft(p);else if(p>0)toast(`Geschafft, +${p} Punkte`);
         $(".pts").textContent=`${summe(prog)} Punkte`;
         $(".steps").children[i].className="ok";
         if(!frei)setTimeout(()=>{if(!sperre)autoWeiter()},0)}   // Teil von selbst gelöst (nicht über „Weiter“): gleich automatisch weiter
@@ -2164,6 +2310,7 @@ function rundenBeobachten(b){if(!b)return;let letzte=null;
       const fr=[...b.querySelectorAll(".frage")].filter(x=>x.offsetParent)[0];
       /* ruhig (27.11.): kleines „✓ Geschafft“ in derselben Zeile, nichts verschiebt sich; die neue Aufgabe wird sanft hinterlegt */
       e.insertAdjacentHTML("beforeend",`<span class="r-geschafft" role="status">✓ Geschafft</span>`);
+      if(document.body.classList.contains("agent"))agentRunde();
       [e,fr].forEach(x=>{if(!x)return;x.classList.remove("runde-neu");void x.offsetWidth;x.classList.add("runde-neu")});
       const r=e.getBoundingClientRect();if(r.top<60||r.top>innerHeight*.6)e.scrollIntoView({block:"center",behavior:"smooth"})}
     letzte=a};
@@ -2213,6 +2360,10 @@ function seiteErgebnis(st,prog){
   <div class="nav noprint"><button class="btn ghost" id="zur">Zum Lernpfad</button>${offen.length?`<button class="btn${z==="+"&&spielZeit()?" ghost":""}" id="besser">Note verbessern</button>`:""}${!VS&&z==="+"&&spielZeit()?`<button class="btn" id="spielen">Zum Spielplatz</button>`:""}</div>
   `;
   kopfAktiv();
+  if(agentAn(st)){document.body.classList.add("agent");aufraeumListe.push(()=>document.body.classList.remove("agent"));
+    $(".ergebnis h1").insertAdjacentHTML("beforebegin",`<div class="ag-erg-figur">${agentFigur(agentTier(),"")}</div>`);
+    $(".ergebnis h1").textContent=z==="+"?`Mission erfüllt, ${agentName()}!`:z==="o"?`Gut gemacht, ${agentName()}!`:`Station beendet, ${agentName()}.`;
+    if(z!=="−"&&z!=="-")agentKonfetti(180)}
   if(st.nachErgebnis)st.nachErgebnis(prog.daten);
   $("#zur").onclick=()=>location.hash=home();
   if($("#besser"))$("#besser").onclick=()=>{
@@ -5482,6 +5633,139 @@ station({id:"kimalen",nr:94,spiel:true,ico:"🧠",titel:"KI-Zeichnen",kurz:"Erke
 station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"Finde die Geheimzahl bis 1000",
   schritte:[zahlRaten({titel:"Zahl bis 1000",punkte:0,bis:1000,max:10,text:"Schaffst du es in 10 Versuchen? Oder sogar in 9?"})]});
 }
+
+/* ---------- Agenten-Stil (Pilot seit 02.12.2026, zuerst nur Station 3) ----------
+   Vorbild ist die Maus-Mission: bunte Farben, runde Schrift, das eigene Tier als Agent mit Hut,
+   eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
+   Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
+   Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
+const AGENT_STATIONEN=new Set(["ordner"]);
+const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
+const AO="#1b1f3b";
+/* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */
+const AGENT_FIGUR={Fuchs:"fuchs",Panda:"panda","Löwe":"loewe",Tiger:"tiger",Koala:"koala",Pinguin:"pinguin",Eule:"eule",Papagei:"papagei",
+  Wolf:"wolf","Bär":"baer",Igel:"igel",Zebra:"zebra","Eichhörnchen":"hoernchen","Waschbär":"waschbaer"};
+const AGENT_TIERE={
+ fuchs:{fur:"#f07b2d",ear:"point",in:"#ffe2c4",lid:"#f07b2d"},
+ eule:{fur:"#8a6a4f",ear:"tuft",in:"#8a6a4f",lid:"#8a6a4f"},
+ panda:{fur:"#ffffff",ear:"round",earc:AO,in:AO,lid:AO},
+ pinguin:{fur:"#2b3350",ear:"none",lid:"#2b3350"},
+ tiger:{fur:"#ff9a2e",ear:"round",earc:"#ff9a2e",in:"#ffe2c4",lid:"#ff9a2e"},
+ koala:{fur:"#9aa3b5",ear:"fluff",in:"#eef0f6",lid:"#9aa3b5"},
+ waschbaer:{fur:"#8e939e",ear:"point",in:"#f1f2f5",lid:AO},
+ loewe:{fur:"#f6b33c",ear:"mane",mane:"#c9711c",lid:"#f6b33c"},
+ baer:{fur:"#9a6a3f",ear:"round",earc:"#9a6a3f",in:"#d9a877",lid:"#9a6a3f"},
+ zebra:{fur:"#ffffff",ear:"point",in:"#cfd3dc",lid:"#ffffff"},
+ igel:{fur:"#ecd1a8",ear:"spikes",mane:"#7a5634",lid:"#ecd1a8"},
+ hoernchen:{fur:"#c8642b",ear:"point",in:"#ffd9b8",lid:"#c8642b"},
+ wolf:{fur:"#6f7d99",ear:"point",in:"#d9deea",lid:"#6f7d99"},
+ papagei:{fur:"#e8463c",ear:"none",lid:"#fff"}};
+function agentAuge(x,y,lid,r=12){return `<ellipse cx="${x}" cy="${y}" rx="${r+1}" ry="${r}" fill="#fff" stroke="${AO}" stroke-width="3"/><circle cx="${x+3}" cy="${y+2}" r="${r*.5}" fill="${AO}"/><circle cx="${x+5}" cy="${y}" r="2" fill="#fff"/>
+ <path d="M${x-r-3} ${y-r-3}H${x+r+3}V${y-2}Q${x} ${y-6} ${x-r-3} ${y-2}Z" fill="${lid}"/><path d="M${x-r} ${y-2}Q${x} ${y-7} ${x+r} ${y-2}" stroke="${AO}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+/* Hut und Mantel sind für alle Tiere gleich */
+const AGENT_MANTEL=`<ellipse cx="100" cy="226" rx="62" ry="6" fill="rgba(0,0,0,.14)"/>
+ <path d="M40 228 Q42 180 100 176 Q158 180 160 228Z" fill="#d8b47a" stroke="${AO}" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M100 178 L78 228 M100 178 L122 228 M74 184 L92 206 M126 184 L108 206" stroke="${AO}" stroke-width="3.5" fill="none"/>
+ <path d="M88 186 L100 178 L112 186 L100 228Z" fill="#fff" stroke="${AO}" stroke-width="3"/><path d="M96 190 L104 190 L106 222 L94 222Z" fill="#ff6b5b"/>`;
+const AGENT_HUT=`<g transform="rotate(-8 100 70)"><ellipse cx="100" cy="72" rx="62" ry="12" fill="#2b2d42" stroke="${AO}" stroke-width="4"/>
+ <path d="M64 72 Q62 30 100 26 Q138 30 136 72Z" fill="#2b2d42" stroke="${AO}" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M84 32 Q100 44 116 32" stroke="#454866" stroke-width="4" fill="none"/>
+ <path d="M64 60 Q100 66 136 60 L136 70 Q100 76 64 70Z" fill="#ff6b5b"/>
+ <path d="M72 40 Q74 34 80 32" stroke="#5a5e80" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+function agentFigur(tierName,cls=""){
+  const k=AGENT_FIGUR[tierName],a=k&&AGENT_TIERE[k];
+  if(!a){const t=tierInfo(tierName);   // Tier ohne eigene Zeichnung: Emoji als Gesicht
+    return `<svg class="${cls}" viewBox="0 0 200 232" aria-hidden="true">${AGENT_MANTEL}
+      <circle cx="100" cy="124" r="60" fill="#fff6e3" stroke="${AO}" stroke-width="4"/>
+      <text x="100" y="152" text-anchor="middle" font-size="84" font-family="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif">${t.emoji}</text>${AGENT_HUT}</svg>`}
+  let ears="",face="",nose="";
+  if(a.ear==="point")ears=`<path d="M46 108 L34 44 L84 74Z" fill="${a.fur}" stroke="${AO}" stroke-width="4" stroke-linejoin="round"/><path d="M48 96 L42 58 L72 76Z" fill="${a.in}"/><path d="M154 108 L166 44 L116 74Z" fill="${a.fur}" stroke="${AO}" stroke-width="4" stroke-linejoin="round"/><path d="M152 96 L158 58 L128 76Z" fill="${a.in}"/>`;
+  if(a.ear==="tuft")ears=`<path d="M50 100 L40 52 L80 78Z" fill="#6b4f39" stroke="${AO}" stroke-width="4" stroke-linejoin="round"/><path d="M150 100 L160 52 L120 78Z" fill="#6b4f39" stroke="${AO}" stroke-width="4" stroke-linejoin="round"/>`;
+  if(a.ear==="round")ears=`<circle cx="50" cy="78" r="22" fill="${a.earc}" stroke="${AO}" stroke-width="4"/><circle cx="50" cy="78" r="11" fill="${a.in}"/><circle cx="150" cy="78" r="22" fill="${a.earc}" stroke="${AO}" stroke-width="4"/><circle cx="150" cy="78" r="11" fill="${a.in}"/>`;
+  if(a.ear==="fluff")ears=`<circle cx="40" cy="96" r="32" fill="${a.fur}" stroke="${AO}" stroke-width="4"/><circle cx="42" cy="98" r="18" fill="${a.in}"/><circle cx="160" cy="96" r="32" fill="${a.fur}" stroke="${AO}" stroke-width="4"/><circle cx="158" cy="98" r="18" fill="${a.in}"/>`;
+  if(a.ear==="mane")ears=Array.from({length:16},(_,i)=>{const t=i/16*Math.PI*2;return `<circle cx="${(100+Math.cos(t)*68).toFixed(1)}" cy="${(124+Math.sin(t)*64).toFixed(1)}" r="22" fill="${a.mane}" stroke="${AO}" stroke-width="4"/>`}).join("")+`<ellipse cx="100" cy="124" rx="74" ry="70" fill="${a.mane}"/>`;
+  if(a.ear==="spikes")ears=Array.from({length:18},(_,i)=>{const t=Math.PI*(.92+i/17*1.16),c=Math.cos(t),d=Math.sin(t),tw=.17;
+    return `<path d="M${(100+Math.cos(t-tw)*58).toFixed(1)} ${(124+Math.sin(t-tw)*54).toFixed(1)} L${(100+c*92).toFixed(1)} ${(124+d*86).toFixed(1)} L${(100+Math.cos(t+tw)*58).toFixed(1)} ${(124+Math.sin(t+tw)*54).toFixed(1)}Z" fill="${a.mane}" stroke="${AO}" stroke-width="3.5" stroke-linejoin="round"/>`}).join("");
+  let lid=a.lid;
+  const smirk=`<path d="M84 156 Q102 166 120 150" stroke="${AO}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  const brows=`<path d="M64 98 L90 100" stroke="${AO}" stroke-width="5" stroke-linecap="round"/><path d="M110 98 L136 92" stroke="${AO}" stroke-width="5" stroke-linecap="round"/>`;
+  switch(k){
+   case "fuchs":face=`<path d="M40 128 Q72 124 100 168 Q128 124 160 128 Q152 178 100 182 Q48 178 40 128Z" fill="#fff"/>`;nose=`<ellipse cx="100" cy="146" rx="9" ry="7" fill="${AO}"/>`+smirk;break;
+   case "eule":face=`<circle cx="78" cy="118" r="25" fill="#e8d3b5"/><circle cx="122" cy="118" r="25" fill="#e8d3b5"/><path d="M70 160 Q100 176 130 160" stroke="#6b4f39" stroke-width="4" fill="none"/>`;lid="#e8d3b5";nose=`<path d="M92 136 L108 136 L100 154Z" fill="#ffb020" stroke="${AO}" stroke-width="3" stroke-linejoin="round"/>`;break;
+   case "panda":face=`<ellipse cx="76" cy="120" rx="20" ry="16" fill="${AO}" transform="rotate(-20 76 120)"/><ellipse cx="124" cy="120" rx="20" ry="16" fill="${AO}" transform="rotate(20 124 120)"/>`;nose=`<ellipse cx="100" cy="146" rx="10" ry="7" fill="${AO}"/>`+smirk;break;
+   case "pinguin":face=`<path d="M100 104 Q74 84 54 108 Q44 150 100 180 Q156 150 146 108 Q126 84 100 104Z" fill="#fff"/>`;lid="#fff";nose=`<path d="M86 140 Q100 132 114 140 Q100 156 86 140Z" fill="#ffb020" stroke="${AO}" stroke-width="3"/>`;break;
+   case "tiger":face=`<path d="M100 72 l-6 18 l12 0z M62 82 l12 14 M138 82 l-12 14 M42 120 l20 4 M44 136 l18 -2 M158 120 l-20 4 M156 136 l-18 -2" stroke="${AO}" stroke-width="5" stroke-linecap="round" fill="${AO}"/><ellipse cx="86" cy="152" rx="18" ry="14" fill="#fff"/><ellipse cx="114" cy="152" rx="18" ry="14" fill="#fff"/>`;nose=`<path d="M92 140 Q100 136 108 140 L100 150Z" fill="#ff7a8a" stroke="${AO}" stroke-width="2.5"/>`+smirk;break;
+   case "koala":nose=`<ellipse cx="100" cy="144" rx="14" ry="19" fill="#3a3f55" stroke="${AO}" stroke-width="3"/><path d="M92 170 Q104 176 114 166" stroke="${AO}" stroke-width="4" fill="none" stroke-linecap="round"/>`;break;
+   case "loewe":face=`<ellipse cx="88" cy="152" rx="16" ry="12" fill="#fff3d6"/><ellipse cx="112" cy="152" rx="16" ry="12" fill="#fff3d6"/>`;nose=`<path d="M90 140 Q100 134 110 140 L100 150Z" fill="#8a4a1f" stroke="${AO}" stroke-width="2.5"/>`+smirk;break;
+   case "baer":face=`<ellipse cx="100" cy="152" rx="28" ry="20" fill="#e3c19a"/>`;nose=`<ellipse cx="100" cy="142" rx="10" ry="7" fill="${AO}"/>`+smirk;break;
+   case "zebra":face=`<path d="M84 72 Q80 90 88 100 M116 72 Q120 90 112 100 M100 72 V96 M46 112 Q58 116 62 126 M154 112 Q142 116 138 126 M44 136 Q56 136 60 146 M156 136 Q144 136 140 146" stroke="${AO}" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="158" rx="34" ry="22" fill="#4a5068"/>`;nose=`<ellipse cx="88" cy="154" rx="4" ry="5" fill="${AO}"/><ellipse cx="112" cy="154" rx="4" ry="5" fill="${AO}"/><path d="M90 168 Q102 174 112 166" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;break;
+   case "igel":nose=`<ellipse cx="100" cy="146" rx="10" ry="8" fill="${AO}"/>`+smirk;break;
+   case "hoernchen":face=`<path d="M46 76 l-6 -18 M154 76 l6 -18" stroke="${AO}" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="156" rx="30" ry="22" fill="#ffd9b8"/><rect x="93" y="162" width="14" height="12" rx="3" fill="#fff" stroke="${AO}" stroke-width="2.5"/>`;nose=`<ellipse cx="100" cy="146" rx="8" ry="6" fill="${AO}"/>`;break;
+   case "wolf":face=`<path d="M44 130 Q72 128 100 166 Q128 128 156 130 Q150 178 100 182 Q50 178 44 130Z" fill="#d9deea"/>`;nose=`<ellipse cx="100" cy="146" rx="10" ry="7" fill="${AO}"/>`+smirk;break;
+   case "papagei":face=`<ellipse cx="78" cy="118" rx="22" ry="20" fill="#fff"/><ellipse cx="122" cy="118" rx="22" ry="20" fill="#fff"/><path d="M60 170 Q100 186 140 170" stroke="#ffb020" stroke-width="8" fill="none" stroke-linecap="round"/>`;nose=`<path d="M86 134 Q100 124 116 136 Q118 160 100 168 Q104 152 86 146Z" fill="#ffd23f" stroke="${AO}" stroke-width="3.5" stroke-linejoin="round"/><path d="M90 150 Q98 156 104 158" stroke="${AO}" stroke-width="3" fill="none"/>`;break;
+   case "waschbaer":face=`<path d="M44 118 Q70 98 100 118 Q130 98 156 118 Q150 138 124 134 Q100 126 76 134 Q50 138 44 118Z" fill="#3a3f55"/><ellipse cx="100" cy="156" rx="30" ry="22" fill="#fff"/>`;nose=`<ellipse cx="100" cy="146" rx="9" ry="7" fill="${AO}"/>`+smirk;break;
+  }
+  const augen=agentAuge(78,118,lid)+agentAuge(122,118,lid);
+  return `<svg class="${cls}" viewBox="0 0 200 232" aria-hidden="true">${AGENT_MANTEL}
+   ${ears}<ellipse cx="100" cy="124" rx="62" ry="58" fill="${a.fur}" stroke="${AO}" stroke-width="4"/>${face}${augen}${["eule","pinguin","koala","papagei"].includes(k)?"":brows}${nose}${AGENT_HUT}</svg>`}
+
+/* Welches Tier ist der Agent? Kind: sein eigenes Tier. Lehrer-Vorschau: der Fuchs. */
+const agentTier=()=>VS||!sitzung?"Fuchs":sitzung.tier;
+const agentName=()=>{const n=agentTier();return `${artikel(n)==="die"?"Agentin":"Agent"} ${n}`};
+
+/* Helfer: das Tier mit Sprechblase. Breite Bildschirme: links neben dem Blatt; schmale: über der Aufgabe. */
+const AG_LOB=["Stark gemacht!","Super, weiter so!","Klasse Arbeit!","Volltreffer!","Genau richtig!"];
+const AG_OOPS=["Hmm, schau noch mal genau hin.","Fast! Lies den Auftrag noch einmal.","Kein Problem. Probier es noch mal.","Knapp daneben. Du schaffst das!"];
+const agZufall=a=>a[Math.floor(Math.random()*a.length)];
+function agentEinbauen(st,start){
+  document.body.classList.add("agent");aufraeumListe.push(()=>{document.body.classList.remove("agent");document.querySelector(".ag-helfer")?.remove()});
+  const h=document.createElement("aside");h.className="ag-helfer noprint";h.setAttribute("aria-live","polite");
+  h.innerHTML=`<div class="ag-blase" id="agblase"></div><div class="ag-figur" id="agfigur">${agentFigur(agentTier())}</div><div class="ag-name">${esc(agentName())}</div>`;
+  const ziel=$("#app h1");if(ziel)ziel.before(h);else $("#app").prepend(h);
+  agentSag(start||"Los geht's!")}
+function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");if(!b)return;
+  b.className="ag-blase"+(stimmung?" "+stimmung:"");b.textContent=t;
+  if(f&&stimmung){f.classList.remove("hops","wackel");void f.offsetWidth;f.classList.add(stimmung==="gut"?"hops":"wackel")}}
+
+/* Großer Zwischenruf in der Bildmitte (wie in der Maus-Mission), klickt nicht weg, geht von selbst */
+let agRuf=null;
+function agentRuf(gross,klein="",farbe="",mini=false){if(agRuf)agRuf.remove();const el=document.createElement("div");el.className="ag-ruf"+(mini?" mini":"");el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<b${farbe?` style="color:${farbe}"`:""}>${gross}</b>${klein?`<span>${klein}</span>`:""}`;document.body.append(el);agRuf=el;
+  setTimeout(()=>{el.remove();if(agRuf===el)agRuf=null},mini?1000:1500)}
+
+/* Konfetti als Papierschnipsel (Canvas), respektiert „weniger Bewegung“ */
+function agentKonfetti(n=120){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas");c.className="ag-konfetti";c.width=innerWidth;c.height=innerHeight;document.body.append(c);
+  const g=c.getContext("2d"),F=["#ff6b5b","#2f9bff","#22c493","#ffd23f","#a066ff"],r=(a,b)=>a+Math.random()*(b-a);
+  let t=[];for(let k=0;k<n;k++)t.push({x:innerWidth/2+r(-90,90),y:innerHeight*.42,vx:r(-9,9),vy:r(-16,-5),s:r(6,11),c:F[k%5],a:r(0,6),l:0});
+  const tick=()=>{g.clearRect(0,0,c.width,c.height);t=t.filter(p=>p.l<150&&p.y<c.height+20);
+    for(const p of t){p.l++;p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.15;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}
+    if(t.length)requestAnimationFrame(tick);else c.remove()};
+  requestAnimationFrame(tick)}
+
+/* Stern fliegt von der Mitte zur Punkte-Anzeige oben, die dann kurz hüpft */
+const AG_STERN=`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23f" stroke="${AO}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+function agentStern(){const z=$(".leiste .pts");if(!z||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const f=document.createElement("div");f.className="ag-flieger";f.innerHTML=AG_STERN;document.body.append(f);
+  const r=z.getBoundingClientRect(),x=innerWidth/2,y=innerHeight*.45,dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;f.style.left=x+"px";f.style.top=y+"px";
+  const an=f.animate([{transform:"translate(-50%,-50%) scale(2) rotate(0)"},{transform:`translate(calc(-50% + ${dx*.35}px),calc(-50% + ${dy*.35-110}px)) scale(1.5) rotate(180deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.6) rotate(360deg)`}],{duration:950,easing:"cubic-bezier(.45,0,.55,1)"});
+  an.onfinish=()=>{f.remove();z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}}
+
+/* Ereignisse aus der Station */
+function agentGeschafft(p){agentRuf("GESCHAFFT!",p>0?`+${p} Punkte`:"");agentKonfetti();setTimeout(agentStern,350);agentSag(agZufall(AG_LOB),"gut")}
+function agentFehler(){agentSag(agZufall(AG_OOPS),"oops")}
+function agentRunde(){agentRuf("RUNDE GESCHAFFT!","","#19c4a0",true);agentSag(agZufall(AG_LOB),"gut")}
+
+/* Symbol für die Art des Teils (gelbe Auftrags-Leiste statt kleinem blauen Punkt) */
+const AG_ICO={
+ ziehen:'<svg viewBox="0 0 48 48"><rect x="4" y="4" width="26" height="38" rx="13" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M17 4 V19 H4 V17 A13 13 0 0 1 17 4Z" fill="#ff6b5b" stroke="#1b1f3b" stroke-width="3"/><path d="M34 24 h10 m-4 -4 l4 4 -4 4" stroke="#1b1f3b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ klick:'<svg viewBox="0 0 40 48"><rect x="6" y="4" width="28" height="40" rx="14" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M20 4 V20 H6 V18 A14 14 0 0 1 20 4Z" fill="#ff6b5b" stroke="#1b1f3b" stroke-width="3"/><path d="M20 4V20M6 20H34" stroke="#1b1f3b" stroke-width="3"/></svg>',
+ tasten:'<svg viewBox="0 0 56 40"><rect x="3" y="5" width="50" height="30" rx="6" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M11 14h4M21 14h4M31 14h4M41 14h4M11 22h4M21 22h4M31 22h4M41 22h4M17 29h22" stroke="#1b1f3b" stroke-width="3" stroke-linecap="round"/></svg>',
+ lupe:'<svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="13" fill="#fff" stroke="#1b1f3b" stroke-width="4"/><path d="M30 30 L43 43" stroke="#1b1f3b" stroke-width="6" stroke-linecap="round"/></svg>',
+ stift:'<svg viewBox="0 0 48 48"><path d="M8 40 L12 28 L34 6 L42 14 L20 36Z" fill="#ffd23f" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/><path d="M8 40 L12 28 L20 36Z" fill="#fff" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/></svg>'};
+function agentArtIcon(art){const a=String(art||"").toLowerCase();
+  const k=/sortier|zieh|ordnen|reihenfolge|paar/.test(a)?"ziehen":/tipp|text|feld|schreib|eingabe/.test(a)?"tasten":/fehler|such|find/.test(a)?"lupe":/probier|klick|wähl|quiz|antwort/.test(a)?"klick":"stift";
+  return `<span class="ag-ico" aria-hidden="true">${AG_ICO[k]}</span>`}
 
 /* ---------- Start ---------- */
 STATIONEN.sort((a,b)=>(a.nr||99)-(b.nr||99));
