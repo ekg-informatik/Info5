@@ -1621,6 +1621,28 @@ body.agent .lk-satz .lk-hier.leer{color:#9aa3b5;border-color:#d8dcea;background:
 .kr-pfeil{position:absolute;right:8px;bottom:8px;font:400 1rem var(--serif);font-style:normal;color:#0f8a6c;animation:ez-hupf 1s ease-in-out infinite}
 .kr-ziel .lp-icon{width:80px}
 .kr-korb{flex:1}
+
+/* ---------- Auftrag im Bildschirm (02.12.2026, 22:50) ---------- */
+.lp-auftrag{position:absolute;left:12px;right:12px;top:10px;z-index:5;will-change:transform;display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 14px 6px 8px;
+  background:#fff;border-radius:16px;box-shadow:0 4px 0 #ffd54a,0 8px 20px rgba(31,35,64,.14);border:2px solid #ffd54a;animation:lp-auftrag-rein .5s cubic-bezier(.2,1.3,.5,1)}
+@keyframes lp-auftrag-rein{from{transform:translateY(-70px)}}
+.lp-tier{font-size:2rem;line-height:1;flex:none;display:inline-block}
+.lp-tier.hops{animation:ag-hops .5s}.lp-tier.wackel{animation:ag-wackel .35s}
+.lp-auftrag p{margin:0;font:600 1.08rem/1.3 var(--sans);color:#1f2340;flex:1}
+.lp-auftrag p b{color:#f2643b}
+.lp-reakt{flex:none;font:600 .85rem var(--sans);padding:4px 12px;border-radius:99px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.5,1)}
+.lp-reakt.gut{opacity:1;transform:none;background:#e3f6ef;color:#0f7a5f}.lp-reakt.oops{opacity:1;transform:none;background:#fdecea;color:#c23b2e}
+/* Platz für die Leiste schaffen */
+.os-schirm.mit-auftrag{height:clamp(410px,56vh,470px)!important}
+.os-schirm.mit-auftrag .ed-feld,.os-schirm.mit-auftrag .mm-feld,.os-schirm.mit-auftrag .ei-feld,.os-schirm.mit-auftrag .rs-feld,.os-schirm.mit-auftrag .pd-feld,.os-schirm.mit-auftrag .tf-feld,.os-schirm.mit-auftrag .sb-feld,.os-schirm.mit-auftrag .nc-feld,.os-schirm.mit-auftrag .ub-feld,.os-schirm.mit-auftrag .no-feld,.os-schirm.mit-auftrag .sm-feld,.os-schirm.mit-auftrag .kr-feld,.os-schirm.mit-auftrag .an-feld,.os-schirm.mit-auftrag .ez-feld{top:72px}
+.os-schirm.mit-auftrag .os-ordner{top:70px}.os-schirm.mit-auftrag .os-mitte{top:70px}
+.os-schirm.mit-auftrag .ed-prog{top:74px}
+.os-schirm.mit-auftrag .os-sonne{top:22%}
+/* Seite drumherum ruhiger: Helfer links aus, Überschrift kleiner, Art-Etikett weg */
+body.agent.ag-spiel .ag-helfer{display:none!important}
+body.agent.ag-spiel h1{font-size:1.5rem;margin:0 0 8px;opacity:.85}
+body.agent.ag-spiel .art{display:none}
+body.agent.ag-spiel .steps{margin-bottom:10px}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1775,7 +1797,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="7b4a8b1606";
+const VERSION="e01142b0f7";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -2691,6 +2713,8 @@ function seiteStation(st){
     beimVerlassen:f=>aufraeumListe.push(f),
   };
   window._ctx=ctx;   // für automatische Tests
+  /* Auftrag steht bei Laptop-Spielen IM Bildschirm (Talib: das Tier links und die Überschrift gehen unter) */
+  window.LP_AUFTRAG=AG&&sch.auftrag?{text:sch.auftrag,tier:tierInfo(agentTier()).emoji}:null;
   sch.zeige($("#body"),ctx);
   rundenBeobachten($("#body"));
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
@@ -4328,6 +4352,9 @@ function dateiBild(name,{gesicht=true}={}){const e=name.split(".").pop().toLower
     ${gesicht?`<circle cx="24" cy="31" r="2.8" fill="#1f2340"/><circle cx="40" cy="31" r="2.8" fill="#1f2340"/><circle cx="25" cy="30" r=".9" fill="#fff"/><circle cx="41" cy="30" r=".9" fill="#fff"/>
     <circle cx="18" cy="37" r="3" fill="${f}" opacity=".28"/><circle cx="46" cy="37" r="3" fill="${f}" opacity=".28"/><path d="M27 36.5 Q32 41 37 36.5" fill="none" stroke="#1f2340" stroke-width="2" stroke-linecap="round"/>`:""}
     <rect x="6" y="47" width="52" height="17" rx="2" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
+/* Auftragsleiste oben im Bildschirm: das Tier des Kindes + ein Satz. Gesetzt von seiteStation (window.LP_AUFTRAG). */
+const lpAuftrag=()=>{const a=window.LP_AUFTRAG;return a?`<div class="lp-auftrag"><span class="lp-tier">${a.tier}</span><p>${a.text}</p><span class="lp-reakt"></span></div>`:""};
+const lpMitAuftrag=()=>window.LP_AUFTRAG?" mit-auftrag":"";
 /* Deko für den Bildschirm-Hintergrund und den Schreibtisch unter dem Laptop */
 const LP_HIMMEL=`<div class="os-himmel" aria-hidden="true"><div class="os-sonne"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div><i class="os-vogel v1"></i><i class="os-vogel v2"></i></div>`;
 const LP_TISCH=`<div class="lp-tisch" aria-hidden="true"><svg class="lp-pflanze" viewBox="0 0 60 70"><path d="M30 40 C14 34 8 20 12 8 C22 14 28 24 30 40Z" fill="#5fbf7f"/><path d="M30 40 C42 30 52 26 56 14 C44 14 34 24 30 40Z" fill="#45a96a"/><path d="M30 42 C26 26 30 12 36 2 C40 16 36 30 30 42Z" fill="#6fd08f"/><path d="M16 42 H44 L40 68 H20Z" fill="#f2826a"/><rect x="13" y="38" width="34" height="7" rx="3" fill="#e86a52"/></svg>
@@ -4345,8 +4372,8 @@ function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sor
   const welle=()=>OS_WELLEN.findIndex(w=>S.fertig<w.bis);
   let raf=0,serie=0,zuletztWelle=-1;ctx.beimVerlassen(()=>cancelAnimationFrame(raf));
   const uhr=()=>{const t=new Date();return`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`};
-  el.innerHTML=kopfText(text)+`<div class="lp-szene"><div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm" id="oss">
-      ${LP_HIMMEL}
+  el.innerHTML=kopfText(text)+`<div class="lp-szene"><div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm${lpMitAuftrag()}" id="oss">
+      ${LP_HIMMEL}${lpAuftrag()}
       <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz"></span></button>`).join("")}</div>
       <div class="os-mitte" id="osm"></div>
       <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr"></span><b class="os-uhr">${uhr()}</b></div>
@@ -4425,9 +4452,11 @@ const lpOrdnerArt=pfad=>LP_ART[pfad[0]]||"x";
 const lpZuf=a=>a[Math.floor(Math.random()*a.length)];
 /* Laptop-Rahmen: innen = Inhalt des Bildschirms */
 const lpDots=(i,n)=>`<span class="lp-dots" aria-label="${Math.min(i+1,n)} von ${n}">${Array.from({length:n},(_,k)=>`<i class="${k<i?"ok":k===i?"jetzt":""}"></i>`).join("")}</span>`;
-function laptop(innen,{leiste="",cls="",fort=null}={}){return`<div class="lp-szene"><div class="os-buehne ${cls}"><div class="os-kamera"></div><div class="os-schirm lp" id="oss">
-  ${LP_HIMMEL}${innen}
+function laptop(innen,{leiste="",cls="",fort=null}={}){return`<div class="lp-szene"><div class="os-buehne ${cls}"><div class="os-kamera"></div><div class="os-schirm lp${lpMitAuftrag()}" id="oss">
+  ${LP_HIMMEL}${lpAuftrag()}${innen}
   <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr">${leiste}</span>${fort?lpDots(fort[0],fort[1]):""}<b class="os-uhr">${LP_UHR()}</b></div></div></div>${LP_TISCH}</div>${MLD}`}
+/* Runden-Auftrag in die Leiste oben schreiben (ersetzt die zweite Zeile im Bildschirm) */
+const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){p.innerHTML=html;return true}return false};
 /* Effekte auf dem Bildschirm */
 function lpFx(el){const s=el.querySelector("#oss");
   const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
@@ -4619,6 +4648,7 @@ function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}
         return n.length?`<div class="lw-grid">${n.map(x=>x===datei?lpDatei(x,'data-ziel="1"'):typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}</div>`:`<p class="lw-leer">Leer.</p>`})();
     el.innerHTML=laptop(`<div class="pd-feld"><div class="pd-gesucht">${dateiBild(datei).replace("<svg",'<svg width="34"')}<span>Wo liegt <b>${esc(datei)}</b>?</span></div>
       ${lpFenster(k==null?"Dieser PC":k===0?"Dieser PC":pfad[k-1],LP_PC,inhalt,{pfad:lpPfad(pfad,{klick:true}),cls:"auf gross"})}</div>`,{leiste:"Tippe im Pfad auf den richtigen Ordner"});
+    if(lpSetze(el,`Wo liegt <b>${esc(datei)}</b>? Tippe oben im Pfad den Ordner an, in dem sie direkt liegt.`))el.querySelector(".pd-gesucht")?.remove();
     const fx=lpFx(el);
     el.querySelectorAll(".lw-c").forEach((c,i)=>{if(i===d.pz)c.classList.add("an");c.onclick=()=>{if(d.pz===pfad.length)return;d.pz=i;ctx.speichern();zeichne();
       const cc=el.querySelectorAll(".lw-c")[i];
@@ -4660,6 +4690,7 @@ function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){
       ${lpFenster("Alle Dateien","🔍",`<div class="lw-grid klein" id="sbg">${dateien.map((n,i)=>lpDatei(n,`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross",pfad:`<div class="lw-pfad"><span class="sb-suche">🔍 <input type="text" id="sbq" placeholder="Suchen …" autocomplete="off" spellcheck="false" value="${esc(d.q)}"></span><span class="sb-zahl" id="sbz"></span></div>`})}
       ${F.zahl?`<div class="tf-zahlen sb-z">${F.optionen.map(z=>`<button class="tf-z" data-z="${z}">${z}</button>`).join("")}</div>`:""}`}</div>`,{leiste:fertig?"Fertig":"Suchen",fort:[d.sb,fragen.length]});
     if(fertig)return;
+    if(lpSetze(el,F.frage))el.querySelector(".sb-frage")?.remove();
     const fx=lpFx(el),q=el.querySelector("#sbq"),icons=[...el.querySelectorAll("#sbg .lp-icon")];
     const filter=()=>{const s=d.q.trim().toLowerCase();let n=0;icons.forEach(b=>{const t=dateien[+b.dataset.i].toLowerCase().includes(s)||!s;b.classList.toggle("weg",!t);if(t)n++;if(t&&s)b.classList.add("treffer");else b.classList.remove("treffer")});
       el.querySelector("#sbz").textContent=s?`${n} ${n===1?"Treffer":"Treffer"}`:""};
@@ -4689,6 +4720,7 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
       {leiste:fertig?"Fertig":"Detektiv",fort:[d.sd,fragen.length]});
     if(fertig)return;
     const fx=lpFx(el);
+    if(lpSetze(el,F.frage))el.querySelector(".sb-frage")?.remove();
     el.querySelectorAll(".sd-h").forEach(h=>h.onclick=()=>{const k=h.dataset.s;
       const vorher=new Map([...el.querySelectorAll(".sd-z")].map(z=>[z.dataset.n,z.getBoundingClientRect().top]));
       if(sort===k)ab=!ab;else{sort=k;ab=true}zeichne();
@@ -4793,6 +4825,7 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
       ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf",farbe:"#8a93ad"}):""}
     </div>`,{leiste:fertig?"Fertig":"Zieh die Dateien",fort:[d.sm,missionen.length]});
     if(fertig)return;
+    if(lpSetze(el,M.auftrag))el.querySelector(".sm-auftrag")?.remove();
     const fx=lpFx(el),desk=el.querySelector("#smd"),stick=el.querySelector("#smst"),korb=el.querySelector("#smk");
     const oeffneKorb=()=>{d.korbAuf=!d.korbAuf;ctx.speichern();zeichne()};
     korb.ondblclick=oeffneKorb;korb.onclick=()=>{if(matchMedia("(pointer:coarse)").matches)oeffneKorb();else if(!d.korbAuf)fx.popAn(korb,"Doppelklick!","#2f6fd6")};
@@ -4878,10 +4911,11 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
       <div class="ez-desk" id="ezd">${desk.map(n=>lpDatei(n,`data-n="${esc(n)}"`)).join("")}</div>
       ${S.typ==="korb"?`<button class="sm-korb ez-korb" id="ezk"><span>${LP_KORB(true)}</span><b>Papierkorb</b></button>`:""}
       ${S.typ==="stick"?`<button class="ez-stick" id="ezs"><span>${LP_STICK}</span><b>USB-Stick (E:)</b></button>`:""}
-      <div class="ez-handy"><div class="ez-kopf"><span>⚽</span><b>Trainer</b><i>jetzt</i></div><p>${S.nachricht}</p><div class="ez-tun"><b>Deine Aufgabe:</b> ${S.tun}</div></div>
+      <div class="ez-handy"><div class="ez-kopf"><span>⚽</span><b>Trainer</b><i>jetzt</i></div><p>${S.nachricht}</p>${window.LP_AUFTRAG?"":`<div class="ez-tun"><b>Deine Aufgabe:</b> ${S.tun}</div>`}</div>
       ${S.typ==="suche"?`<div class="ez-pfeil such">Hier tippen ⬇</div>`:S.typ==="korb"?`<div class="ez-pfeil korb">Doppelklick ➘</div>`:`<div class="ez-pfeil stick">Hierher ziehen ➘</div>`}
       <div class="ez-fenster" id="ezf"></div>`}</div>`,{leiste:fertig?"Fertig":S.typ==="suche"?`<span class="ez-such">🔍 <input id="ezq" placeholder="Suchen …" autocomplete="off" spellcheck="false"></span>`:"Rettungs-Einsatz",fort:[d.ez,szenen.length]});
     if(fertig)return;
+    lpSetze(el,S.tun);
     const fx=lpFx(el),fen=el.querySelector("#ezf");
     const geschafft=(e,t)=>{fx.jubel(e,t);d.ez++;ctx.speichern();setTimeout(()=>{zeichne();if(d.ez>=szenen.length)ctx.geschafft(punkte)},1100)};
     el.querySelectorAll("#ezd .lp-icon").forEach(b=>b.ondblclick=()=>{if(S.typ==="suche")fx.popAn(b,"Such unten!","#2f6fd6")});
@@ -6726,7 +6760,12 @@ function agentEinbauen(st,start){
   h.innerHTML=`<div class="ag-blase" id="agblase"></div><div class="ag-figur" id="agfigur">${agentFigur(agentTier())}</div><div class="ag-name">${esc(agentName())}</div>`;
   const ziel=$("#app h1");if(ziel)ziel.before(h);else $("#app").prepend(h);
   agentSag(start||"Los geht's!")}
-function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");if(!b)return;
+function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");
+  /* Reaktion auch in der Auftragsleiste im Laptop zeigen */
+  const r=document.querySelector(".lp-auftrag .lp-reakt"),ti=document.querySelector(".lp-auftrag .lp-tier");
+  if(r&&stimmung){r.textContent=t;r.className="lp-reakt "+stimmung;clearTimeout(agentSag.t);agentSag.t=setTimeout(()=>{r.className="lp-reakt"},2200)}
+  if(ti&&stimmung){ti.classList.remove("hops","wackel");void ti.offsetWidth;ti.classList.add(stimmung==="gut"?"hops":"wackel")}
+  if(!b)return;
   b.className="ag-blase"+(stimmung?" "+stimmung:"");b.textContent=t;
   if(f&&stimmung){f.classList.remove("hops","wackel");void f.offsetWidth;f.classList.add(stimmung==="gut"?"hops":"wackel")}}
 

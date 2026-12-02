@@ -692,6 +692,8 @@ function seiteStation(st){
     beimVerlassen:f=>aufraeumListe.push(f),
   };
   window._ctx=ctx;   // für automatische Tests
+  /* Auftrag steht bei Laptop-Spielen IM Bildschirm (Talib: das Tier links und die Überschrift gehen unter) */
+  window.LP_AUFTRAG=AG&&sch.auftrag?{text:sch.auftrag,tier:tierInfo(agentTier()).emoji}:null;
   sch.zeige($("#body"),ctx);
   rundenBeobachten($("#body"));
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);

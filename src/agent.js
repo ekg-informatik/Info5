@@ -57,7 +57,12 @@ function agentEinbauen(st,start){
   h.innerHTML=`<div class="ag-blase" id="agblase"></div><div class="ag-figur" id="agfigur">${agentFigur(agentTier())}</div><div class="ag-name">${esc(agentName())}</div>`;
   const ziel=$("#app h1");if(ziel)ziel.before(h);else $("#app").prepend(h);
   agentSag(start||"Los geht's!")}
-function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");if(!b)return;
+function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");
+  /* Reaktion auch in der Auftragsleiste im Laptop zeigen */
+  const r=document.querySelector(".lp-auftrag .lp-reakt"),ti=document.querySelector(".lp-auftrag .lp-tier");
+  if(r&&stimmung){r.textContent=t;r.className="lp-reakt "+stimmung;clearTimeout(agentSag.t);agentSag.t=setTimeout(()=>{r.className="lp-reakt"},2200)}
+  if(ti&&stimmung){ti.classList.remove("hops","wackel");void ti.offsetWidth;ti.classList.add(stimmung==="gut"?"hops":"wackel")}
+  if(!b)return;
   b.className="ag-blase"+(stimmung?" "+stimmung:"");b.textContent=t;
   if(f&&stimmung){f.classList.remove("hops","wackel");void f.offsetWidth;f.classList.add(stimmung==="gut"?"hops":"wackel")}}
 

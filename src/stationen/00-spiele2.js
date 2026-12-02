@@ -9,9 +9,11 @@ const lpOrdnerArt=pfad=>LP_ART[pfad[0]]||"x";
 const lpZuf=a=>a[Math.floor(Math.random()*a.length)];
 /* Laptop-Rahmen: innen = Inhalt des Bildschirms */
 const lpDots=(i,n)=>`<span class="lp-dots" aria-label="${Math.min(i+1,n)} von ${n}">${Array.from({length:n},(_,k)=>`<i class="${k<i?"ok":k===i?"jetzt":""}"></i>`).join("")}</span>`;
-function laptop(innen,{leiste="",cls="",fort=null}={}){return`<div class="lp-szene"><div class="os-buehne ${cls}"><div class="os-kamera"></div><div class="os-schirm lp" id="oss">
-  ${LP_HIMMEL}${innen}
+function laptop(innen,{leiste="",cls="",fort=null}={}){return`<div class="lp-szene"><div class="os-buehne ${cls}"><div class="os-kamera"></div><div class="os-schirm lp${lpMitAuftrag()}" id="oss">
+  ${LP_HIMMEL}${lpAuftrag()}${innen}
   <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr">${leiste}</span>${fort?lpDots(fort[0],fort[1]):""}<b class="os-uhr">${LP_UHR()}</b></div></div></div>${LP_TISCH}</div>${MLD}`}
+/* Runden-Auftrag in die Leiste oben schreiben (ersetzt die zweite Zeile im Bildschirm) */
+const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){p.innerHTML=html;return true}return false};
 /* Effekte auf dem Bildschirm */
 function lpFx(el){const s=el.querySelector("#oss");
   const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
@@ -203,6 +205,7 @@ function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}
         return n.length?`<div class="lw-grid">${n.map(x=>x===datei?lpDatei(x,'data-ziel="1"'):typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}</div>`:`<p class="lw-leer">Leer.</p>`})();
     el.innerHTML=laptop(`<div class="pd-feld"><div class="pd-gesucht">${dateiBild(datei).replace("<svg",'<svg width="34"')}<span>Wo liegt <b>${esc(datei)}</b>?</span></div>
       ${lpFenster(k==null?"Dieser PC":k===0?"Dieser PC":pfad[k-1],LP_PC,inhalt,{pfad:lpPfad(pfad,{klick:true}),cls:"auf gross"})}</div>`,{leiste:"Tippe im Pfad auf den richtigen Ordner"});
+    if(lpSetze(el,`Wo liegt <b>${esc(datei)}</b>? Tippe oben im Pfad den Ordner an, in dem sie direkt liegt.`))el.querySelector(".pd-gesucht")?.remove();
     const fx=lpFx(el);
     el.querySelectorAll(".lw-c").forEach((c,i)=>{if(i===d.pz)c.classList.add("an");c.onclick=()=>{if(d.pz===pfad.length)return;d.pz=i;ctx.speichern();zeichne();
       const cc=el.querySelectorAll(".lw-c")[i];
@@ -244,6 +247,7 @@ function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){
       ${lpFenster("Alle Dateien","🔍",`<div class="lw-grid klein" id="sbg">${dateien.map((n,i)=>lpDatei(n,`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross",pfad:`<div class="lw-pfad"><span class="sb-suche">🔍 <input type="text" id="sbq" placeholder="Suchen …" autocomplete="off" spellcheck="false" value="${esc(d.q)}"></span><span class="sb-zahl" id="sbz"></span></div>`})}
       ${F.zahl?`<div class="tf-zahlen sb-z">${F.optionen.map(z=>`<button class="tf-z" data-z="${z}">${z}</button>`).join("")}</div>`:""}`}</div>`,{leiste:fertig?"Fertig":"Suchen",fort:[d.sb,fragen.length]});
     if(fertig)return;
+    if(lpSetze(el,F.frage))el.querySelector(".sb-frage")?.remove();
     const fx=lpFx(el),q=el.querySelector("#sbq"),icons=[...el.querySelectorAll("#sbg .lp-icon")];
     const filter=()=>{const s=d.q.trim().toLowerCase();let n=0;icons.forEach(b=>{const t=dateien[+b.dataset.i].toLowerCase().includes(s)||!s;b.classList.toggle("weg",!t);if(t)n++;if(t&&s)b.classList.add("treffer");else b.classList.remove("treffer")});
       el.querySelector("#sbz").textContent=s?`${n} ${n===1?"Treffer":"Treffer"}`:""};
@@ -273,6 +277,7 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
       {leiste:fertig?"Fertig":"Detektiv",fort:[d.sd,fragen.length]});
     if(fertig)return;
     const fx=lpFx(el);
+    if(lpSetze(el,F.frage))el.querySelector(".sb-frage")?.remove();
     el.querySelectorAll(".sd-h").forEach(h=>h.onclick=()=>{const k=h.dataset.s;
       const vorher=new Map([...el.querySelectorAll(".sd-z")].map(z=>[z.dataset.n,z.getBoundingClientRect().top]));
       if(sort===k)ab=!ab;else{sort=k;ab=true}zeichne();
@@ -377,6 +382,7 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
       ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf",farbe:"#8a93ad"}):""}
     </div>`,{leiste:fertig?"Fertig":"Zieh die Dateien",fort:[d.sm,missionen.length]});
     if(fertig)return;
+    if(lpSetze(el,M.auftrag))el.querySelector(".sm-auftrag")?.remove();
     const fx=lpFx(el),desk=el.querySelector("#smd"),stick=el.querySelector("#smst"),korb=el.querySelector("#smk");
     const oeffneKorb=()=>{d.korbAuf=!d.korbAuf;ctx.speichern();zeichne()};
     korb.ondblclick=oeffneKorb;korb.onclick=()=>{if(matchMedia("(pointer:coarse)").matches)oeffneKorb();else if(!d.korbAuf)fx.popAn(korb,"Doppelklick!","#2f6fd6")};
@@ -462,10 +468,11 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
       <div class="ez-desk" id="ezd">${desk.map(n=>lpDatei(n,`data-n="${esc(n)}"`)).join("")}</div>
       ${S.typ==="korb"?`<button class="sm-korb ez-korb" id="ezk"><span>${LP_KORB(true)}</span><b>Papierkorb</b></button>`:""}
       ${S.typ==="stick"?`<button class="ez-stick" id="ezs"><span>${LP_STICK}</span><b>USB-Stick (E:)</b></button>`:""}
-      <div class="ez-handy"><div class="ez-kopf"><span>⚽</span><b>Trainer</b><i>jetzt</i></div><p>${S.nachricht}</p><div class="ez-tun"><b>Deine Aufgabe:</b> ${S.tun}</div></div>
+      <div class="ez-handy"><div class="ez-kopf"><span>⚽</span><b>Trainer</b><i>jetzt</i></div><p>${S.nachricht}</p>${window.LP_AUFTRAG?"":`<div class="ez-tun"><b>Deine Aufgabe:</b> ${S.tun}</div>`}</div>
       ${S.typ==="suche"?`<div class="ez-pfeil such">Hier tippen ⬇</div>`:S.typ==="korb"?`<div class="ez-pfeil korb">Doppelklick ➘</div>`:`<div class="ez-pfeil stick">Hierher ziehen ➘</div>`}
       <div class="ez-fenster" id="ezf"></div>`}</div>`,{leiste:fertig?"Fertig":S.typ==="suche"?`<span class="ez-such">🔍 <input id="ezq" placeholder="Suchen …" autocomplete="off" spellcheck="false"></span>`:"Rettungs-Einsatz",fort:[d.ez,szenen.length]});
     if(fertig)return;
+    lpSetze(el,S.tun);
     const fx=lpFx(el),fen=el.querySelector("#ezf");
     const geschafft=(e,t)=>{fx.jubel(e,t);d.ez++;ctx.speichern();setTimeout(()=>{zeichne();if(d.ez>=szenen.length)ctx.geschafft(punkte)},1100)};
     el.querySelectorAll("#ezd .lp-icon").forEach(b=>b.ondblclick=()=>{if(S.typ==="suche")fx.popAn(b,"Such unten!","#2f6fd6")});

@@ -24,6 +24,9 @@ function dateiBild(name,{gesicht=true}={}){const e=name.split(".").pop().toLower
     ${gesicht?`<circle cx="24" cy="31" r="2.8" fill="#1f2340"/><circle cx="40" cy="31" r="2.8" fill="#1f2340"/><circle cx="25" cy="30" r=".9" fill="#fff"/><circle cx="41" cy="30" r=".9" fill="#fff"/>
     <circle cx="18" cy="37" r="3" fill="${f}" opacity=".28"/><circle cx="46" cy="37" r="3" fill="${f}" opacity=".28"/><path d="M27 36.5 Q32 41 37 36.5" fill="none" stroke="#1f2340" stroke-width="2" stroke-linecap="round"/>`:""}
     <rect x="6" y="47" width="52" height="17" rx="2" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
+/* Auftragsleiste oben im Bildschirm: das Tier des Kindes + ein Satz. Gesetzt von seiteStation (window.LP_AUFTRAG). */
+const lpAuftrag=()=>{const a=window.LP_AUFTRAG;return a?`<div class="lp-auftrag"><span class="lp-tier">${a.tier}</span><p>${a.text}</p><span class="lp-reakt"></span></div>`:""};
+const lpMitAuftrag=()=>window.LP_AUFTRAG?" mit-auftrag":"";
 /* Deko für den Bildschirm-Hintergrund und den Schreibtisch unter dem Laptop */
 const LP_HIMMEL=`<div class="os-himmel" aria-hidden="true"><div class="os-sonne"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div><i class="os-vogel v1"></i><i class="os-vogel v2"></i></div>`;
 const LP_TISCH=`<div class="lp-tisch" aria-hidden="true"><svg class="lp-pflanze" viewBox="0 0 60 70"><path d="M30 40 C14 34 8 20 12 8 C22 14 28 24 30 40Z" fill="#5fbf7f"/><path d="M30 40 C42 30 52 26 56 14 C44 14 34 24 30 40Z" fill="#45a96a"/><path d="M30 42 C26 26 30 12 36 2 C40 16 36 30 30 42Z" fill="#6fd08f"/><path d="M16 42 H44 L40 68 H20Z" fill="#f2826a"/><rect x="13" y="38" width="34" height="7" rx="3" fill="#e86a52"/></svg>
@@ -41,8 +44,8 @@ function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sor
   const welle=()=>OS_WELLEN.findIndex(w=>S.fertig<w.bis);
   let raf=0,serie=0,zuletztWelle=-1;ctx.beimVerlassen(()=>cancelAnimationFrame(raf));
   const uhr=()=>{const t=new Date();return`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`};
-  el.innerHTML=kopfText(text)+`<div class="lp-szene"><div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm" id="oss">
-      ${LP_HIMMEL}
+  el.innerHTML=kopfText(text)+`<div class="lp-szene"><div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm${lpMitAuftrag()}" id="oss">
+      ${LP_HIMMEL}${lpAuftrag()}
       <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz"></span></button>`).join("")}</div>
       <div class="os-mitte" id="osm"></div>
       <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr"></span><b class="os-uhr">${uhr()}</b></div>
