@@ -1210,6 +1210,36 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .karte.tipp-leucht{border-color:#F2B705!important;box-shadow:0 0 0 4px color-mix(in srgb,#F2B705 45%,transparent)!important;animation:tipp-puls 1s ease-in-out infinite}
 @keyframes tipp-puls{50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.karte.tipp-leucht{animation:none}}
+/* ---------- Spiel: Dateien in Ordner (ordnerSpiel, 02.12.2026) ---------- */
+.os-buehne{margin-top:12px;border-radius:18px;padding:18px 16px 14px;background:linear-gradient(180deg,color-mix(in srgb,#6fb1ff 12%,var(--surface)),color-mix(in srgb,#6fb1ff 4%,var(--surface)));border:1px solid color-mix(in srgb,#6fb1ff 22%,var(--line));user-select:none;-webkit-user-select:none}
+.os-oben{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.os-zahl{position:absolute;right:4px;top:-4px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.os-datei{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 22px 12px;background:var(--surface);border-radius:16px;box-shadow:0 2px 4px rgba(31,35,64,.08),0 10px 24px rgba(31,35,64,.1);cursor:grab;touch-action:none;animation:os-rein .5s cubic-bezier(.2,1.3,.5,1);position:relative;z-index:3}
+.os-datei.zieht{cursor:grabbing;box-shadow:0 18px 40px rgba(31,35,64,.22)}
+.os-datei.nein{animation:os-nein .35s}
+.os-dico svg{display:block}
+.os-name{font-weight:600;font-size:1.05rem}
+.os-hilfe{margin:0;font-size:.95rem;color:var(--muted);text-align:center}
+.os-oben .mld.msg{margin:4px 0 0;padding:6px 14px;font-size:.95rem;text-align:center}
+.os-alles{font:400 1.8rem/1 var(--serif);color:var(--good);animation:os-rein .5s cubic-bezier(.2,1.3,.5,1)}
+.os-ordner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.os-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:8px 4px 6px;border-radius:14px;cursor:pointer;color:var(--ink);transition:background .15s}
+.os-o:hover,.os-o.offen{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.os-bild{width:min(110px,100%)}.os-bild svg{width:100%;height:auto;display:block;overflow:visible}
+.os-bild .o-klappe{transform-origin:60px 88px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.os-bild .o-blatt{transition:transform .25s}
+.os-o:hover .o-klappe,.os-o.offen .o-klappe{transform:skewX(-8deg) scaleY(.84)}
+.os-o:hover .o-blatt,.os-o.offen .o-blatt{transform:translateY(-6px)}
+.os-on{font-weight:600;font-size:1rem}
+.os-anz{position:absolute;right:14%;top:2px;min-width:24px;height:24px;border-radius:12px;background:var(--surface);box-shadow:0 1px 3px rgba(31,35,64,.2);font-size:.8rem;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.os-o.schluckt .os-bild{animation:os-schluck .45s ease}
+.os-o.nein .os-bild{animation:os-nein .35s}
+.os-fertig .os-o .os-anz{background:var(--good);color:#fff}
+@keyframes os-rein{from{transform:translateY(-40px) scale(.9);opacity:0}}
+@keyframes os-nein{25%{transform:translateX(-7px) rotate(-2deg)}75%{transform:translateX(7px) rotate(2deg)}}
+@keyframes os-schluck{40%{transform:scale(1.12)}}
+@media (max-width:560px){.os-ordner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.os-datei,.os-alles,.os-o .os-bild{animation:none!important}}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1354,7 +1384,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="e2b094e258";
+const VERSION="43ac580403";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -3880,6 +3910,66 @@ function pinKnacker({titel,punkte=5,merke,text}){return{titel,punkte,merke,zeige
   if(ctx.geloest)schonGeloest(el);
 }}}
 
+/* ---------- Spiel-Bausteine (seit 02.12.2026) ----------
+   Wunsch von Talib: weniger Liste und Text, mehr Spiel wie in der Maus-Mission, aber ruhig und hochwertig.
+   Immer nur EIN Ding auf einmal, große Ziele, sofortige Rückmeldung, die Handlung selbst ist die Übung. */
+
+/* Ordner als Zeichnung: Rückwand mit Reiter, vorne die Klappe, darauf ein Symbol. offen = Klappe kippt nach vorn */
+const ORDNER_FARBE={b:["#ff8fab","#e8668a"],v:["#ff9966","#e5743f"],m:["#a98bff","#8566e6"],d:["#6fb1ff","#4a8fe6"],x:["#9aa6bd","#7a86a0"]};
+const ORDNER_ICO={
+  b:'<rect x="-14" y="-10" width="28" height="20" rx="3" fill="#fff"/><circle cx="-6" cy="-3" r="3.2" fill="#e8668a"/><path d="M-12 8 L-3 0 L3 5 L7 1 L12 8Z" fill="#e8668a"/>',
+  v:'<rect x="-14" y="-10" width="28" height="20" rx="4" fill="#fff"/><path d="M-4 -6 L7 0 L-4 6Z" fill="#e5743f"/>',
+  m:'<circle cx="-6" cy="6" r="5" fill="#fff"/><circle cx="8" cy="3" r="5" fill="#fff"/><path d="M-1.5 6 V-10 L12.5 -13 V3" stroke="#fff" stroke-width="3.5" fill="none"/>',
+  d:'<rect x="-11" y="-13" width="22" height="26" rx="3" fill="#fff"/><path d="M-6 -6 H6 M-6 -1 H6 M-6 4 H3" stroke="#4a8fe6" stroke-width="2.6" stroke-linecap="round"/>',
+  x:''};
+function ordnerBild(art){const [hell,dunkel]=ORDNER_FARBE[art]||ORDNER_FARBE.x;
+  return`<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M8 18 Q8 10 16 10 H44 L52 18 H104 Q112 18 112 26 V82 Q112 88 106 88 H14 Q8 88 8 82Z" fill="${dunkel}"/>
+    <rect class="o-blatt" x="20" y="16" width="80" height="50" rx="4" fill="#fff" opacity=".9"/>
+    <g class="o-klappe"><path d="M6 34 Q6 28 12 28 H108 Q114 28 114 34 L110 82 Q110 88 104 88 H16 Q10 88 10 82Z" fill="${hell}"/>
+    <g transform="translate(60 58)">${ORDNER_ICO[art]||""}</g></g></svg>`}
+
+/* Datei-Sortier-Spiel: unten vier große Ordner, oben fällt immer EINE Datei herein.
+   Das Kind zieht sie in den passenden Ordner (oder klickt auf den Ordner). Richtig: Datei fliegt hinein, Ordner zählt hoch.
+   Falsch: Datei wackelt und bleibt, kostet einen Versuch. */
+function ordnerSpiel({titel,punkte=10,merke,text,ordner,dateien,art="Sortieren"}){return{titel,punkte,merke,art,zeige(el,ctx){
+  const d=ctx.daten;if(!d.sp||d.sp.n!==dateien.length){d.sp={n:dateien.length,reihe:mischen(dateien.map((_,i)=>i)),fertig:0};ctx.speichern()}
+  const S=d.sp,zahl=k=>S.reihe.slice(0,S.fertig).filter(i=>dateien[i][1]===k).length;
+  const zeichne=()=>{
+    const fertig=S.fertig>=dateien.length,i=fertig?-1:S.reihe[S.fertig];
+    el.innerHTML=kopfText(text)+`<div class="os-buehne${fertig?" os-fertig":""}">
+      <div class="os-oben">${fertig?`<div class="os-alles">Alles aufgeräumt!</div>`
+        :`<div class="os-datei" id="osd" tabindex="0" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dico(dateien[i][0],56)}</span><span class="os-name">${esc(dateien[i][0])}</span></div>
+          <div class="mld os-hilfe">Zieh die Datei in den richtigen Ordner.</div>`}
+        <span class="os-zahl">${Math.min(S.fertig+1,dateien.length)} von ${dateien.length}</span></div>
+      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz">${zahl(k)}</span></button>`).join("")}</div>
+    </div>${fertig?MLD:""}`;
+    if(fertig)return;
+    const f=el.querySelector("#osd"),os=[...el.querySelectorAll(".os-o")];
+    const ablegen=o=>{const k=o.dataset.k;
+      if(dateien[i][1]===k){f.style.pointerEvents="none";
+        const a=f.getBoundingClientRect(),b=o.getBoundingClientRect();
+        f.style.transition="transform .45s cubic-bezier(.5,0,.6,1),opacity .45s";f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.45-(a.top+a.height/2)}px) scale(.2)`;f.style.opacity=".2";
+        o.classList.add("schluckt");S.fertig++;ctx.speichern();
+        setTimeout(()=>{zeichne();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},480)}
+      else{ctx.fehler();f.classList.remove("nein");o.classList.remove("nein");void f.offsetWidth;f.classList.add("nein");o.classList.add("nein");
+        f.style.transform="";meldung(el,false,`<b>${esc(dateien[i][0].split(".").pop())}</b> gehört nicht in „${esc(o.querySelector(".os-on").textContent)}“. Schau auf das Ende des Namens.`)}};
+    os.forEach(o=>o.onclick=()=>ablegen(o));
+    /* Ziehen mit Maus oder Finger */
+    let start=null,ueber=null;
+    f.onpointerdown=e=>{e.preventDefault();start={x:e.clientX,y:e.clientY};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.style.transition="none"};
+    f.onpointermove=e=>{if(!start)return;f.style.transform=`translate(${e.clientX-start.x}px,${e.clientY-start.y}px) rotate(-3deg)`;
+      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});
+      if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}};
+    f.onpointerup=e=>{if(!start)return;const weit=Math.hypot(e.clientX-start.x,e.clientY-start.y);start=null;f.classList.remove("zieht");
+      if(ueber){const o=ueber;ueber=null;o.classList.remove("offen");ablegen(o)}
+      else{f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform="";if(weit<6)meldung(el,null,"Halte die Maustaste gedrückt und zieh die Datei auf einen Ordner. Oder klick auf den Ordner.")}};
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(S.fertig>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Räum zuerst alle Dateien ein.");return false};
+  ctx.loesung=()=>{S.fertig=dateien.length;zeichne()};
+  if(ctx.geloest)schonGeloest(el);
+}}}
+
 /* Station 1 · Maus & Tastatur – der Einstieg: sicher klicken, ziehen, tippen, kopieren */
 station({
   id:"maus",nr:1,ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
@@ -4343,11 +4433,10 @@ station({
   kurz:"Dateien, Ordner und Pfade – damit du alles wiederfindest",
   klp:"Informatiksysteme: Dateien und Ordner verwalten (anlegen, benennen, kopieren, verschieben, löschen), Dateitypen an der Endung erkennen, Pfade lesen (hierarchische Ordnerstruktur), Dateien suchen und sortieren",
   schritte:[
-    sortieren({titel:"Chaos auf dem Laptop",punkte:10,
-      text:vomTrainer("Mein Laptop ist ein Chaos. Hilf mir!")+
-        `<p style="margin:12px 0 0">Sortiere die Dateien.</p>`,
-      toepfe:[["b","Bilder",ORD],["v","Videos",ORD],["m","Musik",ORD],["d","Dokumente",ORD]],
-      karten:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,dico(n,24),"bbvvmmdd"[i]]),
+    ordnerSpiel({titel:"Chaos auf dem Laptop",punkte:10,
+      text:vomTrainer("Mein Laptop ist ein Chaos. Hilf mir!"),
+      ordner:[["b","Bilder"],["v","Videos"],["m","Musik"],["d","Dokumente"]],
+      dateien:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,"bbvvmmdd"[i]]),
       merke:"Das Ende nach dem Punkt heißt <b>Dateiendung</b>."}),
     endungProbe({titel:"Die Endungs-Probe",punkte:15,
       text:vomTrainer("Die Endungen sind falsch. Nichts geht auf!"),

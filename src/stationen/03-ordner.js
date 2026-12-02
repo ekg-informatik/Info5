@@ -225,11 +225,10 @@ station({
   kurz:"Dateien, Ordner und Pfade – damit du alles wiederfindest",
   klp:"Informatiksysteme: Dateien und Ordner verwalten (anlegen, benennen, kopieren, verschieben, löschen), Dateitypen an der Endung erkennen, Pfade lesen (hierarchische Ordnerstruktur), Dateien suchen und sortieren",
   schritte:[
-    sortieren({titel:"Chaos auf dem Laptop",punkte:10,
-      text:vomTrainer("Mein Laptop ist ein Chaos. Hilf mir!")+
-        `<p style="margin:12px 0 0">Sortiere die Dateien.</p>`,
-      toepfe:[["b","Bilder",ORD],["v","Videos",ORD],["m","Musik",ORD],["d","Dokumente",ORD]],
-      karten:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,dico(n,24),"bbvvmmdd"[i]]),
+    ordnerSpiel({titel:"Chaos auf dem Laptop",punkte:10,
+      text:vomTrainer("Mein Laptop ist ein Chaos. Hilf mir!"),
+      ordner:[["b","Bilder"],["v","Videos"],["m","Musik"],["d","Dokumente"]],
+      dateien:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,"bbvvmmdd"[i]]),
       merke:"Das Ende nach dem Punkt heißt <b>Dateiendung</b>."}),
     endungProbe({titel:"Die Endungs-Probe",punkte:15,
       text:vomTrainer("Die Endungen sind falsch. Nichts geht auf!"),
