@@ -1661,6 +1661,72 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .pk-fenster{flex:1}
 .pk-leer{text-align:center;font:600 1.05rem var(--sans);color:#6b6880;margin:40px 0}
 .pk-nicht{text-align:center;font:600 1rem var(--sans);color:#c23b2e;margin:8px 0 0}
+
+/* ===== Station 4: Tipp-Spiele (00-spiele3.js) ===== */
+.kb-feld{position:absolute;inset:12px 14px 42px;z-index:2;will-change:transform;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.os-schirm.mit-auftrag .kb-feld{top:72px}
+.tf-tast{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px;border-radius:14px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(31,35,64,.08),0 10px 26px rgba(31,35,64,.14);flex:none}
+.tk-r{display:flex;gap:4px}
+.tk{position:relative;display:grid;place-items:center;width:32px;height:30px;border-radius:7px;background:color-mix(in srgb,var(--f) 38%,#fff);box-shadow:0 2px 0 color-mix(in srgb,var(--f) 70%,#8a91a8);font:600 .8rem var(--sans);color:#1f2340;transition:transform .08s,background .15s}
+.tk.huegel::after{content:"";position:absolute;bottom:5px;width:9px;height:2px;border-radius:2px;background:#1f2340;opacity:.45}
+.tk.sh{width:50px}.tk.leer{width:232px;margin-left:96px;font-size:.72rem;color:#6b6880}
+.tk.an{background:var(--f);box-shadow:0 0 0 3px #fff,0 0 0 5px #1f2340,0 6px 14px rgba(31,35,64,.25);transform:translateY(-2px);z-index:1;animation:tk-puls 1.1s ease-in-out infinite}
+.tk.drueck{animation:tk-drueck .18s ease-out}
+.tk.rot{background:#ff6b5e!important;color:#fff;animation:tk-rot .45s ease-out}
+@keyframes tk-puls{50%{transform:translateY(-4px)}}
+@keyframes tk-drueck{50%{transform:translateY(2px) scale(.94);box-shadow:none}}
+@keyframes tk-rot{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.tf-tast.blind .tk{color:transparent}
+.tf-decke{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:repeating-linear-gradient(-45deg,#2a2d44 0 14px,#33375a 14px 28px);color:#fff;font:400 1.15rem var(--serif);letter-spacing:.01em;text-align:center;padding:0 10px}
+/* Finger finden */
+.ff .tf-tast{padding:8px 10px 10px}.ff .tk{width:28px;height:26px;font-size:.72rem}.ff .tk.sh{width:42px}.ff .tk.leer{width:200px;margin-left:84px}
+.ff{justify-content:flex-start}
+.ff-unten{display:flex;align-items:center;gap:18px}
+.ff-frage{font:400 1.25rem/1.2 var(--serif);background:rgba(255,255,255,.92);padding:10px 16px;border-radius:14px;max-width:170px;box-shadow:0 4px 14px rgba(31,35,64,.1)}
+.ff-frage b{display:inline-block;min-width:1.6em;text-align:center;font-weight:400;background:#1f2340;color:#fff;border-radius:8px;padding:0 6px}
+.tf-haende{height:140px;width:auto;flex:none;overflow:visible}
+.tf-fi{cursor:pointer;transition:filter .15s}
+.tf-fi:hover{filter:brightness(1.08) drop-shadow(0 0 4px rgba(31,35,64,.35))}
+.tf-fi.richtig rect{fill:#19b48f;stroke:#0f7a5f}
+.tf-fi.falsch rect{fill:#ff6b5e}
+/* Ballons */
+.bt-himmel{position:absolute;inset:-72px -14px -42px;overflow:hidden;z-index:0}.bt .tf-tast{z-index:1;background:#fff}
+.bt-ballon{position:absolute;bottom:-90px;width:62px;height:92px;transform:translate(-50%,0);will-change:transform;filter:drop-shadow(0 6px 8px rgba(31,35,64,.18))}
+.bt-ballon svg{position:absolute;inset:0;width:100%;height:100%;animation:bt-schwing 2.4s ease-in-out infinite;transform-origin:50% 0}
+.bt-ballon b{position:absolute;left:0;right:0;top:16px;text-align:center;font:400 1.7rem/1 var(--serif);color:#1f2340}
+.bt-ballon.platzt svg,.bt-ballon.platzt b{animation:bt-platz .3s ease-out forwards}
+@keyframes bt-schwing{50%{transform:rotate(4deg)}}
+@keyframes bt-platz{to{transform:scale(1.7);opacity:0}}
+/* Notizen */
+.nt .lw{width:min(560px,100%);flex:none;display:flex;flex-direction:column}.nt{justify-content:center}
+.nt .lw-inhalt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 20px 8px;gap:6px}
+.nt-alt p{margin:0;font:500 .9rem var(--sans);color:#9aa0b4}.nt-alt i{font-style:normal;color:#19b48f;font-weight:700}
+.nt-zeile,.tr-satz,.nt-alt,.nt-hinweis{flex:none}.nt-zeile,.tr-satz{font:500 1.55rem/1.3 var(--mono,ui-monospace,monospace);letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.nt-zeile span,.tr-satz span{color:#b9bfd0;border-radius:4px;transition:color .1s}
+.nt-zeile span.ok,.tr-satz span.ok{color:#1f2340}
+.nt-zeile span.jetzt,.tr-satz span.jetzt{color:#1f2340;background:#ffe07a;box-shadow:inset 0 -3px 0 #f2a20c}
+.blind .nt-zeile span.jetzt{background:#e8ecf5;box-shadow:inset 0 -3px 0 #8a91a8}
+.nt-zeile.nein,.tr-satz.nein{animation:tk-rot .4s ease-out}
+.nt-hinweis{font:500 .88rem var(--sans);color:#4a5068;display:flex;align-items:center;gap:6px;min-height:1.3em}
+.nt-punkt{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1f2340}
+.nt-fertig{font:400 1.5rem var(--serif);color:#0f7a5f;margin:0;text-align:center}
+.nt .tf-tast{transform:scale(.9);transform-origin:top center;margin-bottom:-16px}
+/* Tempo-Rakete */
+.tr{justify-content:center;gap:18px}
+.tr-bahn{position:relative;align-self:stretch;margin:0 30px;height:64px;border-radius:32px;background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.95));box-shadow:inset 0 2px 6px rgba(31,35,64,.12)}
+.tr-spur{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:repeating-linear-gradient(90deg,#ffb347 0 10px,transparent 10px 16px);transition:width .15s}
+.tr-start,.tr-ziel{position:absolute;top:50%;transform:translateY(-50%);font-size:1.7rem}.tr-start{left:-28px}.tr-ziel{right:-30px;font-size:2.1rem}
+.tr-rakete{position:absolute;top:50%;font-size:2.2rem;transform:translate(-50%,-50%) rotate(45deg);transition:left .15s ease-out;z-index:1}
+.tr-uhr{font:400 1.8rem var(--serif);background:#1f2340;color:#fff;padding:6px 18px;border-radius:12px;font-variant-numeric:tabular-nums}
+.tr-satz{background:rgba(255,255,255,.94);padding:12px 18px;border-radius:14px;box-shadow:0 6px 18px rgba(31,35,64,.12);max-width:100%}
+.tr-tipp{margin:0;font:500 .95rem var(--sans);color:#4a5068;background:rgba(255,255,255,.8);padding:2px 12px;border-radius:8px}.tr-tipp:empty{display:none}
+.tr-ergebnis{text-align:center;font:500 1.1rem var(--sans);background:rgba(255,255,255,.94);padding:14px 22px;border-radius:16px;line-height:1.7}
+@media (max-width:640px){.tk{width:24px;height:26px;font-size:.7rem}.tk.sh{width:34px}.tk.leer{width:150px;margin-left:60px}.nt-zeile,.tr-satz{font-size:1.1rem}.tf-haende{height:110px}.ff-unten{flex-direction:column;gap:6px}}
+@media (prefers-reduced-motion:reduce){.tk.an,.bt-ballon svg{animation:none}}
+.os-schirm.lp{overflow:clip}
+.bt .tf-tast{transform:scale(.84);transform-origin:bottom center;margin-top:-26px}
+.bt-zahl{position:absolute;right:6px;top:4px;z-index:3;font:600 .95rem var(--sans);background:rgba(255,255,255,.92);padding:4px 12px;border-radius:999px;box-shadow:0 3px 10px rgba(31,35,64,.1)}
+.bt-zahl b{font:400 1.2rem var(--serif);color:#f2643b}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1815,7 +1881,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="7e82f864e2";
+const VERSION="32ca390b00";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -4965,6 +5031,143 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
   ctx.loesung=()=>{d.ez=szenen.length;zeichne()};
 }}}
 
+/* ---------- Tipp-Spiele auf dem Laptop (Station 4, seit 02.12.2026) ----------
+   Gleiche Regeln wie die Laptop-Spiele: Auftrag oben im Bildschirm, kaum Text, sofortige Rückmeldung, Merksatz nach dem Lösen.
+   Tastatur auf dem Bildschirm mit Finger-Farben (links und rechts gleich: kleiner Finger rosa, Ring orange, Mittel gelb, Zeige grün, Daumen lila). */
+const TF_FARBE=["#ff9fb8","#ffbf7a","#ffe07a","#8fe0a8","#8fe0a8","#ffe07a","#ffbf7a","#ff9fb8","#c3a6ff"];
+const TF_NAME=[...FINGER_NAME,"Daumen"];
+const TF_SHIFT={"!":"1","?":"ß",":":".",";":",","\"":"2"};   // Zeichen, die man mit ⇧ + Taste bekommt
+const tfBasis=c=>TF_SHIFT[c]||(c||"").toLowerCase();
+const tfGross=c=>!!TF_SHIFT[c]||(c!==c.toLowerCase()&&/\p{L}/u.test(c));
+const tfFinger=c=>c===" "?8:FINGER[tfBasis(c)];
+const tfHilfe=c=>c==null?"&nbsp;":`<i class="nt-punkt" style="background:${TF_FARBE[tfFinger(c)]}"></i><b>${TF_NAME[tfFinger(c)]??""}</b>${tfGross(c)?" + <b>⇧</b> mit der anderen Hand":""}`;
+const tfStrafe=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/4));
+/* Bildschirm-Tastatur. opt: naechst (Zeichen), leucht (Liste Zeichen), neutral (keine Finger-Farben), blind (abgedeckt) */
+function tfTastatur({naechst="",leucht=[],neutral=false,blind=false,rot=""}={}){
+  const k=tfBasis(naechst),gross=naechst&&tfGross(naechst),fk=tfFinger(naechst);
+  const shiftSeite=gross?(fk<=3?"r":"l"):"";   // Großbuchstabe links → Umschalt rechts drücken und umgekehrt
+  const taste=c=>{const f=FINGER[c],an=c===k||leucht.includes(c);
+    return`<span class="tk${an?" an":""}${c===rot?" rot":""}${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${neutral?"#eef1f7":TF_FARBE[f]}">${c==="ß"?"ß":c.toUpperCase()}</span>`};
+  return`<div class="tf-tast${blind?" blind":""}">
+    ${TAST_REIHEN.map((r,ri)=>`<div class="tk-r" style="margin-left:${ri*14}px">${ri===3?`<span class="tk sh${shiftSeite==="l"?" an":""}" style="--f:${neutral?"#eef1f7":TF_FARBE[0]}">⇧</span>`:""}${[...r].map(taste).join("")}${ri===3?`<span class="tk sh${shiftSeite==="r"?" an":""}" style="--f:${neutral?"#eef1f7":TF_FARBE[7]}">⇧</span>`:""}</div>`).join("")}
+    <div class="tk-r"><span class="tk leer${naechst===" "||leucht.includes(" ")?" an":""}${rot===" "?" rot":""}" style="--f:${neutral?"#eef1f7":TF_FARBE[8]}">Leertaste</span></div>
+    ${blind?`<div class="tf-decke">🙈 Nicht hingucken – deine Finger wissen es!</div>`:""}</div>`}
+/* Tastendruck auf dem ganzen Dokument; liefert eine Abmelde-Funktion */
+function tfHoeren(ctx,fn){const h=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.key.length!==1)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;e.preventDefault();fn(e)};
+  document.addEventListener("keydown",h);ctx.beimVerlassen(()=>document.removeEventListener("keydown",h))}
+const tfTaste=(el,c)=>c===" "?el.querySelector(".tk.leer"):el.querySelector(`.tk[data-c="${CSS.escape(tfBasis(c))}"]`);
+const tfRot=(el,c)=>{const t=tfTaste(el,c);if(t){t.classList.remove("rot");void t.offsetWidth;t.classList.add("rot");clearTimeout(t._r);t._r=setTimeout(()=>t.classList.remove("rot"),500)}};
+const tfDrueck=(el,c)=>{const t=tfTaste(el,c);if(t){t.classList.remove("drueck");void t.offsetWidth;t.classList.add("drueck")}};
+/* Hinweis bei Groß/Klein-Verwechslung */
+function tfGrossHinweis(e,soll){if(e.key.toLowerCase()!==soll.toLowerCase()||e.key===soll)return"";
+  const caps=e.getModifierState&&e.getModifierState("CapsLock");
+  if(soll===soll.toLowerCase())return caps?"⇪ Feststelltaste ist an – einmal drücken!":"Klein! Lass ⇧ los.";
+  return"Groß! Halte ⇧ mit der anderen Hand."}
+
+/* ===== A. Finger finden: leuchtende Taste → richtigen Finger an den gezeichneten Händen antippen ===== */
+function tfHaende(){
+  const fi=(x,y,h,r,f)=>`<g class="tf-fi" data-f="${f}" transform="rotate(${r} ${x+15} ${y+h})"><rect x="${x}" y="${y}" width="30" height="${h}" rx="15" fill="${TF_FARBE[f]}" stroke="#1f2340" stroke-width="2.5"/><ellipse cx="${x+15}" cy="${y+14}" rx="8" ry="7" fill="#fff" opacity=".6"/></g>`;
+  const hand=ids=>`${fi(14,62,72,-12,ids[0])}${fi(48,30,100,-4,ids[1])}${fi(82,14,114,0,ids[2])}${fi(116,32,96,7,ids[3])}${fi(132,116,66,38,8)}
+    <rect x="10" y="104" width="146" height="98" rx="44" fill="#ffe2c8" stroke="#1f2340" stroke-width="2.5"/><path d="M40 150 Q60 162 82 156" stroke="#e9bf9c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return`<svg class="tf-haende" viewBox="0 0 400 210"><g>${hand([0,1,2,3])}</g><g transform="translate(400 0) scale(-1 1)">${hand([7,6,5,4])}</g></svg>`}
+function fingerFinden({titel,punkte=10,merke,auftrag,runden,art="Finger"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ff=d.ff||0;
+  const zeichne=()=>{const fertig=d.ff>=runden.length,c=runden[d.ff];
+    el.innerHTML=laptop(`<div class="kb-feld ff">${fertig?`<div class="os-alles">Finger-Profi! 🖐️</div>${tfTastatur()}`:`${tfTastatur({naechst:c,neutral:true})}
+      <div class="ff-unten"><div class="ff-frage">Welcher Finger drückt <b>${c===" "?"Leertaste":c.toUpperCase()}</b>?</div>${tfHaende()}</div>`}</div>`,{leiste:"Finger finden",fort:[d.ff,runden.length]});
+    if(fertig)return;
+    const fx=lpFx(el),soll=tfFinger(c);
+    el.querySelectorAll(".tf-fi").forEach(f=>f.addEventListener("click",()=>{const g=+f.dataset.f;
+      if(g===soll){f.classList.add("richtig");fx.jubel(el.querySelector(".ff-frage"),TF_NAME[g]+"!");d.ff++;ctx.speichern();setTimeout(()=>{zeichne();if(d.ff>=runden.length)ctx.geschafft(punkte)},900)}
+      else{ctx.fehler();f.classList.remove("falsch");void f.getBoundingClientRect();f.classList.add("falsch");fx.nein(el.querySelector(".ff-frage"),"Anderer Finger!")}}));
+  };
+  zeichne();
+  ctx.pruefer=()=>{if(d.ff>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe den richtigen Finger an.");return false};
+  ctx.loesung=()=>{d.ff=runden.length;zeichne()};
+}}}
+
+/* ===== B. Ballon-Tippen: Ballons mit Buchstaben steigen auf – Taste drücken, Ballon platzt. Wird immer schneller. ===== */
+function ballonTippen({titel,punkte=15,merke,auftrag,buchstaben,ziel=24,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.bp=d.bp||0;d.bf=d.bf||0;
+  const B=[...buchstaben];let bahn=0,raf=0,ballons=[],naechst=0,letzt=performance.now(),aus=false;
+  el.innerHTML=laptop(`<div class="kb-feld bt"><div class="bt-himmel" id="bth"></div><div class="bt-zahl" id="btz">🎈 <b>${Math.min(d.bp,ziel)}</b> / ${ziel}</div>${tfTastatur({leucht:[]})}</div>`,{leiste:"Ballons platzen lassen"});
+  const fx=lpFx(el),h=el.querySelector("#bth");
+  const tempo=()=>{const w=d.bp/ziel;return{v:42+w*50,abstand:1700-w*650}};   // Pixel pro Sekunde / ms zwischen Ballons
+  const dots=()=>{const x=el.querySelector("#btz b");if(x){x.textContent=Math.min(d.bp,ziel);lpFx(el).hopp(x.parentNode)}};
+  const leuchte=()=>el.querySelectorAll(".tf-tast .tk[data-c]").forEach(t=>t.classList.toggle("an",ballons.some(b=>b.c===t.dataset.c)));
+  const neu=()=>{const frei=B.filter(c=>!ballons.some(b=>b.c===c));const c=lpZuf(frei.length?frei:B),e=document.createElement("div");
+    const f=TF_FARBE[tfFinger(c)];e.className="bt-ballon";e.innerHTML=`<svg viewBox="0 0 60 90"><path d="M30 4 C48 4 56 18 56 32 C56 50 42 62 30 64 C18 62 4 50 4 32 C4 18 12 4 30 4Z" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><path d="M14 22 Q18 12 28 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M26 64 L34 64 L30 70Z" fill="${f}" stroke="#1f2340" stroke-width="2"/><path d="M30 70 Q24 78 32 86" stroke="#1f2340" stroke-width="1.5" fill="none"/></svg><b>${c.toUpperCase()}</b>`;
+    bahn=(bahn+3)%5;const b={c,e,x:12+bahn*19,y:120};e.style.left=b.x+"%";h.append(e);ballons.push(b);leuchte()};
+  const schleife=t=>{if(aus)return;const dt=Math.min(50,t-letzt)/1000;letzt=t;const T=tempo(),H=h.clientHeight;
+    if(t>naechst&&ballons.length<4){neu();naechst=t+T.abstand}
+    for(const b of ballons.slice()){b.y+=T.v*dt;b.e.style.transform=`translate(-50%,${-b.y}px)`;
+      if(b.y>H+90){b.e.remove();ballons=ballons.filter(x=>x!==b);leuchte()}}
+    raf=requestAnimationFrame(schleife)};
+  ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
+  if(d.bp>=ziel){h.innerHTML=`<div class="os-alles">Alle geplatzt! 🎈</div>`;aus=true}else{naechst=performance.now()+150;raf=requestAnimationFrame(schleife)}
+  let welle=Math.floor(d.bp/(ziel/3));
+  tfHoeren(ctx,e=>{if(aus)return;const c=e.key.toLowerCase(),b=ballons.filter(x=>x.c===c).sort((a,b)=>b.y-a.y)[0];tfDrueck(el,c);
+    if(b){ballons=ballons.filter(x=>x!==b);b.e.classList.add("platzt");const r=fx.rel(b.e);fx.pop(r.x,r.y-20,lpZuf(["Plopp!","Peng!","Zack!"]),"#f2643b");setTimeout(()=>b.e.remove(),350);
+      d.bp++;ctx.speichern();dots();leuchte();
+      const w=Math.floor(d.bp/(ziel/3));if(w>welle&&d.bp<ziel){welle=w;fx.banner("Schneller!")}
+      if(d.bp>=ziel){aus=true;cancelAnimationFrame(raf);ballons.forEach(x=>x.e.remove());ballons=[];h.innerHTML=`<div class="os-alles">Alle geplatzt! 🎈</div>`;ctx.geschafft(tfStrafe(punkte,d.bf))}}
+    else{d.bf++;ctx.speichern();tfRot(el,c);fx.blitz();const g=tfGrossHinweis(e,(ballons[0]||{}).c||"");agentSag(g||"Kein Ballon mit "+(c===" "?"Leertaste":c.toUpperCase())+"!","oops")}});
+  ctx.pruefer=()=>{if(d.bp>=ziel){ctx.geschafft(tfStrafe(punkte,d.bf));return true}meldung(el,false,"Lass zuerst alle Ballons platzen: Drück die Taste mit dem Buchstaben.");return false};
+  ctx.loesung=()=>{d.bp=ziel;aus=true;h.innerHTML=`<div class="os-alles">Alle geplatzt! 🎈</div>`};
+}}}
+
+/* ===== C. Notizen-Tippen: echtes Schreibprogramm, Vorlage grau, getippte Buchstaben werden dunkel. Tastatur darunter zeigt die nächste Taste.
+   fenster = [Titel, Symbol, Farbe] – so sieht nicht jede Aufgabe gleich aus (Notizen, Chat, Tagebuch …) ===== */
+function notizTippen({titel,punkte=15,merke,auftrag,zeilen,blind=false,fenster=["Notizen","📝","#ffb347"],art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.z=d.z||0;d.p=d.p||0;d.f=d.f||0;
+  const fertig=()=>d.z>=zeilen.length;
+  const zeichne=()=>{const z=zeilen[d.z]||"",c=z[d.p];
+    el.innerHTML=laptop(`<div class="kb-feld nt${blind?" blind":""}">
+      ${lpFenster(fenster[0],fenster[1],`<div class="nt-alt">${zeilen.slice(0,d.z).slice(-1).map(x=>`<p><i>✓</i> ${esc(x)}</p>`).join("")}</div>
+        ${fertig()?`<p class="nt-fertig">Alles getippt! ✍️</p>`:`<div class="nt-zeile">${[...z].map((x,i)=>`<span class="${i<d.p?"ok":i===d.p?"jetzt":""}">${x===" "?"&nbsp;":esc(x)}</span>`).join("")}</div>`}
+        <div class="nt-hinweis">${!fertig()&&!blind?tfHilfe(c):"&nbsp;"}</div>`,{cls:"auf nt-fenster",farbe:fenster[2]})}
+      ${tfTastatur({naechst:blind||fertig()?"":c,blind})}</div>`,{leiste:blind?"Blind tippen":fenster[0],fort:[d.z,zeilen.length]});
+  };
+  const markiere=c=>{const h=el.querySelector(".nt-hinweis");if(h)h.innerHTML=tfHilfe(c);
+    el.querySelectorAll(".tf-tast .tk.an").forEach(t=>t.classList.remove("an"));tfTaste(el,c)?.classList.add("an");
+    if(tfGross(c))el.querySelectorAll(".tk.sh")[tfFinger(c)<=3?1:0]?.classList.add("an")};
+  zeichne();
+  tfHoeren(ctx,e=>{if(fertig())return;const z=zeilen[d.z],soll=z[d.p];
+    if(e.key===soll){tfDrueck(el,soll);d.p++;
+      if(d.p>=z.length){d.z++;d.p=0;ctx.speichern();zeichne();lpFx(el).popAn(el.querySelector(".nt-fenster .lw-inhalt"),lpZuf(["Zack!","Super!","Weiter so!","Bäm!"]),"#0f7a5f",0,0);
+        if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))}
+      else{ctx.speichern();const sp=el.querySelectorAll(".nt-zeile span");sp[d.p-1]?.classList.replace("jetzt","ok");sp[d.p]?.classList.add("jetzt");if(!blind)markiere(z[d.p])}}
+    else{d.f++;ctx.speichern();if(!blind)tfRot(el,e.key);const zl=el.querySelector(".nt-zeile");if(zl){zl.classList.remove("nein");void zl.offsetWidth;zl.classList.add("nein")}
+      const g=tfGrossHinweis(e,soll);agentSag(g||(soll===" "?"Leertaste – mit dem Daumen!":"Ups! Gesucht: "+soll),"oops")}});
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Zeilen ab.");return false};
+  ctx.loesung=()=>{d.z=zeilen.length;zeichne()};
+}}}
+
+/* ===== D. Tempo-Rakete: Satz tippen, die Rakete fliegt mit, Stoppuhr läuft. Bestzeit auf diesem Gerät. ===== */
+function tempoRakete({titel,punkte=10,merke,auftrag,satz,art="Tempo"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});let p=0,f=0,start=0,ende=d.zeit?1:0,uhrT=0,neuRekord=false;
+  const sek=ms=>(ms/1000).toFixed(1).replace(".",",");
+  const zeichne=()=>{const fertig=!!ende;
+    el.innerHTML=laptop(`<div class="kb-feld tr">
+      <div class="tr-bahn"><span class="tr-start">🏁</span><span class="tr-ziel">🌕</span><span class="tr-rakete" id="trr" style="left:${fertig?100:p/satz.length*100}%">🚀</span><i class="tr-spur" style="width:${fertig?100:p/satz.length*100}%"></i></div>
+      <div class="tr-uhr" id="tru">⏱ ${sek(fertig?d.zeit:0)} s</div>
+      ${fertig?`<div class="tr-ergebnis">Geschafft in <b>${sek(d.zeit)} Sekunden</b>${neuRekord?" – neuer Rekord! 🏆":""}<br><button class="btn" id="trnoch">Noch mal – schneller!</button></div>`
+        :`<div class="nt-zeile tr-satz">${[...satz].map((x,i)=>`<span class="${i<p?"ok":i===p?"jetzt":""}">${x===" "?"&nbsp;":esc(x)}</span>`).join("")}</div><p class="tr-tipp">${start?"":"Los geht's, sobald du tippst!"}</p>`}
+    </div>`,{leiste:"Tempo-Runde"});
+    const n=el.querySelector("#trnoch");if(n)n.onclick=()=>{p=0;f=0;start=0;ende=0;zeichne()};
+  };
+  zeichne();
+  const uhr=()=>{const u=el.querySelector("#tru");if(u&&start&&!ende)u.textContent=`⏱ ${sek(Date.now()-start)} s`;if(start&&!ende)uhrT=requestAnimationFrame(uhr)};
+  ctx.beimVerlassen(()=>cancelAnimationFrame(uhrT));
+  tfHoeren(ctx,e=>{if(ende)return;if(!start){start=Date.now();uhrT=requestAnimationFrame(uhr);el.querySelector(".tr-tipp")&&(el.querySelector(".tr-tipp").textContent="")}
+    if(e.key===satz[p]){p++;const sp=el.querySelectorAll(".tr-satz span");sp[p-1]?.classList.replace("jetzt","ok");sp[p]?.classList.add("jetzt");
+      const pr=p/satz.length*100;el.querySelector("#trr").style.left=pr+"%";el.querySelector(".tr-spur").style.width=pr+"%";
+      if(p>=satz.length){ende=Date.now();d.zeit=ende-start;neuRekord=rekord("tempo-"+satz.length,d.zeit,true);ctx.speichern();zeichne();lpFx(el).banner("Gelandet! 🌕");ctx.geschafft(tfStrafe(punkte,f))}}
+    else{f++;const z=el.querySelector(".tr-satz");if(z){z.classList.remove("nein");void z.offsetWidth;z.classList.add("nein")};agentSag(tfGrossHinweis(e,satz[p])||"Ups!","oops")}});
+  ctx.pruefer=()=>{if(d.zeit){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe den Satz – die Rakete fliegt mit!");return false};
+  ctx.loesung=()=>{d.zeit=d.zeit||12000;ende=1;zeichne()};
+}}}
+
 /* Station 1 · Maus & Tastatur – der Einstieg: sicher klicken, ziehen, tippen, kopieren */
 station({
   id:"maus",nr:1,ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
@@ -5534,48 +5737,49 @@ station({
 });
 }
 
-/* Station 4 · Tipp-Training – Zehn-Finger-System Schritt für Schritt */
+/* Station 4 · Tipp-Training – Zehn-Finger-System Schritt für Schritt
+   Seit 02.12.2026 als Laptop-Spiele (Finger finden, Ballons, Notizen, Rakete). Reihenfolge, Anzahl und Punkte der Teile bleiben gleich,
+   damit gespeicherte Fortschritte passen. Neue Teile immer hinten anhängen. */
 station({
   id:"tippen",nr:4,ico:"⌨️",titel:"Tipp-Training",kapitel:"fit",
   kurz:"Mit zehn Fingern tippen – ohne auf die Tasten zu schauen",
   klp:"Informatiksysteme: Eingabegeräte sicher bedienen (Tastaturschreiben, Medienkompetenzrahmen NRW 1.1 Medienausstattung)",
   schritte:[
-    paare({titel:"Welcher Finger?",punkte:10,text:"Jeder Finger hat seine eigenen Tasten. Schau auf die Farben:<br>🟥 kleine Finger · 🟨 Ringfinger · 🟩 Mittelfinger · 🟦 Zeigefinger · Daumen: Leertaste"+tastaturBild(""),
-      paare:[["F","Zeigefinger links"],["J","Zeigefinger rechts"],["D","Mittelfinger links"],["K","Mittelfinger rechts"],["A","kleiner Finger links"],["Leertaste","Daumen"]],
+    fingerFinden({titel:"Welcher Finger?",punkte:10,auftrag:"Welcher Finger drückt die Taste? Tipp ihn an!",
+      runden:["f","j","d","k","a"," ","l","s","e","i"],
       merke:"Auf <b>F</b> und <b>J</b> sind kleine Hügel. So finden deine Zeigefinger die Grundstellung blind."}),
-    tippen({titel:"Grundreihe links",punkte:15,zeilen:["fff ddd","sss aaa","fdsa fdsa","asdf asdf"],
-      text:"Linke Hand auf <b>a s d f</b>. Tippe die Zeilen ab. Die Leertaste drückst du mit dem Daumen."}),
-    tippen({titel:"Grundreihe rechts",punkte:15,zeilen:["jjj kkk","lll ööö","jklö jklö","ölkj ölkj"],
-      text:"Rechte Hand auf <b>j k l ö</b>. Schau nur auf den Bildschirm!"}),
-    tippen({titel:"Beide Hände",punkte:15,zeilen:["fj dk sl aö","asdf jklö","das all","lass das","als da ja"],
-      text:"Jetzt beide Hände zusammen. Lass die Finger immer auf der Grundreihe liegen.",
+    ballonTippen({titel:"Grundreihe links",punkte:15,buchstaben:"asdf",auftrag:"Linke Hand auf <b>A S D F</b>. Lass die Ballons platzen!",
+      merke:"Die linke Hand wohnt auf <b>A S D F</b>."}),
+    ballonTippen({titel:"Grundreihe rechts",punkte:15,buchstaben:"jklö",auftrag:"Rechte Hand auf <b>J K L Ö</b>. Plopp!",
+      merke:"Die rechte Hand wohnt auf <b>J K L Ö</b>."}),
+    notizTippen({titel:"Beide Hände",punkte:15,zeilen:["fj dk sl aö","asdf jklö","das all","lass das","als da ja"],auftrag:"Beide Hände! Tipp die Zeilen ab.",
       merke:"Langsam und richtig ist besser als schnell und falsch. Die Geschwindigkeit kommt von allein."}),
-    tippen({titel:"Nach oben: E und I",punkte:15,zeilen:["ded kik","die die","sie sie","lied lied","ein dieb"],
-      text:"Der <b>Mittelfinger links</b> greift nach oben zum <b>E</b>, der <b>Mittelfinger rechts</b> zum <b>I</b>. Danach sofort zurück!"}),
-    tippen({titel:"R, T, U und Z",punkte:15,zeilen:["frf juj","ftf jzj","rufe rufe","guter tag","zur tante"],
-      text:"Die <b>Zeigefinger</b> haben am meisten Arbeit: links R, T, G, F … und rechts U, Z, H, J …"}),
-    tippen({titel:"Großbuchstaben",punkte:15,zeilen:["Ida","Felix","Sara","Jakob","Leo"],
-      text:"Großbuchstaben: Mit dem <b>kleinen Finger der anderen Hand</b> ⇧ drücken und festhalten, dann den Buchstaben tippen.",
+    ballonTippen({titel:"Nach oben: E und I",punkte:15,buchstaben:"eidk",auftrag:"Mittelfinger nach oben: <b>E</b> und <b>I</b>!",
+      merke:"Der Mittelfinger holt das <b>E</b> (links) und das <b>I</b> (rechts) – und geht sofort zurück."}),
+    ballonTippen({titel:"R, T, U und Z",punkte:15,buchstaben:"rtuzfj",auftrag:"Zeigefinger strecken: <b>R T U Z</b>!",
+      merke:"Die Zeigefinger haben am meisten Arbeit: links R, T, F, G … rechts U, Z, J, H …"}),
+    notizTippen({titel:"Großbuchstaben",punkte:15,zeilen:["Ida","Felix","Sara","Jakob","Leo"],fenster:["Klassenliste","👧","#4a8fe6"],
+      auftrag:"Namen groß! <b>⇧</b> mit der anderen Hand.",
       merke:"Buchstabe links (z. B. F) → ⇧ rechts drücken. Buchstabe rechts (z. B. J) → ⇧ links drücken."}),
-    tippen({titel:"Ganze Sätze",punkte:20,zeilen:["Ich tippe mit zehn Fingern.","Das ist gar nicht so schwer!","Morgen ist auch ein Tag."],
-      text:"Jetzt richtige Sätze mit Punkt und Ausrufezeichen."}),
-    tippen({titel:"Blind tippen",punkte:20,zeigeTastatur:false,zeilen:["Informatik ist toll.","Mein Tier ist schlau.","Ich kann das!"],
-      text:"Profi-Stufe: <b>Keine Hilfe-Tastatur mehr!</b> Deine Finger wissen jetzt, wo die Tasten sind.",
+    notizTippen({titel:"Ganze Sätze",punkte:20,zeilen:["Ich tippe mit zehn Fingern.","Das ist gar nicht so schwer!","Morgen ist auch ein Tag."],
+      fenster:["Tagebuch","📔","#e86fa0"],auftrag:"Schreib ins Tagebuch – mit Punkt!"}),
+    notizTippen({titel:"Blind tippen",punkte:20,blind:true,zeilen:["Informatik ist toll.","Mein Tier ist schlau.","Ich kann das!"],
+      auftrag:"Profi-Stufe: Die Tastatur ist zu! 🙈",
       merke:"Profis schauen auf den Bildschirm, nicht auf die Tasten. Mit Übung tippst du bald schneller, als du schreibst."}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    tippen({titel:"Oben: W, O und P",punkte:15,zeilen:["sws lol","wo wo","wolf wolf","post post","wo ist pia"],
-      text:"Der <b>Ringfinger links</b> greift nach oben zum <b>W</b>, der <b>Ringfinger rechts</b> zum <b>O</b>. Das <b>P</b> holt der kleine Finger rechts."}),
-    tippen({titel:"Unten: N, M, C und V",punkte:15,zeilen:["jnj jmj","dcd fvf","mama nana","vier mal","nicht mich"],
-      text:"Jetzt greifen die Finger nach <b>unten</b>. Danach sofort zurück auf die Grundreihe."}),
-    tippen({titel:"Fußball-Sätze",punkte:15,zeilen:["Der Ball ist rund.","Messi schießt ein Tor!","Wer gewinnt heute?"],
-      text:"Sätze mit Großbuchstaben und Satzzeichen. Denk an ⇧ mit der <b>anderen</b> Hand."}),
-    tippen({titel:"Zahlen tippen",punkte:15,zeilen:["Ich bin 10 Jahre alt.","Wir haben 2 Katzen.","Um 8 Uhr ist Schule!"],
-      text:"Die Zahlen stehen in der obersten Reihe. Streck den Finger kurz nach oben und komm wieder zurück."}),
-    tippen({titel:"Blind tippen 2",punkte:20,zeigeTastatur:false,zeilen:["Ich spiele gern Fußball.","Heute ist ein guter Tag!","Tippen macht Spaß."],
-      text:"Noch einmal ohne Hilfe-Tastatur. Langsam und genau!",
+    /* ---- Ergänzt im Nov. 2026 ---- */
+    ballonTippen({titel:"Oben: W, O und P",punkte:15,buchstaben:"wops",auftrag:"Nach oben: <b>W O P</b>!",
+      merke:"Ringfinger holen <b>W</b> und <b>O</b>, der kleine Finger rechts das <b>P</b>."}),
+    ballonTippen({titel:"Unten: N, M, C und V",punkte:15,buchstaben:"nmcv",auftrag:"Jetzt nach unten: <b>N M C V</b>!",
+      merke:"Nach unten greifen – und sofort zurück auf die Grundreihe."}),
+    notizTippen({titel:"Fußball-Sätze",punkte:15,zeilen:["Der Ball ist rund.","Messi schießt ein Tor!","Wer gewinnt heute?"],
+      fenster:["Team-Chat","⚽","#19b48f"],auftrag:"Schick die Nachrichten an dein Team!"}),
+    notizTippen({titel:"Zahlen tippen",punkte:15,zeilen:["Ich bin 10 Jahre alt.","Wir haben 2 Katzen.","Um 8 Uhr ist Schule!"],
+      fenster:["Steckbrief","🪪","#f2643b"],auftrag:"Zahlen sind ganz oben. Kurz hoch – wieder zurück!"}),
+    notizTippen({titel:"Blind tippen 2",punkte:20,blind:true,zeilen:["Ich spiele gern Fußball.","Heute ist ein guter Tag!","Tippen macht Spaß."],
+      auftrag:"Noch mal blind. Langsam und genau!",
       merke:"Jeden Tag ein paar Minuten üben, und in einem Monat tippst du doppelt so schnell."}),
-    tippTempo({titel:"Tempo-Runde",punkte:10,satz:"Der schnelle Fuchs tippt ohne Fehler.",
-      text:"Wie schnell kannst du diesen Satz tippen? Die Stoppuhr läuft mit. Danach kannst du deinen eigenen Rekord knacken."}),
+    tempoRakete({titel:"Tempo-Runde",punkte:10,satz:"Der schnelle Fuchs tippt ohne Fehler.",auftrag:"Tipp los – die Rakete fliegt mit! 🚀",
+      merke:"Tempo kommt vom Üben. Erst genau, dann schnell."}),
   ],
 });
 
@@ -6729,7 +6933,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["ordner"]);
+const AGENT_STATIONEN=new Set(["ordner","tippen"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */

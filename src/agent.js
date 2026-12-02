@@ -3,7 +3,7 @@
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["ordner"]);
+const AGENT_STATIONEN=new Set(["ordner","tippen"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */

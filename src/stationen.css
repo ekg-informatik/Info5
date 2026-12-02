@@ -653,3 +653,69 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .pk-fenster{flex:1}
 .pk-leer{text-align:center;font:600 1.05rem var(--sans);color:#6b6880;margin:40px 0}
 .pk-nicht{text-align:center;font:600 1rem var(--sans);color:#c23b2e;margin:8px 0 0}
+
+/* ===== Station 4: Tipp-Spiele (00-spiele3.js) ===== */
+.kb-feld{position:absolute;inset:12px 14px 42px;z-index:2;will-change:transform;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.os-schirm.mit-auftrag .kb-feld{top:72px}
+.tf-tast{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px;border-radius:14px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(31,35,64,.08),0 10px 26px rgba(31,35,64,.14);flex:none}
+.tk-r{display:flex;gap:4px}
+.tk{position:relative;display:grid;place-items:center;width:32px;height:30px;border-radius:7px;background:color-mix(in srgb,var(--f) 38%,#fff);box-shadow:0 2px 0 color-mix(in srgb,var(--f) 70%,#8a91a8);font:600 .8rem var(--sans);color:#1f2340;transition:transform .08s,background .15s}
+.tk.huegel::after{content:"";position:absolute;bottom:5px;width:9px;height:2px;border-radius:2px;background:#1f2340;opacity:.45}
+.tk.sh{width:50px}.tk.leer{width:232px;margin-left:96px;font-size:.72rem;color:#6b6880}
+.tk.an{background:var(--f);box-shadow:0 0 0 3px #fff,0 0 0 5px #1f2340,0 6px 14px rgba(31,35,64,.25);transform:translateY(-2px);z-index:1;animation:tk-puls 1.1s ease-in-out infinite}
+.tk.drueck{animation:tk-drueck .18s ease-out}
+.tk.rot{background:#ff6b5e!important;color:#fff;animation:tk-rot .45s ease-out}
+@keyframes tk-puls{50%{transform:translateY(-4px)}}
+@keyframes tk-drueck{50%{transform:translateY(2px) scale(.94);box-shadow:none}}
+@keyframes tk-rot{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.tf-tast.blind .tk{color:transparent}
+.tf-decke{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:repeating-linear-gradient(-45deg,#2a2d44 0 14px,#33375a 14px 28px);color:#fff;font:400 1.15rem var(--serif);letter-spacing:.01em;text-align:center;padding:0 10px}
+/* Finger finden */
+.ff .tf-tast{padding:8px 10px 10px}.ff .tk{width:28px;height:26px;font-size:.72rem}.ff .tk.sh{width:42px}.ff .tk.leer{width:200px;margin-left:84px}
+.ff{justify-content:flex-start}
+.ff-unten{display:flex;align-items:center;gap:18px}
+.ff-frage{font:400 1.25rem/1.2 var(--serif);background:rgba(255,255,255,.92);padding:10px 16px;border-radius:14px;max-width:170px;box-shadow:0 4px 14px rgba(31,35,64,.1)}
+.ff-frage b{display:inline-block;min-width:1.6em;text-align:center;font-weight:400;background:#1f2340;color:#fff;border-radius:8px;padding:0 6px}
+.tf-haende{height:140px;width:auto;flex:none;overflow:visible}
+.tf-fi{cursor:pointer;transition:filter .15s}
+.tf-fi:hover{filter:brightness(1.08) drop-shadow(0 0 4px rgba(31,35,64,.35))}
+.tf-fi.richtig rect{fill:#19b48f;stroke:#0f7a5f}
+.tf-fi.falsch rect{fill:#ff6b5e}
+/* Ballons */
+.bt-himmel{position:absolute;inset:-72px -14px -42px;overflow:hidden;z-index:0}.bt .tf-tast{z-index:1;background:#fff}
+.bt-ballon{position:absolute;bottom:-90px;width:62px;height:92px;transform:translate(-50%,0);will-change:transform;filter:drop-shadow(0 6px 8px rgba(31,35,64,.18))}
+.bt-ballon svg{position:absolute;inset:0;width:100%;height:100%;animation:bt-schwing 2.4s ease-in-out infinite;transform-origin:50% 0}
+.bt-ballon b{position:absolute;left:0;right:0;top:16px;text-align:center;font:400 1.7rem/1 var(--serif);color:#1f2340}
+.bt-ballon.platzt svg,.bt-ballon.platzt b{animation:bt-platz .3s ease-out forwards}
+@keyframes bt-schwing{50%{transform:rotate(4deg)}}
+@keyframes bt-platz{to{transform:scale(1.7);opacity:0}}
+/* Notizen */
+.nt .lw{width:min(560px,100%);flex:none;display:flex;flex-direction:column}.nt{justify-content:center}
+.nt .lw-inhalt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 20px 8px;gap:6px}
+.nt-alt p{margin:0;font:500 .9rem var(--sans);color:#9aa0b4}.nt-alt i{font-style:normal;color:#19b48f;font-weight:700}
+.nt-zeile,.tr-satz,.nt-alt,.nt-hinweis{flex:none}.nt-zeile,.tr-satz{font:500 1.55rem/1.3 var(--mono,ui-monospace,monospace);letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.nt-zeile span,.tr-satz span{color:#b9bfd0;border-radius:4px;transition:color .1s}
+.nt-zeile span.ok,.tr-satz span.ok{color:#1f2340}
+.nt-zeile span.jetzt,.tr-satz span.jetzt{color:#1f2340;background:#ffe07a;box-shadow:inset 0 -3px 0 #f2a20c}
+.blind .nt-zeile span.jetzt{background:#e8ecf5;box-shadow:inset 0 -3px 0 #8a91a8}
+.nt-zeile.nein,.tr-satz.nein{animation:tk-rot .4s ease-out}
+.nt-hinweis{font:500 .88rem var(--sans);color:#4a5068;display:flex;align-items:center;gap:6px;min-height:1.3em}
+.nt-punkt{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #1f2340}
+.nt-fertig{font:400 1.5rem var(--serif);color:#0f7a5f;margin:0;text-align:center}
+.nt .tf-tast{transform:scale(.9);transform-origin:top center;margin-bottom:-16px}
+/* Tempo-Rakete */
+.tr{justify-content:center;gap:18px}
+.tr-bahn{position:relative;align-self:stretch;margin:0 30px;height:64px;border-radius:32px;background:linear-gradient(90deg,rgba(255,255,255,.75),rgba(255,255,255,.95));box-shadow:inset 0 2px 6px rgba(31,35,64,.12)}
+.tr-spur{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:repeating-linear-gradient(90deg,#ffb347 0 10px,transparent 10px 16px);transition:width .15s}
+.tr-start,.tr-ziel{position:absolute;top:50%;transform:translateY(-50%);font-size:1.7rem}.tr-start{left:-28px}.tr-ziel{right:-30px;font-size:2.1rem}
+.tr-rakete{position:absolute;top:50%;font-size:2.2rem;transform:translate(-50%,-50%) rotate(45deg);transition:left .15s ease-out;z-index:1}
+.tr-uhr{font:400 1.8rem var(--serif);background:#1f2340;color:#fff;padding:6px 18px;border-radius:12px;font-variant-numeric:tabular-nums}
+.tr-satz{background:rgba(255,255,255,.94);padding:12px 18px;border-radius:14px;box-shadow:0 6px 18px rgba(31,35,64,.12);max-width:100%}
+.tr-tipp{margin:0;font:500 .95rem var(--sans);color:#4a5068;background:rgba(255,255,255,.8);padding:2px 12px;border-radius:8px}.tr-tipp:empty{display:none}
+.tr-ergebnis{text-align:center;font:500 1.1rem var(--sans);background:rgba(255,255,255,.94);padding:14px 22px;border-radius:16px;line-height:1.7}
+@media (max-width:640px){.tk{width:24px;height:26px;font-size:.7rem}.tk.sh{width:34px}.tk.leer{width:150px;margin-left:60px}.nt-zeile,.tr-satz{font-size:1.1rem}.tf-haende{height:110px}.ff-unten{flex-direction:column;gap:6px}}
+@media (prefers-reduced-motion:reduce){.tk.an,.bt-ballon svg{animation:none}}
+.os-schirm.lp{overflow:clip}
+.bt .tf-tast{transform:scale(.84);transform-origin:bottom center;margin-top:-26px}
+.bt-zahl{position:absolute;right:6px;top:4px;z-index:3;font:600 .95rem var(--sans);background:rgba(255,255,255,.92);padding:4px 12px;border-radius:999px;box-shadow:0 3px 10px rgba(31,35,64,.1)}
+.bt-zahl b{font:400 1.2rem var(--serif);color:#f2643b}
