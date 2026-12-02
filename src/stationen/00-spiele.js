@@ -18,10 +18,16 @@ function ordnerBild(art){const [hell,dunkel]=ORDNER_FARBE[art]||ORDNER_FARBE.x;
 
 /* Datei als echtes Symbol: weißes Blatt mit Eselsohr, unten ein farbiges Band mit der Endung */
 const ENDUNG_FARBE={jpg:"#e8668a",png:"#e8668a",mp4:"#e5743f",mp3:"#8566e6",docx:"#4a8fe6",pdf:"#d9463b",txt:"#6b7280",exe:"#374151"};
-function dateiBild(name){const e=name.split(".").pop().toLowerCase(),f=ENDUNG_FARBE[e]||"#6b7280";
+function dateiBild(name,{gesicht=true}={}){const e=name.split(".").pop().toLowerCase(),f=ENDUNG_FARBE[e]||"#6b7280";
   return`<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M8 4 H42 L58 20 V70 Q58 74 54 74 H10 Q6 74 6 70 V8 Q6 4 10 4Z" fill="#fff" stroke="#c9cfdd" stroke-width="1.5"/>
     <path d="M42 4 V16 Q42 20 46 20 H58" fill="#e6eaf2" stroke="#c9cfdd" stroke-width="1.5"/>
-    <rect x="6" y="46" width="52" height="18" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
+    ${gesicht?`<circle cx="24" cy="31" r="2.8" fill="#1f2340"/><circle cx="40" cy="31" r="2.8" fill="#1f2340"/><circle cx="25" cy="30" r=".9" fill="#fff"/><circle cx="41" cy="30" r=".9" fill="#fff"/>
+    <circle cx="18" cy="37" r="3" fill="${f}" opacity=".28"/><circle cx="46" cy="37" r="3" fill="${f}" opacity=".28"/><path d="M27 36.5 Q32 41 37 36.5" fill="none" stroke="#1f2340" stroke-width="2" stroke-linecap="round"/>`:""}
+    <rect x="6" y="47" width="52" height="17" rx="2" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
+/* Deko für den Bildschirm-Hintergrund und den Schreibtisch unter dem Laptop */
+const LP_HIMMEL=`<div class="os-sonne"></div><div class="os-regen"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div><i class="os-vogel v1"></i><i class="os-vogel v2"></i>`;
+const LP_TISCH=`<div class="lp-tisch" aria-hidden="true"><svg class="lp-pflanze" viewBox="0 0 60 70"><path d="M30 40 C14 34 8 20 12 8 C22 14 28 24 30 40Z" fill="#5fbf7f"/><path d="M30 40 C42 30 52 26 56 14 C44 14 34 24 30 40Z" fill="#45a96a"/><path d="M30 42 C26 26 30 12 36 2 C40 16 36 30 30 42Z" fill="#6fd08f"/><path d="M16 42 H44 L40 68 H20Z" fill="#f2826a"/><rect x="13" y="38" width="34" height="7" rx="3" fill="#e86a52"/></svg>
+  <svg class="lp-becher" viewBox="0 0 50 70"><rect x="20" y="2" width="5" height="34" rx="2" fill="#ffc531" transform="rotate(-10 22 36)"/><rect x="27" y="6" width="5" height="30" rx="2" fill="#4a8fe6" transform="rotate(8 30 36)"/><rect x="23" y="10" width="5" height="28" rx="2" fill="#f2643b"/><path d="M10 32 H40 L37 68 H13Z" fill="#8566e6"/><rect x="8" y="29" width="34" height="6" rx="3" fill="#6f52d6"/></svg></div>`;
 
 /* Datei-Sortier-Spiel auf dem Laptop-Bildschirm, in drei Wellen (seit 02.12.2026 abends):
    Welle 1 ruhig – eine Datei liegt in der Mitte. Welle 2 – die Dateien fallen langsam von oben. Welle 3 – sie fallen schneller.
@@ -35,12 +41,12 @@ function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sor
   const welle=()=>OS_WELLEN.findIndex(w=>S.fertig<w.bis);
   let raf=0,serie=0,zuletztWelle=-1;ctx.beimVerlassen(()=>cancelAnimationFrame(raf));
   const uhr=()=>{const t=new Date();return`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`};
-  el.innerHTML=kopfText(text)+`<div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm" id="oss">
-      <div class="os-sonne"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div>
+  el.innerHTML=kopfText(text)+`<div class="lp-szene"><div class="os-buehne"><div class="os-kamera"></div><div class="os-schirm" id="oss">
+      ${LP_HIMMEL}
       <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz"></span></button>`).join("")}</div>
       <div class="os-mitte" id="osm"></div>
       <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr"></span><b class="os-uhr">${uhr()}</b></div>
-    </div></div>${MLD}`;
+    </div></div>${LP_TISCH}</div>${MLD}`;
   const schirm=el.querySelector("#oss"),mitte=el.querySelector("#osm"),os=[...el.querySelectorAll(".os-o")];
   const pop=(x,y,t,farbe)=>{const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";if(farbe)p.style.color=farbe;schirm.append(p);setTimeout(()=>p.remove(),900)};
   const relativ=r=>{const s=schirm.getBoundingClientRect();return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}};

@@ -12,6 +12,11 @@ body.agent{
   --rand:#e3dacd; --stark:#1f2340; --coral:#f2643b; --coral-d:#cc4c27; --mint:#19b48f; --sun:#ffc531;
   --karte:#ffffff; --sch:0 1px 2px rgba(31,35,64,.06),0 2px 8px rgba(31,35,64,.05);
   font-weight:500;background:var(--bg)}
+/* Zimmerwand: sanfte Farbflächen statt Grau (Talib: „zu grau und monoton“) */
+body.agent.ag-spiel{background:radial-gradient(900px 520px at 6% -6%,#cfeaff 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#ffdced 0,transparent 60%),radial-gradient(1000px 520px at 50% 112%,#ffeccb 0,transparent 62%),
+  radial-gradient(#ffffff 1.2px,transparent 1.6px) 0 0/26px 26px,#f3efff;background-attachment:fixed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.agent.ag-spiel{background:radial-gradient(900px 520px at 6% -6%,#22305e 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#3a2550 0,transparent 60%),radial-gradient(#2a2d50 1.2px,transparent 1.6px) 0 0/26px 26px,#171a30;background-attachment:fixed}}
+:root[data-theme="dark"] body.agent.ag-spiel{background:radial-gradient(900px 520px at 6% -6%,#22305e 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#3a2550 0,transparent 60%),radial-gradient(#2a2d50 1.2px,transparent 1.6px) 0 0/26px 26px,#171a30;background-attachment:fixed}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.agent{
   --bg:#16182b; --karo:#23263f; --surface:#1e2138; --ink:#eef0fa; --muted:#a8abc4; --line:#30334f;
   --fill:rgba(238,240,250,.05); --fill2:rgba(238,240,250,.14);
@@ -26,7 +31,7 @@ body.agent{
 /* Blatt: ruhig, eine feine Kante, weicher Schatten */
 body.agent #app{border:1px solid var(--rand);border-radius:22px;box-shadow:0 1px 3px rgba(31,35,64,.05),0 12px 32px rgba(31,35,64,.06)}
 body.agent.ag-spiel #app{background:transparent;border-color:transparent;box-shadow:none}
-body.agent.ag-spiel .nav{background:var(--bg);border-top-color:transparent}
+body.agent.ag-spiel .nav{position:static;background:transparent;border-top-color:transparent;margin-top:4px}
 body.agent h1{font:400 clamp(1.75rem,3.6vw,2.15rem)/1.1 var(--serif);letter-spacing:.3px;margin:2px 0 14px}
 body.agent h2{font-family:var(--serif);font-weight:400;letter-spacing:.2px}
 body.agent b,body.agent strong{font-weight:600}
