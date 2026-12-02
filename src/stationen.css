@@ -635,3 +635,21 @@ body.agent.ag-spiel .ag-helfer{display:none!important}
 body.agent.ag-spiel h1{font-size:1.5rem;margin:0 0 8px;opacity:.85}
 body.agent.ag-spiel .art{display:none}
 body.agent.ag-spiel .steps{margin-bottom:10px}
+
+/* Pfad lesen als Ordner-Kette */
+.pk-feld{position:absolute;inset:12px 14px 42px;display:flex;flex-direction:column;gap:10px;z-index:2;will-change:transform}
+.os-schirm.mit-auftrag .pk-feld{top:72px}
+.pk-kette{display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.88);border-radius:16px;padding:8px 10px;box-shadow:0 4px 14px rgba(31,35,64,.1)}
+.pk-glied{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;padding:6px 4px;border:2.5px solid transparent;border-radius:14px;background:none;cursor:pointer;color:#1f2340;font:600 .85rem var(--sans);transition:transform .15s,background .15s}
+.pk-glied svg{width:46px;height:auto;display:block}
+.pk-glied:hover{background:#fff4d6;transform:translateY(-3px)}
+.pk-glied.an{border-color:#f2643b;background:#fff1ec}
+.pk-glied.richtig{border-color:#19b48f;background:#e3f6ef}
+.pk-pfeil{font:400 1.8rem var(--serif);font-style:normal;color:#b9c0d0}
+.pk-datei{display:flex;flex-direction:column;align-items:center;gap:2px;width:100px;font:600 .8rem var(--sans);color:#1f2340;animation:pk-wink 1.4s ease-in-out infinite}
+.pk-datei svg{width:42px;height:auto}
+.pk-datei.weg{visibility:hidden}
+@keyframes pk-wink{50%{transform:translateY(-5px)}}
+.pk-fenster{flex:1}
+.pk-leer{text-align:center;font:600 1.05rem var(--sans);color:#6b6880;margin:40px 0}
+.pk-nicht{text-align:center;font:600 1rem var(--sans);color:#c23b2e;margin:8px 0 0}

@@ -198,22 +198,27 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
 
 /* ===== 5. Pfad-Detektiv: auf den Ordner im Pfad tippen, in dem die Datei direkt liegt ===== */
 function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
-  d.pz=d.pz??null;
-  const zeichne=()=>{const k=d.pz,inhalt=k==null?`<p class="lw-leer">Tippe oben auf einen Ordner.</p>`
-      :(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o);
-        return n.length?`<div class="lw-grid">${n.map(x=>x===datei?lpDatei(x,'data-ziel="1"'):typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}</div>`:`<p class="lw-leer">Leer.</p>`})();
-    el.innerHTML=laptop(`<div class="pd-feld"><div class="pd-gesucht">${dateiBild(datei).replace("<svg",'<svg width="34"')}<span>Wo liegt <b>${esc(datei)}</b>?</span></div>
-      ${lpFenster(k==null?"Dieser PC":k===0?"Dieser PC":pfad[k-1],LP_PC,inhalt,{pfad:lpPfad(pfad,{klick:true}),cls:"auf gross"})}</div>`,{leiste:"Tippe im Pfad auf den richtigen Ordner"});
-    if(lpSetze(el,`Wo liegt <b>${esc(datei)}</b>? Tippe oben im Pfad den Ordner an, in dem sie direkt liegt.`))el.querySelector(".pd-gesucht")?.remove();
+  /* Seit 02.12.2026 (23 Uhr, Talib: „undeutlich“): Der Pfad steht groß als Kette aus Ordnern, am Ende die Datei.
+     Man tippt den Ordner an, in dem sie liegt. Er öffnet sich darunter: Liegt sie dort, fliegt sie hinein. Sonst sieht man: hier nicht. */
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.pz=d.pz??null;
+  const farbe=k=>ORDNER_FARBE[lpOrdnerArt(pfad)]?.[0]||"#6fb1ff";
+  const zeichne=()=>{const k=d.pz,ok=k===pfad.length;
+    const inhalt=k==null?`<p class="pk-leer">👆 Tippe oben auf einen Ordner.</p>`:(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o).filter(x=>x!==datei);
+        return`<div class="lw-grid">${n.map(x=>typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}${ok?`<span id="pkplatz"></span>`:""}</div>${ok?"":`<p class="pk-nicht">Hier ist <b>${esc(datei)}</b> nicht.</p>`}`})();
+    el.innerHTML=laptop(`<div class="pk-feld">
+      <div class="pk-kette">${[["💻","Dieser PC"],...pfad.map(n=>["📁",n])].map(([ico,n],i)=>`<button class="pk-glied${d.pz===i?" an":""}${ok&&i===pfad.length?" richtig":""}" data-c="${i}">${i?ordnerBild(lpOrdnerArt(pfad)):LP_PC.replace(/width="18" height="18"/,'width="40" height="40"')}<span>${esc(n)}</span></button><i class="pk-pfeil">›</i>`).join("")}
+        <span class="pk-datei${ok?" weg":""}" id="pkd">${dateiBild(datei)}<span>${esc(datei)}</span></span></div>
+      ${lpFenster(k==null?"…":k===0?"Dieser PC":pfad[k-1],k==null?"📂":k===0?LP_PC:ordnerBild(lpOrdnerArt(pfad)).replace("<svg",'<svg width="20" height="16"'),inhalt,{cls:"auf gross pk-fenster",farbe:k?farbe():"#6fb1ff"})}</div>`,{leiste:"Pfad lesen"});
     const fx=lpFx(el);
-    el.querySelectorAll(".lw-c").forEach((c,i)=>{if(i===d.pz)c.classList.add("an");c.onclick=()=>{if(d.pz===pfad.length)return;d.pz=i;ctx.speichern();zeichne();
-      const cc=el.querySelectorAll(".lw-c")[i];
-      if(i===pfad.length){const z=el.querySelector("[data-ziel]");z.classList.add("plopp");fx.jubel(cc,"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),500)}
-      else{ctx.fehler();fx.nein(cc,i<pfad.length?"Tiefer!":"Nein");fx.sag(false,"Die Datei liegt nicht direkt hier. Sie liegt im <b>letzten</b> Ordner vor dem Dateinamen.")}}});
+    el.querySelectorAll(".pk-glied").forEach(c=>c.onclick=()=>{if(d.pz===pfad.length)return;const i=+c.dataset.c;d.pz=i;ctx.speichern();
+      if(i===pfad.length){const quelle=el.querySelector("#pkd").getBoundingClientRect();zeichne();
+        const platz=el.querySelector("#pkplatz");platz.outerHTML=lpDatei(datei,'id="pkneu"');const neu=el.querySelector("#pkneu"),ziel=neu.getBoundingClientRect();
+        neu.animate([{transform:`translate(${quelle.left-ziel.left}px,${quelle.top-ziel.top}px) scale(1.2)`},{transform:"none"}],{duration:600,easing:"cubic-bezier(.3,1.2,.5,1)"});
+        fx.jubel(el.querySelector(".pk-glied.richtig"),"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),700)}
+      else{zeichne();ctx.fehler();fx.nein(el.querySelectorAll(".pk-glied")[i],"Hier nicht!")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben im Pfad auf den Ordner, in dem die Datei liegt.");return false};
+  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben den Ordner an, in dem die Datei liegt.");return false};
   ctx.loesung=()=>{d.pz=pfad.length;zeichne()};
 }}}
 

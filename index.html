@@ -1643,6 +1643,24 @@ body.agent.ag-spiel .ag-helfer{display:none!important}
 body.agent.ag-spiel h1{font-size:1.5rem;margin:0 0 8px;opacity:.85}
 body.agent.ag-spiel .art{display:none}
 body.agent.ag-spiel .steps{margin-bottom:10px}
+
+/* Pfad lesen als Ordner-Kette */
+.pk-feld{position:absolute;inset:12px 14px 42px;display:flex;flex-direction:column;gap:10px;z-index:2;will-change:transform}
+.os-schirm.mit-auftrag .pk-feld{top:72px}
+.pk-kette{display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.88);border-radius:16px;padding:8px 10px;box-shadow:0 4px 14px rgba(31,35,64,.1)}
+.pk-glied{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;padding:6px 4px;border:2.5px solid transparent;border-radius:14px;background:none;cursor:pointer;color:#1f2340;font:600 .85rem var(--sans);transition:transform .15s,background .15s}
+.pk-glied svg{width:46px;height:auto;display:block}
+.pk-glied:hover{background:#fff4d6;transform:translateY(-3px)}
+.pk-glied.an{border-color:#f2643b;background:#fff1ec}
+.pk-glied.richtig{border-color:#19b48f;background:#e3f6ef}
+.pk-pfeil{font:400 1.8rem var(--serif);font-style:normal;color:#b9c0d0}
+.pk-datei{display:flex;flex-direction:column;align-items:center;gap:2px;width:100px;font:600 .8rem var(--sans);color:#1f2340;animation:pk-wink 1.4s ease-in-out infinite}
+.pk-datei svg{width:42px;height:auto}
+.pk-datei.weg{visibility:hidden}
+@keyframes pk-wink{50%{transform:translateY(-5px)}}
+.pk-fenster{flex:1}
+.pk-leer{text-align:center;font:600 1.05rem var(--sans);color:#6b6880;margin:40px 0}
+.pk-nicht{text-align:center;font:600 1rem var(--sans);color:#c23b2e;margin:8px 0 0}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1797,7 +1815,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="e01142b0f7";
+const VERSION="7e82f864e2";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -4641,22 +4659,27 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
 
 /* ===== 5. Pfad-Detektiv: auf den Ordner im Pfad tippen, in dem die Datei direkt liegt ===== */
 function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
-  d.pz=d.pz??null;
-  const zeichne=()=>{const k=d.pz,inhalt=k==null?`<p class="lw-leer">Tippe oben auf einen Ordner.</p>`
-      :(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o);
-        return n.length?`<div class="lw-grid">${n.map(x=>x===datei?lpDatei(x,'data-ziel="1"'):typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}</div>`:`<p class="lw-leer">Leer.</p>`})();
-    el.innerHTML=laptop(`<div class="pd-feld"><div class="pd-gesucht">${dateiBild(datei).replace("<svg",'<svg width="34"')}<span>Wo liegt <b>${esc(datei)}</b>?</span></div>
-      ${lpFenster(k==null?"Dieser PC":k===0?"Dieser PC":pfad[k-1],LP_PC,inhalt,{pfad:lpPfad(pfad,{klick:true}),cls:"auf gross"})}</div>`,{leiste:"Tippe im Pfad auf den richtigen Ordner"});
-    if(lpSetze(el,`Wo liegt <b>${esc(datei)}</b>? Tippe oben im Pfad den Ordner an, in dem sie direkt liegt.`))el.querySelector(".pd-gesucht")?.remove();
+  /* Seit 02.12.2026 (23 Uhr, Talib: „undeutlich“): Der Pfad steht groß als Kette aus Ordnern, am Ende die Datei.
+     Man tippt den Ordner an, in dem sie liegt. Er öffnet sich darunter: Liegt sie dort, fliegt sie hinein. Sonst sieht man: hier nicht. */
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.pz=d.pz??null;
+  const farbe=k=>ORDNER_FARBE[lpOrdnerArt(pfad)]?.[0]||"#6fb1ff";
+  const zeichne=()=>{const k=d.pz,ok=k===pfad.length;
+    const inhalt=k==null?`<p class="pk-leer">👆 Tippe oben auf einen Ordner.</p>`:(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o).filter(x=>x!==datei);
+        return`<div class="lw-grid">${n.map(x=>typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}${ok?`<span id="pkplatz"></span>`:""}</div>${ok?"":`<p class="pk-nicht">Hier ist <b>${esc(datei)}</b> nicht.</p>`}`})();
+    el.innerHTML=laptop(`<div class="pk-feld">
+      <div class="pk-kette">${[["💻","Dieser PC"],...pfad.map(n=>["📁",n])].map(([ico,n],i)=>`<button class="pk-glied${d.pz===i?" an":""}${ok&&i===pfad.length?" richtig":""}" data-c="${i}">${i?ordnerBild(lpOrdnerArt(pfad)):LP_PC.replace(/width="18" height="18"/,'width="40" height="40"')}<span>${esc(n)}</span></button><i class="pk-pfeil">›</i>`).join("")}
+        <span class="pk-datei${ok?" weg":""}" id="pkd">${dateiBild(datei)}<span>${esc(datei)}</span></span></div>
+      ${lpFenster(k==null?"…":k===0?"Dieser PC":pfad[k-1],k==null?"📂":k===0?LP_PC:ordnerBild(lpOrdnerArt(pfad)).replace("<svg",'<svg width="20" height="16"'),inhalt,{cls:"auf gross pk-fenster",farbe:k?farbe():"#6fb1ff"})}</div>`,{leiste:"Pfad lesen"});
     const fx=lpFx(el);
-    el.querySelectorAll(".lw-c").forEach((c,i)=>{if(i===d.pz)c.classList.add("an");c.onclick=()=>{if(d.pz===pfad.length)return;d.pz=i;ctx.speichern();zeichne();
-      const cc=el.querySelectorAll(".lw-c")[i];
-      if(i===pfad.length){const z=el.querySelector("[data-ziel]");z.classList.add("plopp");fx.jubel(cc,"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),500)}
-      else{ctx.fehler();fx.nein(cc,i<pfad.length?"Tiefer!":"Nein");fx.sag(false,"Die Datei liegt nicht direkt hier. Sie liegt im <b>letzten</b> Ordner vor dem Dateinamen.")}}});
+    el.querySelectorAll(".pk-glied").forEach(c=>c.onclick=()=>{if(d.pz===pfad.length)return;const i=+c.dataset.c;d.pz=i;ctx.speichern();
+      if(i===pfad.length){const quelle=el.querySelector("#pkd").getBoundingClientRect();zeichne();
+        const platz=el.querySelector("#pkplatz");platz.outerHTML=lpDatei(datei,'id="pkneu"');const neu=el.querySelector("#pkneu"),ziel=neu.getBoundingClientRect();
+        neu.animate([{transform:`translate(${quelle.left-ziel.left}px,${quelle.top-ziel.top}px) scale(1.2)`},{transform:"none"}],{duration:600,easing:"cubic-bezier(.3,1.2,.5,1)"});
+        fx.jubel(el.querySelector(".pk-glied.richtig"),"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),700)}
+      else{zeichne();ctx.fehler();fx.nein(el.querySelectorAll(".pk-glied")[i],"Hier nicht!")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben im Pfad auf den Ordner, in dem die Datei liegt.");return false};
+  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben den Ordner an, in dem die Datei liegt.");return false};
   ctx.loesung=()=>{d.pz=pfad.length;zeichne()};
 }}}
 
@@ -5412,96 +5435,96 @@ station({
      damit laufende Stände der Kinder passen. Den Auftrag sagt das Tier; der Merksatz kommt nach dem Lösen. */
   schritte:[
     ordnerSpiel({titel:"Chaos auf dem Laptop",punkte:10,
-      auftrag:"Der Laptop ist ein Chaos! Zieh jede Datei in den richtigen Ordner.",
+      auftrag:"Zieh jede Datei in den richtigen Ordner!",
       ordner:[["b","Bilder"],["v","Videos"],["m","Musik"],["d","Dokumente"]],
       dateien:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,"bbvvmmdd"[i]]),
       merke:"Das Ende nach dem Punkt heißt <b>Dateiendung</b>."}),
     endungDoktor({titel:"Der Datei-Doktor",punkte:15,
-      auftrag:"Diese Dateien sind kaputt! Zieh die richtige Endung auf die Datei.",
+      auftrag:"Zieh die richtige Medizin auf die Datei!",
       dateien:[{name:"fallrueckzieher",echt:".mp4"},{name:"aufstellung-samstag",echt:".docx"},{name:"torjubel",echt:".mp3"},{name:"mannschaftsfoto",echt:".jpg"}],
       merke:"Die Endung sagt dem Computer, welches <b>Programm</b> die Datei öffnet."}),
     endungMemory({titel:"Endungs-Memory",punkte:10,
-      auftrag:"Finde die Paare: Endung und was drin ist.",
+      auftrag:"Finde die Paare!",
       paare:[[".jpg","Foto","🖼️"],[".mp4","Video","🎬"],[".mp3","Lied","🎵"],[".docx","Word-Text","📝"],[".pdf","Blatt zum Drucken","📄"],[".exe","Programm","⚙️"]],
       merke:"Eine <b>.exe</b> startet ein Programm. Öffne nie eine .exe von Fremden."}),
     eindringling({titel:"Wer gehört nicht hierher?",punkte:10,
-      auftrag:"In jedem Ordner versteckt sich eine falsche Datei. Klick sie raus!",
+      auftrag:"Welche Datei passt nicht? Klick sie raus!",
       runden:[{ordner:["Videos","Tore"],dateien:["torjubel.mp3","freistoss-tor.mp4","elfmeter-finale.mp4","fallrueckzieher.mp4"]},
         {ordner:["Bilder","Sammelkarten"],dateien:["aufstellung-pokal.docx","sammelkarte-nr7.jpg","sammelkarte-nr10.png","sammelkarte-nr3.jpg"]},
         {ordner:["Musik","Kabine"],dateien:["mannschaftsfoto.jpg","kabinen-playlist.mp3","torjubel.mp3","vereinslied.mp3"]},
         {ordner:["Dokumente","Turniere"],dateien:["turnier-video.mp4","turnier-mai.pdf","turnier-juni.docx","spielplan.pdf"]}],
       merke:"In einen Ordner gehören Dateien, die <b>zusammenpassen</b>."}),
     ordnerReise({titel:"Das Torvideo",punkte:10,baum:VEREIN2,ziel:["Videos","Verein","Tore"],datei:"freistoss-tor.mp4",hilfe:true,
-      auftrag:"Speichere das Torvideo in Videos › Verein › Tore. Doppelklick öffnet einen Ordner.",
+      auftrag:"Speichere in: <b>Videos › Verein › Tore</b>",
       merke:"Ein <b>Ordner</b> kann Dateien und weitere Ordner enthalten – wie Schubladen im Schrank."}),
     ordnerReise({titel:"Die Aufstellung",punkte:10,baum:VEREIN2,ziel:["Dokumente","Verein","Aufstellungen"],datei:"aufstellung-pokal.docx",
-      auftrag:"Jetzt ohne Hilfe: Wo gehört die Aufstellung hin? Speichere sie dort.",
+      auftrag:"Wo gehört die Aufstellung hin? Speichere sie dort!",
       merke:"Oben im Fenster siehst du immer, <b>wo</b> du gerade bist."}),
     ordnerReise({titel:"Die Sammelkarten",punkte:15,baum:VEREIN2,ziel:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr10.jpg",
-      auftrag:"Die neue Sammelkarte gehört zur Saison 2026. Der Ordner liegt tief!",
+      auftrag:"Speichere die Karte in <b>Saison 2026</b>!",
       merke:"Mit <b>‹</b> gehst du einen Ordner zurück."}),
     pfadDetektiv({titel:"Einen Pfad lesen",punkte:10,baum:VEREIN2,pfad:["Videos","Verein","Training"],datei:"dribbeln.mp4",
-      auftrag:"Oben steht der Weg zur Datei. Tippe den Ordner an, in dem sie direkt liegt.",
+      auftrag:"In welchem Ordner liegt <b>dribbeln.mp4</b>?",
       merke:"Der Weg zu einer Datei heißt <b>Pfad</b>. Die Datei liegt im <b>letzten</b> Ordner."}),
     ordnerReise({titel:"Die Karte Nummer 7",punkte:10,baum:VEREIN2,modus:"finden",ziel:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr7.jpg",
-      auftrag:"Der Trainer sucht die Sammelkarte Nummer 7 aus der Saison 2026. Finde sie und öffne sie.",
+      auftrag:"Finde die <b>Karte Nr. 7</b> und öffne sie!",
       merke:"Du bist den Pfad <b>Bilder › Verein › Sammelkarten › Saison 2026</b> gegangen."}),
     ordnerTiefe({titel:"Wie tief liegt die Datei?",punkte:10,pfad:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr7.jpg",antwort:4,
-      auftrag:"Schau, wie die Ordner ineinander stecken. Wie viele sind es?",
+      auftrag:"Wie viele Ordner sind es?",
       merke:"Jeder Ordner im Pfad ist eine <b>Ebene</b> tiefer."}),
     suchBlitz({titel:"Such-Blitz",punkte:15,dateien:DATEIEN,
-      auftrag:"Tippe ein Wort ins Suchfeld. Was nicht passt, verschwindet.",
+      auftrag:"Benutze die Suche!",
       fragen:[{frage:"Wie viele Videos gibt es? Such nach <b>.mp4</b>.",zahl:true,optionen:[2,3,4,5,6],antwort:["4"],tipp:"Tippe .mp4 ins Suchfeld und zähl, was übrig bleibt."},
         {frage:"Such nach <b>turnier</b>. Tippe die Datei vom Turnier im <b>Mai</b> an.",antwort:["turnier-mai.pdf"],tipp:"Such nach turnier. Im Namen steht der Monat."},
         {frage:"Wie viele Dateien haben <b>training</b> im Namen?",zahl:true,optionen:[1,2,3,4,5],antwort:["3"],tipp:"Such nach training und zähl alle Treffer."},
         {frage:"Such nach <b>.jpg</b>. Welches Foto hat einen <b>schlechten Namen</b>?",antwort:["bild.jpg"],tipp:"Bei welchem Namen weißt du nicht, was auf dem Foto ist?"}],
       merke:"Die <b>Suche</b> schaut in alle Ordner. Ein Wort aus dem Namen reicht."}),
     sortDetektiv({titel:"Der Datei-Detektiv",punkte:15,
-      auftrag:"Tipp oben auf eine Spalte. Dann sortiert der Computer die Liste für dich.",
+      auftrag:"Tipp oben auf eine Spalte!",
       dateien:[["aufstellung-samstag.docx","12.11.2026",20261112,"24 KB",24],["elfmeter-finale.mp4","03.06.2026",20260603,"310 MB",310000],["mannschaftsfoto-2026.jpg","20.08.2026",20260820,"4 MB",4000],
         ["torjubel.mp3","15.09.2025",20250915,"6 MB",6000],["turnier-mai.pdf","02.05.2026",20260502,"180 KB",180],["notiz.txt","28.10.2026",20261028,"1 KB",1],["training-dribbeln.mp4","09.10.2026",20261009,"95 MB",95000]],
       fragen:[{frage:"Welche Datei ist am <b>größten</b>?",antwort:"elfmeter-finale.mp4",spalte:"g"},{frage:"Welche Datei wurde <b>zuletzt</b> geändert?",antwort:"aufstellung-samstag.docx",spalte:"d"},
         {frage:"Welche Datei ist am <b>kleinsten</b>?",antwort:"notiz.txt",spalte:"g"},{frage:"Welche Datei ist die <b>älteste</b>?",antwort:"torjubel.mp3",spalte:"d"}],
       merke:"Videos brauchen am meisten <b>Speicherplatz</b>."}),
     namenCheck({titel:"Gute Namen, schlechte Namen",punkte:10,
-      auftrag:"Verrät der Name, was drin ist? Zieh die Datei auf die richtige Seite.",
+      auftrag:"Guter oder schlechter Name?",
       karten:[["aufstellung-pokal-2026.docx",true],["Neues Dokument (3).docx",false],["asdfgh.docx",false],["torwart-training-november.pdf",true],["bild.jpg",false],["mannschaftsfoto-2026.jpg",true],["dings.mp4",false],["elfmeter-finale.mp4",true]],
       merke:"Ein guter Name verrät, was <b>drin</b> ist."}),
     umbenennen({titel:"Du gibst den Namen",punkte:15,
-      auftrag:"Gib jeder Datei einen guten Namen: Rechtsklick › Umbenennen › tippen › Enter.",
+      auftrag:"Gib der Datei einen guten Namen!",
       runden:[{start:"IMG_2041.jpg",bild:"🧤",was:"Foto vom Torwart",endung:true,pruef:k=>!k.includes("torwart")?"Im Namen soll <b>torwart</b> vorkommen.":!k.endsWith(".jpg")?"Ein Foto endet auf <b>.jpg</b>.":/\s/.test(k)?"Bitte ohne Leerzeichen, zum Beispiel <b>torwart-training.jpg</b>.":null},
         {start:"VID_0007.mp4",bild:"⚽",was:"Video vom Elfmeter",endung:true,pruef:k=>!k.includes("elfmeter")?"Im Namen soll <b>elfmeter</b> vorkommen.":!k.endsWith(".mp4")?"Ein Video endet auf <b>.mp4</b>.":/\s/.test(k)?"Bitte ohne Leerzeichen.":null},
         {start:"Neues Dokument (2).docx",bild:"🎉",was:"Einladung zum Sommerfest",endung:true,pruef:k=>!k.includes("sommerfest")?"Im Namen soll <b>sommerfest</b> vorkommen.":!k.endsWith(".docx")?"Ein Word-Text endet auf <b>.docx</b>.":/\s/.test(k)?"Bitte ohne Leerzeichen.":null}],
       merke:"Schreib Namen klein und mit <b>-</b> statt Leerzeichen."}),
     umbenennen({titel:"Profi-Trick: Umbenennen",punkte:10,
-      auftrag:"Das ist die Aufstellung für Samstag. Benenne sie um!",
+      auftrag:"Benenne die Aufstellung um!",
       runden:[{start:"Neues Dokument (3).docx",bild:"⚽📋",was:"Aufstellung für Samstag",pruef:k=>!k.includes("aufstellung")?"Im Namen soll <b>aufstellung</b> vorkommen.":!k.endsWith(".docx")?"Die Endung <b>.docx</b> muss bleiben.":/\s/.test(k)?"Bitte ohne Leerzeichen.":null}],
       merke:"Profi-Trick: Datei anklicken und <b>F2</b> drücken."}),
     stickMission({titel:"Ab auf den Stick",punkte:20,
-      auftrag:"Morgen ist das Turnier. Erledige die Aufträge mit Ziehen.",
+      auftrag:"Zieh die Dateien!",
       start:{laptop:["freistoss-tor.mp4","aufstellung-pokal.docx","foto-alt.jpg"],stick:[]},
       missionen:[
-        {auftrag:"Das Torvideo soll auf den Stick <b>und</b> auf dem Laptop bleiben.",test:h=>h("laptop","freistoss-tor.mp4")&&h("stick","freistoss-tor.mp4")},
-        {auftrag:"Die Aufstellung soll <b>nur noch</b> auf dem Stick sein.",test:h=>h("stick","aufstellung-pokal.docx")&&!h("laptop","aufstellung-pokal.docx")},
-        {auftrag:"Das alte Foto braucht niemand. Wirf es in den Papierkorb.",test:h=>!h("laptop","foto-alt.jpg")&&h("korb","foto-alt.jpg")},
-        {auftrag:"Doch behalten! Öffne den Papierkorb (Doppelklick) und hol das Foto zurück.",test:h=>h("laptop","foto-alt.jpg")}],
+        {auftrag:"Torvideo auf den Stick – <b>und</b> auf dem Laptop lassen!",test:h=>h("laptop","freistoss-tor.mp4")&&h("stick","freistoss-tor.mp4")},
+        {auftrag:"Aufstellung <b>nur noch</b> auf den Stick!",test:h=>h("stick","aufstellung-pokal.docx")&&!h("laptop","aufstellung-pokal.docx")},
+        {auftrag:"Wirf das alte Foto in den Papierkorb!",test:h=>!h("laptop","foto-alt.jpg")&&h("korb","foto-alt.jpg")},
+        {auftrag:"Doch behalten! Hol das Foto zurück.",test:h=>h("laptop","foto-alt.jpg")}],
       merke:"<b>Kopieren</b> macht eine zweite Datei. <b>Verschieben</b> nicht."}),
     korbRettung({titel:"Der volle Papierkorb",punkte:10,
-      auftrag:"Der Trainer hat zu viel gelöscht! Hol die Dateien von seinem Zettel aus dem Papierkorb zurück.",
+      auftrag:"Hol die Dateien vom Zettel zurück!",
       karten:[["aufstellung-samstag.docx",true],["mannschaftsfoto-2026.jpg",true],["turnier-mai.pdf",true],["elfmeter-finale.mp4",true],
         ["foto-verwackelt.jpg",false,"Verwackelt – das braucht keiner."],["leer.docx",false,"Die Datei ist leer."],["test-test.txt",false,"Nur ein Test."],["aufstellung-samstag-kopie.docx",false,"Eine Kopie – das Original rettest du schon."]],
       merke:"Erst wenn der Papierkorb <b>geleert</b> wird, sind die Dateien wirklich weg."}),
     einsatz({titel:"Hilfe, die Datei ist weg!",punkte:15,
-      auftrag:"Der Trainer hat ein Problem. Lies seine Nachricht – unten steht, was du tun sollst.",
-      szenen:[{typ:"suche",nachricht:"Hilfe! Ich finde meine <b>Aufstellung</b> nicht mehr! 😱",tun:"Tippe unten in die Suche: <b>aufstellung</b>. Dann klick die Aufstellung für Samstag an.",datei:"aufstellung-samstag.docx"},
-        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb mit Doppelklick und hol das Foto heraus.",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
-        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh <b>freistoss-tor.mp4</b> auf den USB-Stick.",datei:"freistoss-tor.mp4"}],
+      auftrag:"Hilf dem Trainer!",
+      szenen:[{typ:"suche",nachricht:"Hilfe! Ich finde meine <b>Aufstellung</b> nicht mehr! 😱",tun:"Tippe unten: <b>aufstellung</b>",datei:"aufstellung-samstag.docx"},
+        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb. Hol das Foto raus!",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
+        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh das Torvideo auf den Stick!",datei:"freistoss-tor.mp4"}],
       merke:"Erst <b>suchen</b>, dann im <b>Papierkorb</b> schauen. Mitnehmen mit dem <b>USB-Stick</b>."}),
     neuerOrdner({titel:"Einen neuen Ordner anlegen",punkte:10,name:"Sommerturnier",
-      auftrag:"Der Trainer braucht einen Ordner „Sommerturnier“. Leg ihn an!",
+      auftrag:"Leg den Ordner <b>Sommerturnier</b> an!",
       merke:"Neuer Ordner: <b>Rechtsklick › Neu › Ordner</b>."}),
     ordnerReise({titel:"Der verschwundene Pokal",punkte:20,baum:POKAL,modus:"raetsel",code:"FLANKE",
-      auftrag:"Der Pokal ist weg! Öffne die Dateien und folge den Hinweisen zum Codewort.",
+      auftrag:"Folge den Hinweisen zum Codewort!",
       merke:"Du kannst dich jetzt in <b>Ordnern</b> zurechtfinden wie ein Detektiv."}),
     Object.assign(luecken({titel:"Merk-Check",punkte:15,
       saetze:["Das Ende nach dem Punkt heißt {Dateiendung}.","Ein {Ordner} enthält Dateien.","Der Weg zu einer Datei heißt {Pfad}.","Gelöschte Dateien liegen im {Papierkorb}.","Mit der {Suche} findest du Dateien schnell."],
