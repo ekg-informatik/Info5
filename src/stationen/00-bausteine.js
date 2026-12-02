@@ -71,7 +71,8 @@ function sortieren({titel,punkte=10,merke,text,toepfe,karten,warum,breit,art="So
 function reihenfolge({titel,punkte=10,merke,text,schritte,art="Reihenfolge"}){return{titel,punkte,merke,art,zeige(el,ctx){
   /* Schritt für Schritt: Das Kind wählt immer nur den NÄCHSTEN Schritt und erfährt sofort, ob er stimmt.
      (Früher: erst alles einordnen, dann prüfen – das war für viele zu schwer.) */
-  const d=ctx.daten;if(!d.reihe){d.reihe=mischenAnders(schritte.map((_,i)=>i));ctx.speichern()}
+  const d=ctx.daten;if(!d.reihe||d.reihe.length!==schritte.length){d.reihe=mischenAnders(schritte.map((_,i)=>i));d.gew=[];ctx.speichern()}
+  let fehlHier=0;   // Fehler am aktuellen Platz – ab 2 leuchtet der richtige Schritt (seit 02.12.2026)
   d.gew=(d.gew||[]).filter((x,k)=>x===k);   // nur der richtige Anfang zählt (auch bei alten Ständen)
   const n=schritte.length,WORT=["Erstes","Zweites","Drittes","Viertes","Fünftes","Sechstes","Siebtes","Achtes"];
   let falsch=-1;
@@ -80,13 +81,13 @@ function reihenfolge({titel,punkte=10,merke,text,schritte,art="Reihenfolge"}){re
     const tipp=fertig?`<span class="pschritt">✓</span> Alle Schritte stehen in der richtigen Reihenfolge. Tippe unten auf „Weiter“.`
       :`<span class="pschritt">${k+1}</span> Was kommt als <b>${WORT[k]||(k+1)+"."}</b>? Klick den Schritt links an.`;
     el.innerHTML=kopfText(text)+`<p class="paar-tipp">${tipp}</p>
-      <div class="paar"><div><p class="eyebrow">Diese Schritte fehlen noch</p><div class="karten spalte">${frei.map(i=>`<button class="karte${falsch===i?" falsch":""}" data-f="${i}">${schritte[i]}</button>`).join("")||`<p class="muted">Alle eingeordnet.</p>`}</div></div>
+      <div class="paar"><div><p class="eyebrow">Diese Schritte fehlen noch</p><div class="karten spalte">${frei.map(i=>`<button class="karte${falsch===i?" falsch":""}${fehlHier>=2&&i===k?" tipp-leucht":""}" data-f="${i}">${schritte[i]}</button>`).join("")||`<p class="muted">Alle eingeordnet.</p>`}</div></div>
       <div><p class="eyebrow">Die richtige Reihenfolge</p><ol class="reihe fest">${schritte.map((_,q)=>q<k?`<li class="ok">${schritte[q]}</li>`:`<li class="leer${q===k?" dran":""}">${q===k?"Hier kommt der nächste Schritt hin":"…"}</li>`).join("")}</ol></div></div>${MLD}`;
     el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const i=+b.dataset.f;
-      if(i===d.gew.length){d.gew.push(i);falsch=-1;ctx.speichern();zeichne();
+      if(i===d.gew.length){d.gew.push(i);falsch=-1;fehlHier=0;ctx.speichern();zeichne();
         if(d.gew.length>=n){meldung(el,true,"Richtig. Die Reihenfolge stimmt.");ctx.geschafft(punkte)}
         else meldung(el,true,"Richtig! Und was kommt danach?")}
-      else{falsch=i;ctx.fehler();zeichne();
+      else{falsch=i;fehlHier++;ctx.fehler();zeichne();
         meldung(el,false,i<d.gew.length?"Der Schritt ist schon eingeordnet.":"Das kommt erst <b>später</b>. Überleg: Was muss man <b>vorher</b> machen?")}});
   };
   zeichne();
@@ -136,38 +137,37 @@ const vorlage=(t,label="So steht es da")=>`<div class="vorlage"><span class="vl"
    luecken({titel,punkte,text,saetze:["Die {Maus} ist ein {Eingabegerät}."],extra:["Drucker"]})
    Wort antippen → es springt in die nächste freie Lücke. Lücke antippen → Wort geht zurück. */
 function luecken({titel,punkte=15,merke,text,saetze,extra=[],art="Merk-Check"}){return{titel,punkte,merke,art,zeige(el,ctx){
+  /* Seit 02.12.2026 viel leichter: immer nur EIN Satz mit EINER Lücke und drei Wörtern zur Auswahl.
+     Richtig → Wort springt in die Lücke, nächster Satz. Falsch → Wort wackelt, kostet wie überall einen Versuch.
+     (Vorher: alle Sätze und ein großer Wortkasten auf einmal – zu viel Text und zu schwer.) */
   const d=ctx.daten;const teile=[],soll=[];
   saetze.forEach(z=>{const t=[];z.split(/(\{[^}]+\})/).forEach(x=>{if(/^\{.*\}$/.test(x)){t.push(soll.length);soll.push(x.slice(1,-1))}else if(x)t.push(x)});teile.push(t)});
   const woerter=[...soll,...extra];
   if(!d.reihe||d.reihe.length!==woerter.length){d.reihe=mischen(woerter.map((_,i)=>i));d.f={};ctx.speichern()}
-  d.f=d.f||{};let falsch=new Set(),wahl=null;
-  const benutzt=()=>new Set(Object.values(d.f));
-  const frei=()=>soll.map((_,g)=>g).filter(g=>d.f[g]==null);
-  /* Satz als Reihe aus einzelnen Wörtern und Lücken (seit 26.11.2026): bricht sauber um, nichts überlappt.
-     Satzzeichen direkt nach einer Lücke kleben an der Lücke („Pfad.“), damit sie nicht allein in die nächste Zeile rutschen. */
-  let ziel=null;
-  const lk=x=>`<button class="luecke${d.f[x]!=null?" voll":""}${x===ziel?" dran":""}${falsch.has(x)?" falsch":""}" data-g="${x}" aria-label="Lücke ${x+1}${d.f[x]!=null?": "+esc(woerter[d.f[x]]):" – leer"}">${d.f[x]!=null?esc(woerter[d.f[x]]):x===ziel?"hier":""}</button>`;
-  const satz=t=>{const items=[];
-    t.forEach(x=>{if(typeof x==="number"){items.push(lk(x));return}
-      x.split(/\s+/).forEach((w,k)=>{if(!w)return;
-        if(k===0&&!/^\s/.test(x)&&items.length&&/^[.,!?;:…“”"')]/.test(w))items[items.length-1]=`<span class="lk-paar">${items[items.length-1]}<span>${esc(w)}</span></span>`;
-        else items.push(`<span>${esc(w)}</span>`)})});
-    return`<li><p class="lsatz">${items.join("")}</p></li>`};
+  d.f=d.f||{};Object.keys(d.f).forEach(g=>{if(woerter[d.f[g]]!==soll[g])delete d.f[g]});   // alte Stände: nur richtige Wörter behalten
+  d.wahl=d.wahl||{};let falsch=-1;
+  const satzVon=g=>teile.findIndex(t=>t.includes(g));
+  const offen=()=>soll.map((_,g)=>g).filter(g=>d.f[g]==null);
+  /* drei Wörter: das richtige und zwei andere, pro Lücke einmal gemischt und gespeichert */
+  const auswahl=g=>{if(!d.wahl[g]){const andere=mischen(woerter.map((_,i)=>i).filter(i=>woerter[i]!==soll[g]));d.wahl[g]=mischen([g,...andere.slice(0,2)]);ctx.speichern()}return d.wahl[g]};
+  const zeig=(t,dran)=>t.map(x=>typeof x==="number"?(d.f[x]!=null?`<b class="lk-ok">${esc(woerter[d.f[x]])}</b>`:x===dran?`<span class="lk-hier">?</span>`:`<span class="lk-hier leer">…</span>`):esc(x)).join("");
   const zeichne=()=>{
-    const b=benutzt(),offen=frei();ziel=wahl!=null&&d.f[wahl]==null?wahl:offen[0];
-    el.innerHTML=kopfText(text||"Setz die Wörter aus dem Wortkasten in die Lücken. Tippe ein Wort an – es springt in die markierte Lücke.")+`
-      <div class="wortkasten">${d.reihe.map(i=>`<button class="wort${b.has(i)?" weg":""}" data-w="${i}" ${b.has(i)?"disabled":""}>${esc(woerter[i])}</button>`).join("")}</div>
-      <ol class="ltext">${teile.map(satz).join("")}</ol>${MLD}`;
-    el.querySelectorAll("[data-w]").forEach(k=>k.onclick=()=>{const o=frei();if(!o.length)return;const g=wahl!=null&&d.f[wahl]==null?wahl:o[0];
-      d.f[g]=+k.dataset.w;wahl=null;falsch.delete(g);ctx.speichern();zeichne()});
-    el.querySelectorAll("[data-g]").forEach(k=>k.onclick=()=>{const g=+k.dataset.g;
-      if(d.f[g]!=null){delete d.f[g];falsch.delete(g);wahl=g;ctx.speichern()}else wahl=g;zeichne()});
+    const o=offen(),n=soll.length,g=o[0];
+    if(g==null){el.innerHTML=kopfText(text||"")+`<ol class="lk-fertig">${teile.map(t=>`<li>${zeig(t,-1)}</li>`).join("")}</ol>${MLD}`;return}
+    const t=teile[satzVon(g)];
+    el.innerHTML=kopfText(text||"")+`<p class="eyebrow">Satz ${n-o.length+1} von ${n}</p>
+      <p class="lk-satz">${zeig(t,g)}</p>
+      <p class="lk-frage">Welches Wort passt?</p>
+      <div class="lk-wahl">${auswahl(g).map(i=>`<button class="karte lk-wort${falsch===i?" falsch":""}" data-w="${i}" ${falsch===i?"disabled":""}>${esc(woerter[i])}</button>`).join("")}</div>
+      ${n-o.length?`<ol class="lk-fertig">${soll.map((_,k)=>k).filter(k=>d.f[k]!=null).map(k=>satzVon(k)).filter((v,i,a)=>a.indexOf(v)===i).map(si=>`<li>${zeig(teile[si],-1)}</li>`).join("")}</ol>`:""}${MLD}`;
+    el.querySelectorAll("[data-w]").forEach(k=>k.onclick=()=>{const i=+k.dataset.w;
+      if(woerter[i]===soll[g]){d.f[g]=i;falsch=-1;ctx.speichern();zeichne();
+        if(!offen().length){meldung(el,true,"Richtig. Alle Sätze sind fertig.");ctx.geschafft(punkte)}else meldung(el,true,"Richtig!")}
+      else{falsch=i;ctx.fehler();zeichne();meldung(el,false,"Das passt nicht. Lies den Satz noch einmal.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{const fs=soll.map((w,g)=>d.f[g]!=null&&woerter[d.f[g]]===w?-1:g).filter(g=>g>=0);
-    return bewerte(ctx,el,{leer:frei().length>0,leerText:"Füll zuerst alle Lücken.",fehler:fs.length,stand:soll.map((_,g)=>d.f[g]).join(),punkte,
-      okText:"Richtig. Alle Lücken stimmen.",markiere:()=>{falsch=new Set(fs);zeichne()}})};
-  ctx.loesung=()=>{d.f={};soll.forEach((w,g)=>{d.f[g]=woerter.findIndex((x,i)=>x===w&&!Object.values(d.f).includes(i))});zeichne()};
+  ctx.pruefer=()=>{if(!offen().length){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle zuerst das passende Wort.");return false};
+  ctx.loesung=()=>{soll.forEach((w,g)=>{d.f[g]=woerter.indexOf(w)});zeichne()};
   if(ctx.geloest)schonGeloest(el);
 }}}
 
