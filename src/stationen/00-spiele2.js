@@ -405,21 +405,28 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
 
 /* ===== 13. Papierkorb-Rettung: Papierkorb ist offen. Was der Trainer braucht, rausziehen (oder antippen) ===== */
 function korbRettung({titel,punkte=10,merke,auftrag,karten,art="Retten"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
-  d.kr=d.kr||[];const n=karten.filter(k=>k[1]).length;
+  /* Seit 02.12.2026 (22:45, Talib: „unklar“): Links ein Zettel vom Trainer mit den 4 Dateien, die er braucht (Haken beim Retten),
+     darunter das Ablagefeld „Laptop“. Retten: ins Feld ziehen ODER Rechtsklick → Wiederherstellen. Müll wird abgewiesen. */
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.kr=d.kr||[];const n=karten.filter(k=>k[1]).length;
   const zeichne=()=>{const fertig=d.kr.length>=n;
-    el.innerHTML=laptop(`<div class="kr-feld"><div class="sm-desk kr-desk" id="krd"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.kr.map(i=>lpDatei(karten[i][0])).join("")}</div></div>
-      ${lpFenster("Papierkorb","🗑️",`<div class="lw-grid">${karten.map((k,i)=>d.kr.includes(i)?"":lpDatei(k[0],`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross kr-korb"})}</div>`,{leiste:fertig?"Alles Wichtige gerettet":"Gerettet",fort:[d.kr.length,n]});
+    el.innerHTML=laptop(`<div class="kr-feld">
+      <div class="kr-links">
+        <div class="kr-zettel"><b>📝 Das brauche ich noch!</b><ul>${karten.filter(k=>k[1]).map(k=>{const i=karten.indexOf(k);return`<li class="${d.kr.includes(i)?"ok":""}"><i>${d.kr.includes(i)?"✓":""}</i>${lpName(k[0])}</li>`}).join("")}</ul><span>– Trainer</span></div>
+        <div class="kr-ziel" id="krd"><span class="kr-zt">💻 Laptop</span><div class="sm-dat">${d.kr.map(i=>lpDatei(karten[i][0])).join("")}</div>${fertig?"":`<em class="kr-pfeil">⬅ Hierher ziehen</em>`}</div>
+      </div>
+      ${lpFenster("Papierkorb","🗑️",`<div class="lw-grid">${karten.map((k,i)=>d.kr.includes(i)?"":lpDatei(k[0],`data-i="${i}"`)).join("")}</div>`,{cls:"auf gross kr-korb",farbe:"#8a93ad"})}</div>`,
+      {leiste:fertig?"Alles Wichtige gerettet":"Papierkorb",fort:[d.kr.length,n]});
     if(fertig)return;
     const fx=lpFx(el),desk=el.querySelector("#krd");
     const retten=(b,z)=>{const i=+b.dataset.i;
       if(karten[i][1]){d.kr.push(i);ctx.speichern();const fertigJetzt=d.kr.length>=n;
         const go=()=>{zeichne();fx.jubel(el.querySelector("#krd"),"Gerettet!");if(fertigJetzt)ctx.geschafft(punkte)};if(z)z.einsaugen(desk,go);else go();return true}
-      ctx.fehler();fx.nein(b,"Das ist Müll!");fx.sag(false,karten[i][2]||"Das braucht der Trainer nicht mehr.");return false};
-    el.querySelectorAll("[data-i]").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[desk],beimLoslassen:()=>retten(b,z),beiKlick:()=>retten(b,null)})});
+      ctx.fehler();fx.nein(b,"Steht nicht auf dem Zettel!");fx.sag(false,(karten[i][2]?karten[i][2]+" ":"")+"Rette nur, was auf dem Zettel steht.");return false};
+    el.querySelectorAll("[data-i]").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[desk],beimLoslassen:()=>retten(b,z),beiKlick:()=>fx.popAn(b,"Ziehen oder Rechtsklick","#2f6fd6")});
+      lpRechtsklick(b,(x,y)=>lpMenue(fx,x,y,[{id:"wieder",t:"Wiederherstellen",ico:"♻️"},{id:"loesch",t:"Endgültig löschen",ico:LP_MI.loesch}],id=>{if(id==="wieder")retten(b,z);else{fx.nein(b,"Lieber nicht!")}}))});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien, die der Trainer braucht, aus dem Papierkorb.");return false};
+  ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien vom Zettel aus dem Papierkorb auf den Laptop.");return false};
   ctx.loesung=()=>{d.kr=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 

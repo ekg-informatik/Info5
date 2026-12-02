@@ -596,3 +596,20 @@ body.agent .lk-fertig{color:#4b4f6b}
 body.agent .lk-fertig{background:#fff;color:#4b4f6b;box-shadow:0 2px 8px rgba(31,35,64,.08)}
 body.agent .lk-fertig .lk-ok,body.agent .lk-satz .lk-ok{color:#0f7a5f;background:#e3f6ef;border-radius:6px;padding:0 5px}
 body.agent .lk-satz .lk-hier.leer{color:#9aa3b5;border-color:#d8dcea;background:#fff}
+
+/* Papierkorb-Rettung: Zettel + Ablagefeld links, Papierkorb rechts */
+.kr-feld{flex-direction:row!important;gap:14px!important}
+.kr-links{flex:0 0 36%;display:flex;flex-direction:column;gap:10px;min-height:0}
+.kr-zettel{background:#fff7c2;border-radius:4px 4px 14px 4px;padding:10px 14px 8px;box-shadow:0 6px 14px rgba(31,35,64,.15);transform:rotate(-1.5deg);color:#1f2340}
+.kr-zettel b{font:400 1.05rem var(--serif)}
+.kr-zettel ul{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:3px}
+.kr-zettel li{display:flex;align-items:center;gap:8px;font:600 .82rem var(--sans)}
+.kr-zettel li i{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;border:2px solid #c9b14a;font-style:normal;font-size:.75rem;color:#fff;flex:none}
+.kr-zettel li.ok i{background:#19b48f;border-color:#19b48f;animation:lp-plopp .3s}.kr-zettel li.ok{color:#8a8f5a;text-decoration:line-through}
+.kr-zettel>span{display:block;text-align:right;font:italic 500 .78rem var(--sans);color:#8a7a30}
+.kr-ziel{position:relative;flex:1;min-height:0;border:3px dashed #19b48f;border-radius:16px;background:rgba(227,246,239,.75);padding:6px;transition:background .2s,transform .2s}
+.kr-ziel.offen{background:#c8f0de;transform:scale(1.02)}
+.kr-zt{display:inline-block;background:#fff;border-radius:8px;padding:2px 8px;font:600 .8rem var(--sans);margin-bottom:2px}
+.kr-pfeil{position:absolute;right:8px;bottom:8px;font:400 1rem var(--serif);font-style:normal;color:#0f8a6c;animation:ez-hupf 1s ease-in-out infinite}
+.kr-ziel .lp-icon{width:80px}
+.kr-korb{flex:1}

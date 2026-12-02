@@ -307,7 +307,7 @@ station({
         {auftrag:"Doch behalten! Öffne den Papierkorb (Doppelklick) und hol das Foto zurück.",test:h=>h("laptop","foto-alt.jpg")}],
       merke:"<b>Kopieren</b> macht eine zweite Datei. <b>Verschieben</b> nicht."}),
     korbRettung({titel:"Der volle Papierkorb",punkte:10,
-      auftrag:"Vier Dateien braucht der Trainer noch. Zieh sie aus dem Papierkorb!",
+      auftrag:"Der Trainer hat zu viel gelöscht! Hol die Dateien von seinem Zettel aus dem Papierkorb zurück.",
       karten:[["aufstellung-samstag.docx",true],["mannschaftsfoto-2026.jpg",true],["turnier-mai.pdf",true],["elfmeter-finale.mp4",true],
         ["foto-verwackelt.jpg",false,"Verwackelt – das braucht keiner."],["leer.docx",false,"Die Datei ist leer."],["test-test.txt",false,"Nur ein Test."],["aufstellung-samstag-kopie.docx",false,"Eine Kopie – das Original rettest du schon."]],
       merke:"Erst wenn der Papierkorb <b>geleert</b> wird, sind die Dateien wirklich weg."}),
