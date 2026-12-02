@@ -226,7 +226,7 @@ station({
   klp:"Informatiksysteme: Dateien und Ordner verwalten (anlegen, benennen, kopieren, verschieben, löschen), Dateitypen an der Endung erkennen, Pfade lesen (hierarchische Ordnerstruktur), Dateien suchen und sortieren",
   schritte:[
     ordnerSpiel({titel:"Chaos auf dem Laptop",punkte:10,
-      text:vomTrainer("Mein Laptop ist ein Chaos. Hilf mir!"),
+      auftrag:"Der Laptop ist ein Chaos! Zieh jede Datei in den richtigen Ordner.",
       ordner:[["b","Bilder"],["v","Videos"],["m","Musik"],["d","Dokumente"]],
       dateien:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,"bbvvmmdd"[i]]),
       merke:"Das Ende nach dem Punkt heißt <b>Dateiendung</b>."}),

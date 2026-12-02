@@ -1210,36 +1210,46 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .karte.tipp-leucht{border-color:#F2B705!important;box-shadow:0 0 0 4px color-mix(in srgb,#F2B705 45%,transparent)!important;animation:tipp-puls 1s ease-in-out infinite}
 @keyframes tipp-puls{50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.karte.tipp-leucht{animation:none}}
-/* ---------- Spiel: Dateien in Ordner (ordnerSpiel, 02.12.2026) ---------- */
-.os-buehne{margin-top:12px;border-radius:18px;padding:18px 16px 14px;background:linear-gradient(180deg,color-mix(in srgb,#6fb1ff 12%,var(--surface)),color-mix(in srgb,#6fb1ff 4%,var(--surface)));border:1px solid color-mix(in srgb,#6fb1ff 22%,var(--line));user-select:none;-webkit-user-select:none}
-.os-oben{position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.os-zahl{position:absolute;right:4px;top:-4px;font-size:.85rem;font-weight:600;color:var(--muted)}
-.os-datei{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 22px 12px;background:var(--surface);border-radius:16px;box-shadow:0 2px 4px rgba(31,35,64,.08),0 10px 24px rgba(31,35,64,.1);cursor:grab;touch-action:none;animation:os-rein .5s cubic-bezier(.2,1.3,.5,1);position:relative;z-index:3}
-.os-datei.zieht{cursor:grabbing;box-shadow:0 18px 40px rgba(31,35,64,.22)}
-.os-datei.nein{animation:os-nein .35s}
-.os-dico svg{display:block}
-.os-name{font-weight:600;font-size:1.05rem}
-.os-hilfe{margin:0;font-size:.95rem;color:var(--muted);text-align:center}
-.os-oben .mld.msg{margin:4px 0 0;padding:6px 14px;font-size:.95rem;text-align:center}
-.os-alles{font:400 1.8rem/1 var(--serif);color:var(--good);animation:os-rein .5s cubic-bezier(.2,1.3,.5,1)}
-.os-ordner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
-.os-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:8px 4px 6px;border-radius:14px;cursor:pointer;color:var(--ink);transition:background .15s}
-.os-o:hover,.os-o.offen{background:color-mix(in srgb,var(--surface) 70%,transparent)}
-.os-bild{width:min(110px,100%)}.os-bild svg{width:100%;height:auto;display:block;overflow:visible}
+/* ---------- Spiel: Dateien in Ordner (ordnerSpiel) – als Laptop-Bildschirm mit Schreibtisch ---------- */
+.os-buehne{position:relative;margin:6px auto 26px;max-width:760px;padding:12px;border-radius:20px 20px 10px 10px;background:#23263a;box-shadow:0 2px 0 #11131f,0 24px 40px -16px rgba(20,22,40,.45);user-select:none;-webkit-user-select:none}
+.os-buehne::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-16px;height:16px;border-radius:0 0 14px 14px;background:linear-gradient(#d9dce6,#b8bccb);box-shadow:0 6px 12px -4px rgba(20,22,40,.35)}
+.os-buehne::before{content:"";position:absolute;left:50%;bottom:-16px;width:90px;height:6px;margin-left:-45px;border-radius:0 0 8px 8px;background:#a5a9b8;z-index:1}
+.os-schirm{position:relative;height:clamp(300px,46vh,380px);border-radius:8px;overflow:hidden;
+  background:radial-gradient(120% 70% at 20% 110%,#9fd3c7 0 38%,transparent 39%),radial-gradient(110% 60% at 85% 115%,#7fb8e8 0 40%,transparent 41%),linear-gradient(180deg,#dcecff,#f5e9ff)}
+.os-ordner{position:absolute;left:14px;top:10px;bottom:38px;display:flex;flex-direction:column;justify-content:space-between;width:104px}
+.os-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;padding:4px;border-radius:10px;cursor:pointer;color:#1f2340;transition:background .15s}
+.os-o:hover,.os-o.offen{background:rgba(255,255,255,.55)}
+.os-bild{width:66px}.os-bild svg{width:100%;height:auto;display:block;overflow:visible}
 .os-bild .o-klappe{transform-origin:60px 88px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .os-bild .o-blatt{transition:transform .25s}
 .os-o:hover .o-klappe,.os-o.offen .o-klappe{transform:skewX(-8deg) scaleY(.84)}
 .os-o:hover .o-blatt,.os-o.offen .o-blatt{transform:translateY(-6px)}
-.os-on{font-weight:600;font-size:1rem}
-.os-anz{position:absolute;right:14%;top:2px;min-width:24px;height:24px;border-radius:12px;background:var(--surface);box-shadow:0 1px 3px rgba(31,35,64,.2);font-size:.8rem;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.os-on{font-weight:600;font-size:.85rem;line-height:1.1}
+.os-anz{position:absolute;right:16px;top:0;min-width:20px;height:20px;border-radius:10px;background:#19b48f;color:#fff;font-size:.72rem;font-weight:700;display:grid;place-items:center;padding:0 5px;animation:os-pop .35s cubic-bezier(.2,1.6,.5,1)}
+.os-mitte{position:absolute;left:128px;right:0;top:0;bottom:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.os-datei{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px 8px;border-radius:10px;cursor:grab;touch-action:none;animation:os-rein .5s cubic-bezier(.2,1.3,.5,1);position:relative;z-index:3;background:rgba(255,255,255,.35);outline:2px solid rgba(255,255,255,.8)}
+.os-datei:hover{background:rgba(255,255,255,.6)}
+.os-datei.zieht{cursor:grabbing;background:rgba(255,255,255,.75);box-shadow:0 14px 30px rgba(31,35,64,.25)}
+.os-datei.nein{animation:os-nein .35s}
+.os-dico svg{display:block;width:66px;height:auto;filter:drop-shadow(0 3px 4px rgba(31,35,64,.18))}
+.os-name{font-weight:600;font-size:.95rem;color:#1f2340;background:rgba(255,255,255,.85);padding:1px 8px;border-radius:6px}
+.os-hilfe{min-height:30px;margin:0;font-size:.92rem;text-align:center}
+.os-mitte .mld.msg{padding:5px 14px;border-radius:99px;margin:0;font-size:.92rem;box-shadow:0 4px 12px rgba(31,35,64,.12)}
+.os-alles{font:400 1.7rem/1 var(--serif);color:#0f7a5f;background:rgba(255,255,255,.85);padding:14px 26px;border-radius:14px;animation:os-rein .5s cubic-bezier(.2,1.3,.5,1)}
+.os-leiste{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);font-size:.8rem;font-weight:600;color:#4b4f6b}
+.os-leiste i{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#4a8fe6,#8566e6)}
 .os-o.schluckt .os-bild{animation:os-schluck .45s ease}
 .os-o.nein .os-bild{animation:os-nein .35s}
-.os-fertig .os-o .os-anz{background:var(--good);color:#fff}
-@keyframes os-rein{from{transform:translateY(-40px) scale(.9);opacity:0}}
+@keyframes os-rein{from{transform:translateY(-30px) scale(.9);opacity:0}}
 @keyframes os-nein{25%{transform:translateX(-7px) rotate(-2deg)}75%{transform:translateX(7px) rotate(2deg)}}
-@keyframes os-schluck{40%{transform:scale(1.12)}}
-@media (max-width:560px){.os-ordner{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.os-datei,.os-alles,.os-o .os-bild{animation:none!important}}
+@keyframes os-schluck{40%{transform:scale(1.18)}}
+@keyframes os-pop{from{transform:scale(0)}}
+@media (max-width:560px){.os-ordner{width:80px}.os-mitte{left:96px}.os-schirm{height:360px}}
+@media (prefers-reduced-motion:reduce){.os-datei,.os-alles,.os-o .os-bild,.os-anz{animation:none!important}}
+
+/* Spiel-Teile im Agenten-Stil: Text und Merke stehen nicht über dem Spiel. Den Auftrag sagt das Tier, das Merke kommt nach dem Lösen. */
+body.agent.ag-spiel .regel,body.agent.ag-spiel .aha.merke{display:none}
+body.agent.ag-spiel h1{margin-bottom:8px}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1267,6 +1277,8 @@ body.agent{
 
 /* Blatt: ruhig, eine feine Kante, weicher Schatten */
 body.agent #app{border:1px solid var(--rand);border-radius:22px;box-shadow:0 1px 3px rgba(31,35,64,.05),0 12px 32px rgba(31,35,64,.06)}
+body.agent.ag-spiel #app{background:transparent;border-color:transparent;box-shadow:none}
+body.agent.ag-spiel .nav{background:var(--bg);border-top-color:transparent}
 body.agent h1{font:400 clamp(1.75rem,3.6vw,2.15rem)/1.1 var(--serif);letter-spacing:.3px;margin:2px 0 14px}
 body.agent h2{font-family:var(--serif);font-weight:400;letter-spacing:.2px}
 body.agent b,body.agent strong{font-weight:600}
@@ -1353,7 +1365,10 @@ body.agent .ag-helfer{display:flex;align-items:center;gap:10px;margin:0 0 12px}
   background:var(--surface,#fff);border-radius:22px;padding:22px 38px;box-shadow:0 18px 50px rgba(31,35,64,.18);animation:ag-ruf 1.3s ease forwards}
 .ag-ruf b{font:400 clamp(30px,4.4vw,44px)/1 "Lilita One",sans-serif;color:var(--mint,#19b48f)}
 .ag-ruf span{font:600 18px Fredoka,sans-serif;color:var(--muted,#6b6880)}
-.ag-ruf.mini{display:none}
+.ag-ruf.lang{animation-duration:3.4s;max-width:min(92vw,440px);text-align:center}
+.ag-gelernt{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#ffd54a 25%,#fff);color:#1f2340;font:500 1.02rem/1.35 Fredoka,sans-serif}
+.ag-gelernt b{font:inherit;font-weight:700;color:inherit}
+.ag-gelernt em{display:block;font-style:normal;font-weight:700;font-size:.8rem;color:#8a6d00;margin-bottom:2px}
 @keyframes ag-ruf{0%{opacity:0;transform:translate(-50%,-44%) scale(.96)}15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-54%)}}
 .ag-konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:34}
 .ag-flieger{display:none}
@@ -1384,7 +1399,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="43ac580403";
+const VERSION="f5e3750e6d";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -2261,7 +2276,8 @@ function seiteStation(st){
   kopfAktiv();
   const AG=agentAn(st);
   if(AG){const art=$(".art i");if(art)art.outerHTML=agentArtIcon(sch.art);
-    agentEinbauen(st,geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Lies den Auftrag und leg los.`:agZufall(["Neuer Auftrag.","Lies erst, dann los.","Weiter geht's."]))}
+    if(sch.auftrag){document.body.classList.add("ag-spiel");aufraeumListe.push(()=>document.body.classList.remove("ag-spiel"))}
+    agentEinbauen(st,sch.auftrag&&!geloest?sch.auftrag:geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Lies den Auftrag und leg los.`:agZufall(["Neuer Auftrag.","Lies erst, dann los.","Weiter geht's."]))}
   /* Übersicht: jederzeit zurück zum Lernpfad (z. B. für die Lernzeit-Wörter). Der Stand ist gespeichert; Fortsetzen über die Station. */
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
   prog.daten[i]=prog.daten[i]||{};
@@ -2289,7 +2305,7 @@ function seiteStation(st){
           prog.erg={...prog.erg,p:summe(prog),z:zeichenAus(prozent(st,prog))}}
         else prog.punkte[i]=p;
         speichern(true);const h=$("#hilfe");if(h)h.innerHTML="";
-        if(AG)agentGeschafft(p);else if(p>0)toast(`Geschafft, +${p} Punkte`);
+        if(AG)agentGeschafft(p,sch.auftrag?sch.merke:"");else if(p>0)toast(`Geschafft, +${p} Punkte`);
         $(".pts").textContent=`${summe(prog)} Punkte`;
         $(".steps").children[i].className="ok";
         if(!frei)setTimeout(()=>{if(!sperre)autoWeiter()},0)}   // Teil von selbst gelöst (nicht über „Weiter“): gleich automatisch weiter
@@ -3928,21 +3944,28 @@ function ordnerBild(art){const [hell,dunkel]=ORDNER_FARBE[art]||ORDNER_FARBE.x;
     <g class="o-klappe"><path d="M6 34 Q6 28 12 28 H108 Q114 28 114 34 L110 82 Q110 88 104 88 H16 Q10 88 10 82Z" fill="${hell}"/>
     <g transform="translate(60 58)">${ORDNER_ICO[art]||""}</g></g></svg>`}
 
+/* Datei als echtes Symbol: weißes Blatt mit Eselsohr, unten ein farbiges Band mit der Endung */
+const ENDUNG_FARBE={jpg:"#e8668a",png:"#e8668a",mp4:"#e5743f",mp3:"#8566e6",docx:"#4a8fe6",pdf:"#d9463b",txt:"#6b7280",exe:"#374151"};
+function dateiBild(name){const e=name.split(".").pop().toLowerCase(),f=ENDUNG_FARBE[e]||"#6b7280";
+  return`<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M8 4 H42 L58 20 V70 Q58 74 54 74 H10 Q6 74 6 70 V8 Q6 4 10 4Z" fill="#fff" stroke="#c9cfdd" stroke-width="1.5"/>
+    <path d="M42 4 V16 Q42 20 46 20 H58" fill="#e6eaf2" stroke="#c9cfdd" stroke-width="1.5"/>
+    <rect x="6" y="46" width="52" height="18" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
+
 /* Datei-Sortier-Spiel: unten vier große Ordner, oben fällt immer EINE Datei herein.
    Das Kind zieht sie in den passenden Ordner (oder klickt auf den Ordner). Richtig: Datei fliegt hinein, Ordner zählt hoch.
    Falsch: Datei wackelt und bleibt, kostet einen Versuch. */
-function ordnerSpiel({titel,punkte=10,merke,text,ordner,dateien,art="Sortieren"}){return{titel,punkte,merke,art,zeige(el,ctx){
+function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten;if(!d.sp||d.sp.n!==dateien.length){d.sp={n:dateien.length,reihe:mischen(dateien.map((_,i)=>i)),fertig:0};ctx.speichern()}
   const S=d.sp,zahl=k=>S.reihe.slice(0,S.fertig).filter(i=>dateien[i][1]===k).length;
   const zeichne=()=>{
     const fertig=S.fertig>=dateien.length,i=fertig?-1:S.reihe[S.fertig];
-    el.innerHTML=kopfText(text)+`<div class="os-buehne${fertig?" os-fertig":""}">
-      <div class="os-oben">${fertig?`<div class="os-alles">Alles aufgeräumt!</div>`
-        :`<div class="os-datei" id="osd" tabindex="0" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dico(dateien[i][0],56)}</span><span class="os-name">${esc(dateien[i][0])}</span></div>
-          <div class="mld os-hilfe">Zieh die Datei in den richtigen Ordner.</div>`}
-        <span class="os-zahl">${Math.min(S.fertig+1,dateien.length)} von ${dateien.length}</span></div>
-      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz">${zahl(k)}</span></button>`).join("")}</div>
-    </div>${fertig?MLD:""}`;
+    el.innerHTML=kopfText(text)+`<div class="os-buehne${fertig?" os-fertig":""}"><div class="os-schirm">
+      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span>${zahl(k)?`<span class="os-anz">${zahl(k)}</span>`:""}</button>`).join("")}</div>
+      <div class="os-mitte">${fertig?`<div class="os-alles">Alles aufgeräumt!</div>`
+        :`<div class="os-datei" id="osd" tabindex="0" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>
+          <div class="mld os-hilfe"></div>`}</div>
+      <div class="os-leiste"><i></i><span>${fertig?"Alles ordentlich":`${dateien.length-S.fertig} ${dateien.length-S.fertig===1?"Datei liegt":"Dateien liegen"} noch herum`}</span></div>
+    </div></div>${fertig?MLD:""}`;
     if(fertig)return;
     const f=el.querySelector("#osd"),os=[...el.querySelectorAll(".os-o")];
     const ablegen=o=>{const k=o.dataset.k;
@@ -4434,7 +4457,7 @@ station({
   klp:"Informatiksysteme: Dateien und Ordner verwalten (anlegen, benennen, kopieren, verschieben, löschen), Dateitypen an der Endung erkennen, Pfade lesen (hierarchische Ordnerstruktur), Dateien suchen und sortieren",
   schritte:[
     ordnerSpiel({titel:"Chaos auf dem Laptop",punkte:10,
-      text:vomTrainer("Mein Laptop ist ein Chaos. Hilf mir!"),
+      auftrag:"Der Laptop ist ein Chaos! Zieh jede Datei in den richtigen Ordner.",
       ordner:[["b","Bilder"],["v","Videos"],["m","Musik"],["d","Dokumente"]],
       dateien:["mannschaftsfoto.jpg","sammelkarte-nr7.png","fallrueckzieher.mp4","elfmeter-finale.mp4","torjubel.mp3","kabinen-playlist.mp3","aufstellung-samstag.docx","turnier-mai.pdf"].map((n,i)=>[n,"bbvvmmdd"[i]]),
       merke:"Das Ende nach dem Punkt heißt <b>Dateiendung</b>."}),
@@ -5797,9 +5820,10 @@ function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");if(!b)ret
 
 /* Großer Zwischenruf in der Bildmitte (wie in der Maus-Mission), klickt nicht weg, geht von selbst */
 let agRuf=null;
-function agentRuf(gross,klein="",farbe="",mini=false){if(agRuf)agRuf.remove();const el=document.createElement("div");el.className="ag-ruf"+(mini?" mini":"");el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<b${farbe?` style="color:${farbe}"`:""}>${gross}</b>${klein?`<span>${klein}</span>`:""}`;document.body.append(el);agRuf=el;
-  setTimeout(()=>{el.remove();if(agRuf===el)agRuf=null},mini?1000:1500)}
+/* merke: Merksatz des Teils – erscheint im Erfolgs-Kärtchen als „Das hast du gelernt“, das Kärtchen bleibt dann länger */
+function agentRuf(gross,klein="",merke=""){if(agRuf)agRuf.remove();const el=document.createElement("div");el.className="ag-ruf"+(merke?" lang":"");el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<b>${gross}</b>${klein?`<span>${klein}</span>`:""}${merke?`<p class="ag-gelernt"><em>Das hast du gelernt</em>${merke}</p>`:""}`;document.body.append(el);agRuf=el;
+  setTimeout(()=>{el.remove();if(agRuf===el)agRuf=null},merke?3400:1500)}
 
 /* Konfetti als Papierschnipsel (Canvas), respektiert „weniger Bewegung“ */
 function agentKonfetti(n=120){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -5821,7 +5845,7 @@ function agentStern(){const z=$(".leiste .pts");if(!z||matchMedia("(prefers-redu
 
 /* Ereignisse aus der Station */
 /* ruhige Fassung: kurzer „Geschafft“-Hinweis mit Punkten, Punkte-Anzeige hüpft – kein Konfetti pro Teil */
-function agentGeschafft(p){agentRuf("Geschafft!",p>0?`+${p} Punkte`:"");setTimeout(()=>{const z=$(".leiste .pts");if(z){z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}},400);agentSag(agZufall(AG_LOB),"gut")}
+function agentGeschafft(p,merke=""){agentRuf("Geschafft!",p>0?`+${p} Punkte`:"",merke);setTimeout(()=>{const z=$(".leiste .pts");if(z){z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}},400);agentSag(agZufall(AG_LOB),"gut")}
 function agentFehler(){agentSag(agZufall(AG_OOPS),"oops")}
 function agentRunde(){agentSag(agZufall(AG_LOB),"gut")}
 

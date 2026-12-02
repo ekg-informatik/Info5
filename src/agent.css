@@ -25,6 +25,8 @@ body.agent{
 
 /* Blatt: ruhig, eine feine Kante, weicher Schatten */
 body.agent #app{border:1px solid var(--rand);border-radius:22px;box-shadow:0 1px 3px rgba(31,35,64,.05),0 12px 32px rgba(31,35,64,.06)}
+body.agent.ag-spiel #app{background:transparent;border-color:transparent;box-shadow:none}
+body.agent.ag-spiel .nav{background:var(--bg);border-top-color:transparent}
 body.agent h1{font:400 clamp(1.75rem,3.6vw,2.15rem)/1.1 var(--serif);letter-spacing:.3px;margin:2px 0 14px}
 body.agent h2{font-family:var(--serif);font-weight:400;letter-spacing:.2px}
 body.agent b,body.agent strong{font-weight:600}
@@ -111,7 +113,10 @@ body.agent .ag-helfer{display:flex;align-items:center;gap:10px;margin:0 0 12px}
   background:var(--surface,#fff);border-radius:22px;padding:22px 38px;box-shadow:0 18px 50px rgba(31,35,64,.18);animation:ag-ruf 1.3s ease forwards}
 .ag-ruf b{font:400 clamp(30px,4.4vw,44px)/1 "Lilita One",sans-serif;color:var(--mint,#19b48f)}
 .ag-ruf span{font:600 18px Fredoka,sans-serif;color:var(--muted,#6b6880)}
-.ag-ruf.mini{display:none}
+.ag-ruf.lang{animation-duration:3.4s;max-width:min(92vw,440px);text-align:center}
+.ag-gelernt{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#ffd54a 25%,#fff);color:#1f2340;font:500 1.02rem/1.35 Fredoka,sans-serif}
+.ag-gelernt b{font:inherit;font-weight:700;color:inherit}
+.ag-gelernt em{display:block;font-style:normal;font-weight:700;font-size:.8rem;color:#8a6d00;margin-bottom:2px}
 @keyframes ag-ruf{0%{opacity:0;transform:translate(-50%,-44%) scale(.96)}15%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-54%)}}
 .ag-konfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:34}
 .ag-flieger{display:none}

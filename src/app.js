@@ -653,7 +653,8 @@ function seiteStation(st){
   kopfAktiv();
   const AG=agentAn(st);
   if(AG){const art=$(".art i");if(art)art.outerHTML=agentArtIcon(sch.art);
-    agentEinbauen(st,geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Lies den Auftrag und leg los.`:agZufall(["Neuer Auftrag.","Lies erst, dann los.","Weiter geht's."]))}
+    if(sch.auftrag){document.body.classList.add("ag-spiel");aufraeumListe.push(()=>document.body.classList.remove("ag-spiel"))}
+    agentEinbauen(st,sch.auftrag&&!geloest?sch.auftrag:geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Lies den Auftrag und leg los.`:agZufall(["Neuer Auftrag.","Lies erst, dann los.","Weiter geht's."]))}
   /* Übersicht: jederzeit zurück zum Lernpfad (z. B. für die Lernzeit-Wörter). Der Stand ist gespeichert; Fortsetzen über die Station. */
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
   prog.daten[i]=prog.daten[i]||{};
@@ -681,7 +682,7 @@ function seiteStation(st){
           prog.erg={...prog.erg,p:summe(prog),z:zeichenAus(prozent(st,prog))}}
         else prog.punkte[i]=p;
         speichern(true);const h=$("#hilfe");if(h)h.innerHTML="";
-        if(AG)agentGeschafft(p);else if(p>0)toast(`Geschafft, +${p} Punkte`);
+        if(AG)agentGeschafft(p,sch.auftrag?sch.merke:"");else if(p>0)toast(`Geschafft, +${p} Punkte`);
         $(".pts").textContent=`${summe(prog)} Punkte`;
         $(".steps").children[i].className="ok";
         if(!frei)setTimeout(()=>{if(!sperre)autoWeiter()},0)}   // Teil von selbst gelöst (nicht über „Weiter“): gleich automatisch weiter

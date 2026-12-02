@@ -16,21 +16,28 @@ function ordnerBild(art){const [hell,dunkel]=ORDNER_FARBE[art]||ORDNER_FARBE.x;
     <g class="o-klappe"><path d="M6 34 Q6 28 12 28 H108 Q114 28 114 34 L110 82 Q110 88 104 88 H16 Q10 88 10 82Z" fill="${hell}"/>
     <g transform="translate(60 58)">${ORDNER_ICO[art]||""}</g></g></svg>`}
 
+/* Datei als echtes Symbol: weißes Blatt mit Eselsohr, unten ein farbiges Band mit der Endung */
+const ENDUNG_FARBE={jpg:"#e8668a",png:"#e8668a",mp4:"#e5743f",mp3:"#8566e6",docx:"#4a8fe6",pdf:"#d9463b",txt:"#6b7280",exe:"#374151"};
+function dateiBild(name){const e=name.split(".").pop().toLowerCase(),f=ENDUNG_FARBE[e]||"#6b7280";
+  return`<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M8 4 H42 L58 20 V70 Q58 74 54 74 H10 Q6 74 6 70 V8 Q6 4 10 4Z" fill="#fff" stroke="#c9cfdd" stroke-width="1.5"/>
+    <path d="M42 4 V16 Q42 20 46 20 H58" fill="#e6eaf2" stroke="#c9cfdd" stroke-width="1.5"/>
+    <rect x="6" y="46" width="52" height="18" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
+
 /* Datei-Sortier-Spiel: unten vier große Ordner, oben fällt immer EINE Datei herein.
    Das Kind zieht sie in den passenden Ordner (oder klickt auf den Ordner). Richtig: Datei fliegt hinein, Ordner zählt hoch.
    Falsch: Datei wackelt und bleibt, kostet einen Versuch. */
-function ordnerSpiel({titel,punkte=10,merke,text,ordner,dateien,art="Sortieren"}){return{titel,punkte,merke,art,zeige(el,ctx){
+function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten;if(!d.sp||d.sp.n!==dateien.length){d.sp={n:dateien.length,reihe:mischen(dateien.map((_,i)=>i)),fertig:0};ctx.speichern()}
   const S=d.sp,zahl=k=>S.reihe.slice(0,S.fertig).filter(i=>dateien[i][1]===k).length;
   const zeichne=()=>{
     const fertig=S.fertig>=dateien.length,i=fertig?-1:S.reihe[S.fertig];
-    el.innerHTML=kopfText(text)+`<div class="os-buehne${fertig?" os-fertig":""}">
-      <div class="os-oben">${fertig?`<div class="os-alles">Alles aufgeräumt!</div>`
-        :`<div class="os-datei" id="osd" tabindex="0" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dico(dateien[i][0],56)}</span><span class="os-name">${esc(dateien[i][0])}</span></div>
-          <div class="mld os-hilfe">Zieh die Datei in den richtigen Ordner.</div>`}
-        <span class="os-zahl">${Math.min(S.fertig+1,dateien.length)} von ${dateien.length}</span></div>
-      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span><span class="os-anz">${zahl(k)}</span></button>`).join("")}</div>
-    </div>${fertig?MLD:""}`;
+    el.innerHTML=kopfText(text)+`<div class="os-buehne${fertig?" os-fertig":""}"><div class="os-schirm">
+      <div class="os-ordner">${ordner.map(([k,name])=>`<button class="os-o" data-k="${k}" aria-label="Ordner ${esc(name)}"><span class="os-bild">${ordnerBild(k)}</span><span class="os-on">${esc(name)}</span>${zahl(k)?`<span class="os-anz">${zahl(k)}</span>`:""}</button>`).join("")}</div>
+      <div class="os-mitte">${fertig?`<div class="os-alles">Alles aufgeräumt!</div>`
+        :`<div class="os-datei" id="osd" tabindex="0" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>
+          <div class="mld os-hilfe"></div>`}</div>
+      <div class="os-leiste"><i></i><span>${fertig?"Alles ordentlich":`${dateien.length-S.fertig} ${dateien.length-S.fertig===1?"Datei liegt":"Dateien liegen"} noch herum`}</span></div>
+    </div></div>${fertig?MLD:""}`;
     if(fertig)return;
     const f=el.querySelector("#osd"),os=[...el.querySelectorAll(".os-o")];
     const ablegen=o=>{const k=o.dataset.k;

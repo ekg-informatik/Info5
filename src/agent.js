@@ -63,9 +63,10 @@ function agentSag(t,stimmung=""){const b=$("#agblase"),f=$("#agfigur");if(!b)ret
 
 /* Großer Zwischenruf in der Bildmitte (wie in der Maus-Mission), klickt nicht weg, geht von selbst */
 let agRuf=null;
-function agentRuf(gross,klein="",farbe="",mini=false){if(agRuf)agRuf.remove();const el=document.createElement("div");el.className="ag-ruf"+(mini?" mini":"");el.setAttribute("aria-hidden","true");
-  el.innerHTML=`<b${farbe?` style="color:${farbe}"`:""}>${gross}</b>${klein?`<span>${klein}</span>`:""}`;document.body.append(el);agRuf=el;
-  setTimeout(()=>{el.remove();if(agRuf===el)agRuf=null},mini?1000:1500)}
+/* merke: Merksatz des Teils – erscheint im Erfolgs-Kärtchen als „Das hast du gelernt“, das Kärtchen bleibt dann länger */
+function agentRuf(gross,klein="",merke=""){if(agRuf)agRuf.remove();const el=document.createElement("div");el.className="ag-ruf"+(merke?" lang":"");el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<b>${gross}</b>${klein?`<span>${klein}</span>`:""}${merke?`<p class="ag-gelernt"><em>Das hast du gelernt</em>${merke}</p>`:""}`;document.body.append(el);agRuf=el;
+  setTimeout(()=>{el.remove();if(agRuf===el)agRuf=null},merke?3400:1500)}
 
 /* Konfetti als Papierschnipsel (Canvas), respektiert „weniger Bewegung“ */
 function agentKonfetti(n=120){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -87,7 +88,7 @@ function agentStern(){const z=$(".leiste .pts");if(!z||matchMedia("(prefers-redu
 
 /* Ereignisse aus der Station */
 /* ruhige Fassung: kurzer „Geschafft“-Hinweis mit Punkten, Punkte-Anzeige hüpft – kein Konfetti pro Teil */
-function agentGeschafft(p){agentRuf("Geschafft!",p>0?`+${p} Punkte`:"");setTimeout(()=>{const z=$(".leiste .pts");if(z){z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}},400);agentSag(agZufall(AG_LOB),"gut")}
+function agentGeschafft(p,merke=""){agentRuf("Geschafft!",p>0?`+${p} Punkte`:"",merke);setTimeout(()=>{const z=$(".leiste .pts");if(z){z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}},400);agentSag(agZufall(AG_LOB),"gut")}
 function agentFehler(){agentSag(agZufall(AG_OOPS),"oops")}
 function agentRunde(){agentSag(agZufall(AG_LOB),"gut")}
 
