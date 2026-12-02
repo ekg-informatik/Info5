@@ -1216,7 +1216,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .os-buehne::before{content:"";position:absolute;left:50%;bottom:-18px;width:110px;height:7px;margin-left:-55px;border-radius:0 0 10px 10px;background:#a9adbd;z-index:1}
 .os-kamera{position:absolute;top:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#3b3f5c}
 .os-schirm{position:relative;height:clamp(350px,48vh,400px);border-radius:8px;overflow:hidden;isolation:isolate;
-  background:radial-gradient(130% 60% at 15% 104%,#6fcf9a 0 36%,transparent 36.5%),radial-gradient(120% 55% at 88% 108%,#4fa6ec 0 42%,transparent 42.5%),radial-gradient(150% 70% at 55% 116%,#9ee0bb 0 45%,transparent 45.5%),linear-gradient(180deg,#9fd6ff 0%,#d6ebff 46%,#ffe4f1 100%);contain:layout paint}
+  background:radial-gradient(130% 60% at 15% 104%,#6fcf9a 0 36%,transparent 36.5%),radial-gradient(120% 55% at 88% 108%,#4fa6ec 0 42%,transparent 42.5%),radial-gradient(150% 70% at 55% 116%,#9ee0bb 0 45%,transparent 45.5%),linear-gradient(180deg,#9fd6ff 0%,#d6ebff 46%,#ffe4f1 100%)}
 .os-sonne{position:absolute;right:12%;top:12%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff6d6 0 40%,#ffe39a 41% 100%);box-shadow:0 0 50px 10px rgba(255,226,140,.55);z-index:-1}
 .os-wolke{position:absolute;height:22px;border-radius:20px;background:rgba(255,255,255,.85);z-index:-1;animation:os-drift 22s linear infinite alternate}
 .os-wolke::before{content:"";position:absolute;left:14px;top:-12px;width:30px;height:28px;border-radius:50%;background:inherit}
@@ -1277,7 +1277,7 @@ body.agent.ag-spiel h1{margin-bottom:8px}
 .lp .plopp,.lp [data-neu]{animation:lp-plopp .45s cubic-bezier(.2,1.6,.5,1)}
 @keyframes lp-plopp{from{transform:scale(0);opacity:0}}
 /* Symbole */
-.lp-icon{display:inline-flex;flex-direction:column;align-items:center;gap:3px;width:88px;padding:6px 4px;border:0;border-radius:8px;background:none;color:#1f2340;cursor:pointer;vertical-align:top;transition:background .15s,transform .3s,opacity .3s;position:relative}
+.lp-icon{display:inline-flex;flex-direction:column;align-items:center;gap:3px;width:98px;padding:6px 4px;border:0;border-radius:8px;background:none;color:#1f2340;cursor:pointer;vertical-align:top;transition:background .15s,transform .3s,opacity .3s;position:relative}
 .lp-icon:hover{background:rgba(47,111,214,.08)}
 .lp-icon.an{background:rgba(47,111,214,.16);box-shadow:inset 0 0 0 1px rgba(47,111,214,.45)}
 .lp-icon.offen{background:rgba(25,180,143,.18);transform:scale(1.08)}
@@ -1285,7 +1285,7 @@ body.agent.ag-spiel h1{margin-bottom:8px}
 .lp-i{position:relative;display:block}
 .lp-icon.datei .lp-i svg{width:40px;height:auto;display:block}
 .lp-icon.ordner .lp-i svg{width:52px;height:auto;display:block}
-.lp-n{font:600 .74rem/1.15 var(--sans);text-align:center;word-break:break-word;max-width:100%}
+.lp-n{font:600 .72rem/1.2 var(--sans);text-align:center;word-break:normal;overflow-wrap:normal;hyphens:none;max-width:100%}
 .lp-icon[data-tipp]::after{content:"";position:absolute;inset:-2px;border-radius:10px;border:2.5px solid #f2643b;animation:lp-tipp 1.2s ease-in-out infinite}
 @keyframes lp-tipp{50%{transform:scale(1.06);opacity:.4}}
 /* Fenster */
@@ -1508,6 +1508,31 @@ body.agent .lk-fertig{background:rgba(255,255,255,.7);border-radius:14px;padding
 @media (max-width:640px){.lp-tisch{margin:0 -10px}.lp-pflanze,.lp-becher{display:none}.ez-fenster{left:10px;top:150px}.ez-handy{width:70%}}
 
 .lw.lw-frei,.lw.lw-frei .lw-inhalt{overflow:visible}.lw.lw-frei{z-index:9}
+
+/* Laptop-Inhalt immer hell, auch im Dunkelmodus (Schrift war sonst weiß auf weiß) */
+.lp-szene,.lp-szene .os-schirm{--ink:#1f2340;--muted:#6b6880;--surface:#fff;--line:#e3e7ef;--good:#0f7a5f;--bad:#c23b2e;--good-soft:#e3f6ef;--bad-soft:#fdecea;--accent:#2f6fd6;--tint:rgba(47,111,214,.1);color:#1f2340}
+.lp-szene input{color:#1f2340!important;background:#fff}
+body.agent .lk-satz{color:#1f2340}
+body.agent .lk-fertig{color:#4b4f6b}
+/* Namen-Check: zwei Ablagen */
+.nc-feld{flex-direction:row;align-items:stretch;justify-content:space-between;gap:14px}
+.nc-ablage{flex:0 0 26%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:18px;border:3px dashed;transition:transform .2s,background .2s}
+.nc-ablage.schlecht{border-color:#ff9a8c;background:rgba(255,236,233,.85)}.nc-ablage.gut{border-color:#5fd0a8;background:rgba(227,246,239,.85)}
+.nc-ablage.offen{transform:scale(1.05)}.nc-ablage.schlecht.offen{background:#ffd9d3}.nc-ablage.gut.offen{background:#c8f0de}
+.nc-kopf{display:flex;flex-direction:column;align-items:center;gap:0}.nc-kopf span{font-size:2rem;line-height:1.1}.nc-kopf b{font:400 1.1rem var(--serif)}
+.nc-ablage.schlecht .nc-kopf b{color:#c23b2e}.nc-ablage.gut .nc-kopf b{color:#0f7a5f}
+.nc-hier{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:4px;width:100%}
+.nc-hier i{animation:lp-plopp .35s}
+.nc-knopf{border:0;border-radius:12px;padding:8px 22px;font:600 1rem var(--sans);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .1s}
+.nc-ablage.schlecht .nc-knopf{background:#f0645a}.nc-ablage.gut .nc-knopf{background:#19b48f}
+.nc-knopf:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.nc-mitte{flex:1;display:grid;place-items:center}
+.nc-karte{position:relative;inset:auto;transform:none;width:min(230px,100%);background:#fff;border-radius:20px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 6px 0 #e6e0f5,0 14px 30px rgba(31,35,64,.16);cursor:grab;animation:nc-rein .45s cubic-bezier(.2,1.3,.5,1);touch-action:none;user-select:none}
+@keyframes nc-rein{from{transform:translateY(-30px) rotate(-6deg) scale(.85);opacity:0}}
+.nc-karte.zieht{cursor:grabbing}
+.nc-bild svg{width:70px;height:auto;display:block}
+.nc-karte b{font:600 1.05rem/1.25 var(--sans);text-align:center}
+.nc-frage{font-size:.82rem;color:#6b6880}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1662,7 +1687,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="871f76967a";
+const VERSION="c850c34973";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -4332,7 +4357,9 @@ function lpFx(el){const s=el.querySelector("#oss");
     still(){const m=el.querySelector(".mld");if(m){m.className="mld";m.innerHTML=""}}};
   return fx}
 /* Symbole */
-const lpDatei=(name,attr="",zusatz="")=>`<button class="lp-icon datei" ${attr}><span class="lp-i">${dateiBild(name)}${zusatz}</span><span class="lp-n">${esc(name)}</span></button>`;
+/* Dateinamen nur an sinnvollen Stellen umbrechen: nach „-“ und vor der Endung */
+const lpName=n=>esc(n).replace(/-/g,"-<wbr>").replace(/\.(?=[^.]*$)/,"<wbr>.");
+const lpDatei=(name,attr="",zusatz="")=>`<button class="lp-icon datei" ${attr}><span class="lp-i">${dateiBild(name)}${zusatz}</span><span class="lp-n">${lpName(name)}</span></button>`;
 const lpOrdner=(name,art,attr="")=>`<button class="lp-icon ordner" ${attr}><span class="lp-i">${ordnerBild(art)}</span><span class="lp-n">${esc(name)}</span></button>`;
 const LP_PC='<svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="11" rx="1.5" fill="#4a8fe6"/><path d="M8 20h8M12 16v4" stroke="#4a5068" stroke-width="2"/></svg>';
 const LP_STICK='<svg viewBox="0 0 64 64"><rect x="18" y="22" width="28" height="36" rx="6" fill="#2f6fd6"/><rect x="24" y="6" width="16" height="18" rx="2" fill="#c9cfdd"/><rect x="28" y="11" width="3" height="5" fill="#8a91a8"/><rect x="33" y="11" width="3" height="5" fill="#8a91a8"/><rect x="24" y="34" width="16" height="6" rx="3" fill="#fff" opacity=".7"/></svg>';
@@ -4588,27 +4615,29 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
 
 /* ===== 9. Namen-Check: Karten-Stapel, 👍 guter Name / 👎 schlechter Name (Knopf oder Wischen) ===== */
 function namenCheck({titel,punkte=10,merke,auftrag,karten,art="Entscheiden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
-  if(!d.nr||d.nr.length!==karten.length){d.nr=mischen(karten.map((_,i)=>i));d.nk=0;ctx.speichern()}
-  const zeichne=()=>{const fertig=d.nk>=karten.length;
-    el.innerHTML=laptop(`<div class="nc-feld">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`
-      <button class="nc-b nein" data-a="0">👎<span>schlecht</span></button>
-      <div class="nc-stapel">${d.nr.slice(d.nk,d.nk+3).reverse().map((i,k,a)=>`<div class="nc-karte${k===a.length-1?" oben":""}" style="--k:${a.length-1-k}" data-i="${i}">${dateiBild(karten[i][0]).replace("<svg",'<svg width="58"')}<b>${esc(karten[i][0])}</b><span>Weißt du, was drin ist?</span></div>`).join("")}</div>
-      <button class="nc-b ja" data-a="1">👍<span>gut</span></button>`}</div>`,{leiste:fertig?"Fertig":"Gut oder schlecht?",fort:[d.nk,karten.length]});
+  /* Seit 02.12.2026 (22 Uhr): zwei Ablagen statt runder Knöpfe – links „Schlechter Name“ (rot), rechts „Guter Name“ (grün).
+     Die Datei-Karte in der Mitte wird hineingezogen oder per Knopf unter der Ablage einsortiert. */
+  const d=ctx.daten.lp||(ctx.daten.lp={});if(!d.nr||d.nr.length!==karten.length){d.nr=mischen(karten.map((_,i)=>i));d.nk=0;ctx.speichern()}
+  const zahl=g=>d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g).length;
+  const ablage=(g)=>`<div class="nc-ablage ${g?"gut":"schlecht"}" data-g="${g?1:0}"><div class="nc-kopf"><span>${g?"👍":"👎"}</span><b>${g?"Guter Name":"Schlechter Name"}</b></div>
+      <div class="nc-hier">${d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g).map(i=>`<i title="${esc(karten[i][0])}">${dateiBild(karten[i][0],{gesicht:false}).replace("<svg",'<svg width="20"')}</i>`).join("")}</div>
+      <button class="nc-knopf" data-a="${g?1:0}">${g?"Gut":"Schlecht"}</button></div>`;
+  const zeichne=()=>{const fertig=d.nk>=karten.length,i=d.nr[d.nk];
+    el.innerHTML=laptop(`<div class="nc-feld">${ablage(false)}
+      <div class="nc-mitte">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`<div class="nc-karte" id="nck"><span class="nc-bild">${dateiBild(karten[i][0])}</span><b>${lpName(karten[i][0])}</b><span class="nc-frage">Weißt du, was drin ist?</span></div>`}</div>
+      ${ablage(true)}</div>`,{leiste:fertig?"Fertig":"Gut oder schlecht?",fort:[d.nk,karten.length]});
     if(fertig)return;
-    const fx=lpFx(el),k=el.querySelector(".nc-karte.oben"),i=+k.dataset.i;
-    const urteil=gut=>{if(k.dataset.aus)return;
-      if(gut===karten[i][1]){k.dataset.aus=1;k.insertAdjacentHTML("beforeend",`<em class="nc-stempel ${gut?"g":"s"}">${gut?"GUT":"SCHLECHT"}</em>`);
-        k.animate([{transform:"none"},{transform:`translate(${gut?420:-420}px,-40px) rotate(${gut?24:-24}deg)`,opacity:0}],{duration:520,delay:280,easing:"cubic-bezier(.5,0,.8,.6)",fill:"forwards"});
-        d.nk++;ctx.speichern();setTimeout(()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)},820)}
-      else{ctx.fehler();fx.nein(k,gut?"Unklar!":"Der ist gut!");fx.sag(false,gut?"Bei diesem Namen weiß man nicht, was in der Datei ist.":"Dieser Name verrät, was drin ist. Das ist gut!")}};
-    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>urteil(b.dataset.a==="1"));
-    /* wischen */
-    let sx=null;k.onpointerdown=e=>{sx=e.clientX;k.setPointerCapture(e.pointerId)};k.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx;k.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`};
-    k.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;k.style.transform="";if(Math.abs(dx)>90)urteil(dx>0)};
+    const fx=lpFx(el),k=el.querySelector("#nck"),abl=[...el.querySelectorAll(".nc-ablage")];
+    let z=null;
+    const urteil=(gut,ziel)=>{if(k.dataset.aus)return false;const box=ziel||abl[gut?1:0];
+      if(gut===karten[i][1]){d.nk++;ctx.speichern();fx.jubel(box,gut?"Guter Name!":"Stimmt, unklar!");
+        const weiter=()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)};z?z.einsaugen(box.querySelector(".nc-hier"),weiter):weiter();return true}
+      ctx.fehler();fx.nein(box,gut?"Unklar!":"Der ist gut!");fx.wackel(k);fx.sag(false,gut?"Bei diesem Namen weiß man nicht, was in der Datei ist.":"Dieser Name verrät, was drin ist. Das ist gut!");return false};
+    z=lpZiehbar(k,{ziele:()=>abl,beimLoslassen:t=>urteil(t.dataset.g==="1",t)});
+    el.querySelectorAll(".nc-knopf").forEach(b=>b.onclick=()=>{const g=b.dataset.a==="1";urteil(g,abl[g?1:0])});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Entscheide bei jeder Karte: 👍 oder 👎.");return false};
+  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
   ctx.loesung=()=>{d.nk=karten.length;zeichne()};
 }}}
 

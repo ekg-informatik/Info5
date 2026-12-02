@@ -29,7 +29,9 @@ function lpFx(el){const s=el.querySelector("#oss");
     still(){const m=el.querySelector(".mld");if(m){m.className="mld";m.innerHTML=""}}};
   return fx}
 /* Symbole */
-const lpDatei=(name,attr="",zusatz="")=>`<button class="lp-icon datei" ${attr}><span class="lp-i">${dateiBild(name)}${zusatz}</span><span class="lp-n">${esc(name)}</span></button>`;
+/* Dateinamen nur an sinnvollen Stellen umbrechen: nach „-“ und vor der Endung */
+const lpName=n=>esc(n).replace(/-/g,"-<wbr>").replace(/\.(?=[^.]*$)/,"<wbr>.");
+const lpDatei=(name,attr="",zusatz="")=>`<button class="lp-icon datei" ${attr}><span class="lp-i">${dateiBild(name)}${zusatz}</span><span class="lp-n">${lpName(name)}</span></button>`;
 const lpOrdner=(name,art,attr="")=>`<button class="lp-icon ordner" ${attr}><span class="lp-i">${ordnerBild(art)}</span><span class="lp-n">${esc(name)}</span></button>`;
 const LP_PC='<svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="11" rx="1.5" fill="#4a8fe6"/><path d="M8 20h8M12 16v4" stroke="#4a5068" stroke-width="2"/></svg>';
 const LP_STICK='<svg viewBox="0 0 64 64"><rect x="18" y="22" width="28" height="36" rx="6" fill="#2f6fd6"/><rect x="24" y="6" width="16" height="18" rx="2" fill="#c9cfdd"/><rect x="28" y="11" width="3" height="5" fill="#8a91a8"/><rect x="33" y="11" width="3" height="5" fill="#8a91a8"/><rect x="24" y="34" width="16" height="6" rx="3" fill="#fff" opacity=".7"/></svg>';
@@ -285,27 +287,29 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
 
 /* ===== 9. Namen-Check: Karten-Stapel, 👍 guter Name / 👎 schlechter Name (Knopf oder Wischen) ===== */
 function namenCheck({titel,punkte=10,merke,auftrag,karten,art="Entscheiden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
-  if(!d.nr||d.nr.length!==karten.length){d.nr=mischen(karten.map((_,i)=>i));d.nk=0;ctx.speichern()}
-  const zeichne=()=>{const fertig=d.nk>=karten.length;
-    el.innerHTML=laptop(`<div class="nc-feld">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`
-      <button class="nc-b nein" data-a="0">👎<span>schlecht</span></button>
-      <div class="nc-stapel">${d.nr.slice(d.nk,d.nk+3).reverse().map((i,k,a)=>`<div class="nc-karte${k===a.length-1?" oben":""}" style="--k:${a.length-1-k}" data-i="${i}">${dateiBild(karten[i][0]).replace("<svg",'<svg width="58"')}<b>${esc(karten[i][0])}</b><span>Weißt du, was drin ist?</span></div>`).join("")}</div>
-      <button class="nc-b ja" data-a="1">👍<span>gut</span></button>`}</div>`,{leiste:fertig?"Fertig":"Gut oder schlecht?",fort:[d.nk,karten.length]});
+  /* Seit 02.12.2026 (22 Uhr): zwei Ablagen statt runder Knöpfe – links „Schlechter Name“ (rot), rechts „Guter Name“ (grün).
+     Die Datei-Karte in der Mitte wird hineingezogen oder per Knopf unter der Ablage einsortiert. */
+  const d=ctx.daten.lp||(ctx.daten.lp={});if(!d.nr||d.nr.length!==karten.length){d.nr=mischen(karten.map((_,i)=>i));d.nk=0;ctx.speichern()}
+  const zahl=g=>d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g).length;
+  const ablage=(g)=>`<div class="nc-ablage ${g?"gut":"schlecht"}" data-g="${g?1:0}"><div class="nc-kopf"><span>${g?"👍":"👎"}</span><b>${g?"Guter Name":"Schlechter Name"}</b></div>
+      <div class="nc-hier">${d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g).map(i=>`<i title="${esc(karten[i][0])}">${dateiBild(karten[i][0],{gesicht:false}).replace("<svg",'<svg width="20"')}</i>`).join("")}</div>
+      <button class="nc-knopf" data-a="${g?1:0}">${g?"Gut":"Schlecht"}</button></div>`;
+  const zeichne=()=>{const fertig=d.nk>=karten.length,i=d.nr[d.nk];
+    el.innerHTML=laptop(`<div class="nc-feld">${ablage(false)}
+      <div class="nc-mitte">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`<div class="nc-karte" id="nck"><span class="nc-bild">${dateiBild(karten[i][0])}</span><b>${lpName(karten[i][0])}</b><span class="nc-frage">Weißt du, was drin ist?</span></div>`}</div>
+      ${ablage(true)}</div>`,{leiste:fertig?"Fertig":"Gut oder schlecht?",fort:[d.nk,karten.length]});
     if(fertig)return;
-    const fx=lpFx(el),k=el.querySelector(".nc-karte.oben"),i=+k.dataset.i;
-    const urteil=gut=>{if(k.dataset.aus)return;
-      if(gut===karten[i][1]){k.dataset.aus=1;k.insertAdjacentHTML("beforeend",`<em class="nc-stempel ${gut?"g":"s"}">${gut?"GUT":"SCHLECHT"}</em>`);
-        k.animate([{transform:"none"},{transform:`translate(${gut?420:-420}px,-40px) rotate(${gut?24:-24}deg)`,opacity:0}],{duration:520,delay:280,easing:"cubic-bezier(.5,0,.8,.6)",fill:"forwards"});
-        d.nk++;ctx.speichern();setTimeout(()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)},820)}
-      else{ctx.fehler();fx.nein(k,gut?"Unklar!":"Der ist gut!");fx.sag(false,gut?"Bei diesem Namen weiß man nicht, was in der Datei ist.":"Dieser Name verrät, was drin ist. Das ist gut!")}};
-    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>urteil(b.dataset.a==="1"));
-    /* wischen */
-    let sx=null;k.onpointerdown=e=>{sx=e.clientX;k.setPointerCapture(e.pointerId)};k.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx;k.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`};
-    k.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;k.style.transform="";if(Math.abs(dx)>90)urteil(dx>0)};
+    const fx=lpFx(el),k=el.querySelector("#nck"),abl=[...el.querySelectorAll(".nc-ablage")];
+    let z=null;
+    const urteil=(gut,ziel)=>{if(k.dataset.aus)return false;const box=ziel||abl[gut?1:0];
+      if(gut===karten[i][1]){d.nk++;ctx.speichern();fx.jubel(box,gut?"Guter Name!":"Stimmt, unklar!");
+        const weiter=()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)};z?z.einsaugen(box.querySelector(".nc-hier"),weiter):weiter();return true}
+      ctx.fehler();fx.nein(box,gut?"Unklar!":"Der ist gut!");fx.wackel(k);fx.sag(false,gut?"Bei diesem Namen weiß man nicht, was in der Datei ist.":"Dieser Name verrät, was drin ist. Das ist gut!");return false};
+    z=lpZiehbar(k,{ziele:()=>abl,beimLoslassen:t=>urteil(t.dataset.g==="1",t)});
+    el.querySelectorAll(".nc-knopf").forEach(b=>b.onclick=()=>{const g=b.dataset.a==="1";urteil(g,abl[g?1:0])});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Entscheide bei jeder Karte: 👍 oder 👎.");return false};
+  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
   ctx.loesung=()=>{d.nk=karten.length;zeichne()};
 }}}
 
