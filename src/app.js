@@ -653,7 +653,7 @@ function seiteStation(st){
   kopfAktiv();
   const AG=agentAn(st);
   if(AG){const art=$(".art i");if(art)art.outerHTML=agentArtIcon(sch.art);
-    agentEinbauen(st,geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Ich bin ${agentName()}. Lies deinen Auftrag und leg los!`:agZufall(["Neuer Auftrag! Du schaffst das.","Auf geht's, Agent!","Lies erst, dann los!"]))}
+    agentEinbauen(st,geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Lies den Auftrag und leg los.`:agZufall(["Neuer Auftrag.","Lies erst, dann los.","Weiter geht's."]))}
   /* Übersicht: jederzeit zurück zum Lernpfad (z. B. für die Lernzeit-Wörter). Der Stand ist gespeichert; Fortsetzen über die Station. */
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
   prog.daten[i]=prog.daten[i]||{};
@@ -794,7 +794,7 @@ function seiteErgebnis(st,prog){
   if(agentAn(st)){document.body.classList.add("agent");aufraeumListe.push(()=>document.body.classList.remove("agent"));
     $(".ergebnis h1").insertAdjacentHTML("beforebegin",`<div class="ag-erg-figur">${agentFigur(agentTier(),"")}</div>`);
     $(".ergebnis h1").textContent=z==="+"?`Mission erfüllt, ${agentName()}!`:z==="o"?`Gut gemacht, ${agentName()}!`:`Station beendet, ${agentName()}.`;
-    if(z!=="−"&&z!=="-")agentKonfetti(180)}
+    if(z==="+")agentKonfetti(70)}
   if(st.nachErgebnis)st.nachErgebnis(prog.daten);
   $("#zur").onclick=()=>location.hash=home();
   if($("#besser"))$("#besser").onclick=()=>{

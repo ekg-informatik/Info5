@@ -48,8 +48,8 @@ const agentTier=()=>VS||!sitzung?"Fuchs":sitzung.tier;
 const agentName=()=>{const n=agentTier();return `${artikel(n)==="die"?"Agentin":"Agent"} ${n}`};
 
 /* Helfer: das Tier mit Sprechblase. Breite Bildschirme: links neben dem Blatt; schmale: über der Aufgabe. */
-const AG_LOB=["Stark gemacht!","Super, weiter so!","Klasse Arbeit!","Volltreffer!","Genau richtig!"];
-const AG_OOPS=["Hmm, schau noch mal genau hin.","Fast! Lies den Auftrag noch einmal.","Kein Problem. Probier es noch mal.","Knapp daneben. Du schaffst das!"];
+const AG_LOB=["Gut gemacht.","Richtig. Weiter so.","Genau.","Stark."];
+const AG_OOPS=["Schau noch mal genau hin.","Lies den Auftrag noch einmal.","Probier es noch mal."];
 const agZufall=a=>a[Math.floor(Math.random()*a.length)];
 function agentEinbauen(st,start){
   document.body.classList.add("agent");aufraeumListe.push(()=>{document.body.classList.remove("agent");document.querySelector(".ag-helfer")?.remove()});
@@ -86,9 +86,10 @@ function agentStern(){const z=$(".leiste .pts");if(!z||matchMedia("(prefers-redu
   an.onfinish=()=>{f.remove();z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}}
 
 /* Ereignisse aus der Station */
-function agentGeschafft(p){agentRuf("GESCHAFFT!",p>0?`+${p} Punkte`:"");agentKonfetti();setTimeout(agentStern,350);agentSag(agZufall(AG_LOB),"gut")}
+/* ruhige Fassung: kurzer „Geschafft“-Hinweis mit Punkten, Punkte-Anzeige hüpft – kein Konfetti pro Teil */
+function agentGeschafft(p){agentRuf("Geschafft!",p>0?`+${p} Punkte`:"");setTimeout(()=>{const z=$(".leiste .pts");if(z){z.classList.remove("ag-bump");void z.offsetWidth;z.classList.add("ag-bump")}},400);agentSag(agZufall(AG_LOB),"gut")}
 function agentFehler(){agentSag(agZufall(AG_OOPS),"oops")}
-function agentRunde(){agentRuf("RUNDE GESCHAFFT!","","#19c4a0",true);agentSag(agZufall(AG_LOB),"gut")}
+function agentRunde(){agentSag(agZufall(AG_LOB),"gut")}
 
 /* Symbol für die Art des Teils (gelbe Auftrags-Leiste statt kleinem blauen Punkt) */
 const AG_ICO={
