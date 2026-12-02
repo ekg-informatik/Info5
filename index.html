@@ -1215,7 +1215,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .os-buehne::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-18px;height:18px;border-radius:2px 2px 18px 18px;background:linear-gradient(#e4e6ee,#b9bdcc 70%,#9fa3b4);box-shadow:0 10px 18px -8px rgba(20,22,40,.45)}
 .os-buehne::before{content:"";position:absolute;left:50%;bottom:-18px;width:110px;height:7px;margin-left:-55px;border-radius:0 0 10px 10px;background:#a9adbd;z-index:1}
 .os-kamera{position:absolute;top:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#3b3f5c}
-.os-schirm{position:relative;height:clamp(310px,47vh,390px);border-radius:8px;overflow:hidden;isolation:isolate;
+.os-schirm{position:relative;height:clamp(350px,48vh,400px);border-radius:8px;overflow:hidden;isolation:isolate;
   background:radial-gradient(130% 60% at 15% 104%,#8fcfb8 0 36%,transparent 36.5%),radial-gradient(120% 55% at 88% 108%,#6eaee3 0 42%,transparent 42.5%),radial-gradient(150% 70% at 55% 116%,#b7e0cf 0 45%,transparent 45.5%),linear-gradient(180deg,#cfe4ff 0%,#efe6ff 70%)}
 .os-sonne{position:absolute;right:12%;top:12%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff6d6 0 40%,#ffe39a 41% 100%);box-shadow:0 0 50px 10px rgba(255,226,140,.55);z-index:-1}
 .os-wolke{position:absolute;height:22px;border-radius:20px;background:rgba(255,255,255,.85);z-index:-1;animation:os-drift 22s linear infinite alternate}
@@ -1226,7 +1226,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .os-o{position:relative;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:4px;border-radius:12px;cursor:pointer;color:#1f2340;transition:background .15s,transform .15s}
 .os-o:hover,.os-o.offen{background:rgba(255,255,255,.55)}
 .os-o.offen{transform:scale(1.1)}
-.os-bild{width:66px}.os-bild svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(31,35,64,.18))}
+.os-bild{width:56px}.os-bild svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(31,35,64,.18))}
 .os-bild .o-klappe{transform-origin:60px 88px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .os-bild .o-blatt{transition:transform .25s}
 .os-o:hover .o-klappe,.os-o.offen .o-klappe{transform:skewX(-10deg) scaleY(.8)}
@@ -1235,15 +1235,15 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .os-anz{position:absolute;right:14px;top:0;min-width:20px;height:20px;border-radius:10px;background:#19b48f;color:#fff;font-size:.72rem;font-weight:700;display:none;place-items:center;padding:0 5px}
 .os-anz.da{display:grid;animation:os-pop .35s cubic-bezier(.2,1.6,.5,1)}
 .os-mitte{position:absolute;left:128px;right:16px;top:12px;bottom:42px}
-.os-datei{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px 8px;border-radius:12px;cursor:grab;touch-action:none;z-index:3}
-.os-datei{left:calc(50% - 70px);top:calc(50% - 60px);transform:none;width:140px;animation:os-rein .45s cubic-bezier(.2,1.3,.5,1)}
-.os-datei.faellt{top:0;animation:none}
-.os-datei:hover{background:rgba(255,255,255,.45)}
-.os-datei.zieht{cursor:grabbing;background:rgba(255,255,255,.7);box-shadow:0 16px 34px rgba(31,35,64,.28);z-index:5}
-.os-datei.nein{animation:os-nein .35s}
-.os-datei.platt{transition:transform .3s,opacity .5s;transform:scaleY(.4) translateY(40px);opacity:0}
-.os-dico svg{display:block;width:62px;height:auto;filter:drop-shadow(0 4px 5px rgba(31,35,64,.2))}
-.os-name{font-weight:600;font-size:.9rem;color:#1f2340;background:rgba(255,255,255,.9);padding:1px 8px;border-radius:6px;white-space:nowrap}
+.os-datei{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px 5px;border-radius:10px;cursor:grab;touch-action:none;z-index:3;will-change:transform}
+.os-datei.schwebt .os-dico{animation:os-schweb 2.4s ease-in-out infinite}
+@keyframes os-schweb{50%{transform:translateY(-4px)}}
+.os-datei:hover{background:rgba(255,255,255,.4)}
+.os-datei.zieht{cursor:grabbing;z-index:5;background:none}
+.os-datei.zieht .os-dico svg{filter:drop-shadow(0 14px 14px rgba(31,35,64,.28))}
+.os-datei.platt{transition:opacity .45s;opacity:0}
+.os-dico svg{display:block;width:44px;height:auto;filter:drop-shadow(0 3px 4px rgba(31,35,64,.2));transition:filter .2s}
+.os-name{font-weight:600;font-size:.78rem;color:#1f2340;background:rgba(255,255,255,.88);padding:0 7px;border-radius:5px;white-space:nowrap}
 .os-alles{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font:400 1.8rem/1 var(--serif);color:#0f7a5f;background:rgba(255,255,255,.9);padding:16px 28px;border-radius:16px;white-space:nowrap;animation:os-rein2 .5s cubic-bezier(.2,1.4,.5,1);box-shadow:0 10px 30px rgba(31,35,64,.15)}
 .os-leiste{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);font-size:.8rem;font-weight:600;color:#4b4f6b;z-index:4}
 .os-leiste i{width:18px;height:18px;border-radius:5px}
@@ -1264,7 +1264,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 @keyframes os-schluck{40%{transform:scale(1.22)}}
 @keyframes os-pop{from{transform:scale(0)}}
 @media (max-width:560px){.os-ordner{width:80px}.os-mitte{left:92px}.os-schirm{height:380px}.os-bild{width:54px}}
-@media (prefers-reduced-motion:reduce){.os-datei,.os-alles,.os-o .os-bild,.os-anz,.os-wolke,.os-pop,.os-banner{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.os-datei .os-dico,.os-alles,.os-o .os-bild,.os-anz,.os-wolke,.os-pop,.os-banner{animation:none!important}}
 
 /* Spiel-Teile im Agenten-Stil: Text und Merke stehen nicht über dem Spiel. Den Auftrag sagt das Tier, das Merke kommt nach dem Lösen. */
 body.agent.ag-spiel .regel,body.agent.ag-spiel .aha.merke{display:none}
@@ -1418,7 +1418,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="124e5de732";
+const VERSION="3655c7e9df";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -3999,38 +3999,50 @@ function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sor
     if(S.fertig>=dateien.length){mitte.innerHTML=`<div class="os-alles">Alles aufgeräumt!</div>`;schirm.classList.add("os-fertig");return}
     const w=welle(),W=OS_WELLEN[w],i=S.reihe[S.fertig];
     if(w!==zuletztWelle){if(zuletztWelle>=0||S.fertig>0)banner(W.name);zuletztWelle=w}
-    mitte.innerHTML=`<div class="os-datei${W.tempo?" faellt":""}" id="osd" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>`;
-    const f=mitte.querySelector("#osd");let y=0,ziehen=null,ueber=null,t0=performance.now(),aus=false;
-    /* Fallen: von oben bis zur Taskleiste in W.tempo Sekunden; beim Ziehen hält die Zeit an */
-    const fall=t=>{if(aus)return;if(!ziehen&&W.tempo){const H=mitte.clientHeight-f.offsetHeight;y=Math.min(H,(t-t0)/1000/W.tempo*H);f.style.top=y+"px";
-        if(y>=H){aus=true;f.classList.add("platt");pop(mitte.offsetLeft+mitte.clientWidth/2,mitte.clientHeight-10,"Zu spät!","#c23b2e");serie=0;
-          setTimeout(()=>{if(f.isConnected)naechste()},650);return}}
-      else if(ziehen)t0+=16;
-      raf=requestAnimationFrame(fall)};
-    if(W.tempo){f.style.top="0px";raf=requestAnimationFrame(fall)}
+    mitte.innerHTML=`<div class="os-datei${W.tempo?"":" schwebt"}" id="osd" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>`;
+    /* Eine Position für alles: Grundlage (Mitte oder Fallhöhe) + Ziehen + Neigung, gesetzt in einem Animationsbild pro Frame (flüssig, nur transform) */
+    const f=mitte.querySelector("#osd");let fy=0,dx=0,dy=0,neig=0,ziehen=null,ueber=null,t0=performance.now(),letzt=t0,aus=false;
+    const M=()=>({w:mitte.clientWidth,h:mitte.clientHeight,fw:f.offsetWidth,fh:f.offsetHeight});
+    const setze=()=>{const m=M(),bx=(m.w-m.fw)/2,by=W.tempo?fy:(m.h-m.fh)/2-10;
+      f.style.transform=`translate3d(${bx+dx}px,${by+dy}px,0) rotate(${neig}deg) scale(${ziehen?1.08:1})`};
+    const schleife=t=>{if(aus)return;const dt=Math.min(50,t-letzt);letzt=t;
+      if(W.tempo&&!ziehen){const m=M(),H=m.h-m.fh;fy=Math.min(H,fy+dt/1000/W.tempo*H);
+        if(fy>=H){aus=true;f.classList.add("platt");pop(mitte.offsetLeft+mitte.clientWidth/2,mitte.clientHeight-6,"Zu spät!","#c23b2e");serie=0;
+          setTimeout(()=>{if(f.isConnected)naechste()},600);return}}
+      neig*=.82;setze();raf=requestAnimationFrame(schleife)};
+    setze();raf=requestAnimationFrame(schleife);
+    f.querySelector(".os-dico").animate([{transform:"scale(.3)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:340,easing:"cubic-bezier(.2,1.5,.5,1)"});
     const ablegen=o=>{if(aus)return;const k=o.dataset.k,ziel=relativ(o.getBoundingClientRect());
-      if(dateien[i][1]===k){aus=true;cancelAnimationFrame(raf);f.style.pointerEvents="none";
-        const a=f.getBoundingClientRect(),b=o.getBoundingClientRect();
-        f.style.transition="transform .38s cubic-bezier(.5,0,.6,1),opacity .38s";f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.4-(a.top+a.height/2)}px) scale(.15) rotate(-20deg)`;f.style.opacity=".2";
-        o.classList.remove("schluckt");void o.offsetWidth;o.classList.add("schluckt");serie++;
-        pop(ziel.x+90,ziel.y+4,serie>=3?`${serie}× in Folge!`:agZufallOS(OS_JUBEL),serie>=3?"#d98a00":"#0f7a5f");
-        S.fertig++;ctx.speichern();el.querySelector(".mld").className="mld";el.querySelector(".mld").innerHTML="";
-        setTimeout(()=>{naechste();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},400)}
+      if(dateien[i][1]===k){aus=true;cancelAnimationFrame(raf);f.style.pointerEvents="none";f.classList.remove("zieht","schwebt");
+        const a=f.getBoundingClientRect(),b=o.getBoundingClientRect(),start=f.style.transform,
+          zx=b.left+b.width/2-(a.left+a.width/2),zy=b.top+b.height*.42-(a.top+a.height/2);
+        o.classList.add("offen");
+        f.animate([{transform:start,opacity:1},{transform:`${start} translate(${zx*.55}px,${zy*.55-30}px) scale(.7) rotate(-8deg)`,opacity:1,offset:.55},{transform:`${start} translate(${zx}px,${zy}px) scale(.12) rotate(-16deg)`,opacity:0}],
+          {duration:420,easing:"cubic-bezier(.45,0,.55,1)",fill:"forwards"});
+        setTimeout(()=>{o.classList.remove("offen","schluckt");void o.offsetWidth;o.classList.add("schluckt")},380);serie++;
+        setTimeout(()=>pop(ziel.x+90,ziel.y+4,serie>=3?`${serie}× in Folge!`:agZufallOS(OS_JUBEL),serie>=3?"#d98a00":"#0f7a5f"),380);
+        S.fertig++;ctx.speichern();const m=el.querySelector(".mld");m.className="mld";m.innerHTML="";
+        setTimeout(()=>{naechste();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},520)}
       else{ctx.fehler();serie=0;
-        [f,o].forEach(x=>{x.classList.remove("nein");void x.offsetWidth;x.classList.add("nein")});
+        o.classList.remove("nein");void o.offsetWidth;o.classList.add("nein");
         schirm.classList.remove("blitz");void schirm.offsetWidth;schirm.classList.add("blitz");
         pop(ziel.x+80,ziel.y+4,"Nein!","#c23b2e");
-        const e=dateien[i][0].split(".").pop(),richtig=NAME[dateien[i][1]];
-        f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform="";
+        /* zurückfedern zur Grundposition */
+        const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();const ende=f.style.transform;
+        f.animate([{transform:ende.replace("translate3d(",`translate(${vx}px,${vy}px) translate3d(`)},{transform:ende}],{duration:380,easing:"cubic-bezier(.3,1.5,.5,1)"});
+        f.animate([{marginLeft:"0"},{marginLeft:"-8px"},{marginLeft:"8px"},{marginLeft:"0"}],{duration:300,delay:330});
+        const e=dateien[i][0].split(".").pop();
         meldung(el,false,`<b>.${esc(e)}</b> ist nicht „${esc(NAME[k])}“. Schau auf das Ende des Namens.`)}};
     os.forEach(o=>o.onclick=()=>ablegen(o));
-    f.onpointerdown=e=>{if(aus)return;e.preventDefault();ziehen={x:e.clientX,y:e.clientY};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.style.transition="none"};
-    f.onpointermove=e=>{if(!ziehen)return;f.style.transform=`translate(${e.clientX-ziehen.x}px,${e.clientY-ziehen.y}px) rotate(-4deg) scale(1.06)`;
-      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10});
+    f.onpointerdown=e=>{if(aus)return;e.preventDefault();ziehen={x:e.clientX-dx,y:e.clientY-dy,lx:e.clientX};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.classList.remove("schwebt")};
+    f.onpointermove=e=>{if(!ziehen)return;dx=e.clientX-ziehen.x;dy=e.clientY-ziehen.y;neig=Math.max(-12,Math.min(12,neig+(e.clientX-ziehen.lx)*.5));ziehen.lx=e.clientX;
+      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12});
       if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}};
-    f.onpointerup=e=>{if(!ziehen)return;ziehen=null;f.classList.remove("zieht");
-      if(ueber){const o=ueber;ueber=null;o.classList.remove("offen");ablegen(o)}
-      else{f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform=""}};
+    f.onpointerup=f.onpointercancel=e=>{if(!ziehen)return;ziehen=null;f.classList.remove("zieht");
+      if(ueber){const o=ueber;ueber=null;ablegen(o);if(!aus)o.classList.remove("offen")}
+      else{const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();const ende=f.style.transform;
+        f.animate([{transform:ende.replace("translate3d(",`translate(${vx}px,${vy}px) translate3d(`)},{transform:ende}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"});
+        if(!W.tempo)f.classList.add("schwebt")}};
   }
   naechste();
   ctx.pruefer=()=>{if(S.fertig>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Räum zuerst alle Dateien ein.");return false};

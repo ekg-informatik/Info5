@@ -52,38 +52,50 @@ function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sor
     if(S.fertig>=dateien.length){mitte.innerHTML=`<div class="os-alles">Alles aufgeräumt!</div>`;schirm.classList.add("os-fertig");return}
     const w=welle(),W=OS_WELLEN[w],i=S.reihe[S.fertig];
     if(w!==zuletztWelle){if(zuletztWelle>=0||S.fertig>0)banner(W.name);zuletztWelle=w}
-    mitte.innerHTML=`<div class="os-datei${W.tempo?" faellt":""}" id="osd" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>`;
-    const f=mitte.querySelector("#osd");let y=0,ziehen=null,ueber=null,t0=performance.now(),aus=false;
-    /* Fallen: von oben bis zur Taskleiste in W.tempo Sekunden; beim Ziehen hält die Zeit an */
-    const fall=t=>{if(aus)return;if(!ziehen&&W.tempo){const H=mitte.clientHeight-f.offsetHeight;y=Math.min(H,(t-t0)/1000/W.tempo*H);f.style.top=y+"px";
-        if(y>=H){aus=true;f.classList.add("platt");pop(mitte.offsetLeft+mitte.clientWidth/2,mitte.clientHeight-10,"Zu spät!","#c23b2e");serie=0;
-          setTimeout(()=>{if(f.isConnected)naechste()},650);return}}
-      else if(ziehen)t0+=16;
-      raf=requestAnimationFrame(fall)};
-    if(W.tempo){f.style.top="0px";raf=requestAnimationFrame(fall)}
+    mitte.innerHTML=`<div class="os-datei${W.tempo?"":" schwebt"}" id="osd" aria-label="Datei ${esc(dateien[i][0])}"><span class="os-dico">${dateiBild(dateien[i][0])}</span><span class="os-name">${esc(dateien[i][0])}</span></div>`;
+    /* Eine Position für alles: Grundlage (Mitte oder Fallhöhe) + Ziehen + Neigung, gesetzt in einem Animationsbild pro Frame (flüssig, nur transform) */
+    const f=mitte.querySelector("#osd");let fy=0,dx=0,dy=0,neig=0,ziehen=null,ueber=null,t0=performance.now(),letzt=t0,aus=false;
+    const M=()=>({w:mitte.clientWidth,h:mitte.clientHeight,fw:f.offsetWidth,fh:f.offsetHeight});
+    const setze=()=>{const m=M(),bx=(m.w-m.fw)/2,by=W.tempo?fy:(m.h-m.fh)/2-10;
+      f.style.transform=`translate3d(${bx+dx}px,${by+dy}px,0) rotate(${neig}deg) scale(${ziehen?1.08:1})`};
+    const schleife=t=>{if(aus)return;const dt=Math.min(50,t-letzt);letzt=t;
+      if(W.tempo&&!ziehen){const m=M(),H=m.h-m.fh;fy=Math.min(H,fy+dt/1000/W.tempo*H);
+        if(fy>=H){aus=true;f.classList.add("platt");pop(mitte.offsetLeft+mitte.clientWidth/2,mitte.clientHeight-6,"Zu spät!","#c23b2e");serie=0;
+          setTimeout(()=>{if(f.isConnected)naechste()},600);return}}
+      neig*=.82;setze();raf=requestAnimationFrame(schleife)};
+    setze();raf=requestAnimationFrame(schleife);
+    f.querySelector(".os-dico").animate([{transform:"scale(.3)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:340,easing:"cubic-bezier(.2,1.5,.5,1)"});
     const ablegen=o=>{if(aus)return;const k=o.dataset.k,ziel=relativ(o.getBoundingClientRect());
-      if(dateien[i][1]===k){aus=true;cancelAnimationFrame(raf);f.style.pointerEvents="none";
-        const a=f.getBoundingClientRect(),b=o.getBoundingClientRect();
-        f.style.transition="transform .38s cubic-bezier(.5,0,.6,1),opacity .38s";f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.4-(a.top+a.height/2)}px) scale(.15) rotate(-20deg)`;f.style.opacity=".2";
-        o.classList.remove("schluckt");void o.offsetWidth;o.classList.add("schluckt");serie++;
-        pop(ziel.x+90,ziel.y+4,serie>=3?`${serie}× in Folge!`:agZufallOS(OS_JUBEL),serie>=3?"#d98a00":"#0f7a5f");
-        S.fertig++;ctx.speichern();el.querySelector(".mld").className="mld";el.querySelector(".mld").innerHTML="";
-        setTimeout(()=>{naechste();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},400)}
+      if(dateien[i][1]===k){aus=true;cancelAnimationFrame(raf);f.style.pointerEvents="none";f.classList.remove("zieht","schwebt");
+        const a=f.getBoundingClientRect(),b=o.getBoundingClientRect(),start=f.style.transform,
+          zx=b.left+b.width/2-(a.left+a.width/2),zy=b.top+b.height*.42-(a.top+a.height/2);
+        o.classList.add("offen");
+        f.animate([{transform:start,opacity:1},{transform:`${start} translate(${zx*.55}px,${zy*.55-30}px) scale(.7) rotate(-8deg)`,opacity:1,offset:.55},{transform:`${start} translate(${zx}px,${zy}px) scale(.12) rotate(-16deg)`,opacity:0}],
+          {duration:420,easing:"cubic-bezier(.45,0,.55,1)",fill:"forwards"});
+        setTimeout(()=>{o.classList.remove("offen","schluckt");void o.offsetWidth;o.classList.add("schluckt")},380);serie++;
+        setTimeout(()=>pop(ziel.x+90,ziel.y+4,serie>=3?`${serie}× in Folge!`:agZufallOS(OS_JUBEL),serie>=3?"#d98a00":"#0f7a5f"),380);
+        S.fertig++;ctx.speichern();const m=el.querySelector(".mld");m.className="mld";m.innerHTML="";
+        setTimeout(()=>{naechste();if(S.fertig>=dateien.length){meldung(el,true,"Alle Dateien sind im richtigen Ordner.");ctx.geschafft(punkte)}},520)}
       else{ctx.fehler();serie=0;
-        [f,o].forEach(x=>{x.classList.remove("nein");void x.offsetWidth;x.classList.add("nein")});
+        o.classList.remove("nein");void o.offsetWidth;o.classList.add("nein");
         schirm.classList.remove("blitz");void schirm.offsetWidth;schirm.classList.add("blitz");
         pop(ziel.x+80,ziel.y+4,"Nein!","#c23b2e");
-        const e=dateien[i][0].split(".").pop(),richtig=NAME[dateien[i][1]];
-        f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform="";
+        /* zurückfedern zur Grundposition */
+        const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();const ende=f.style.transform;
+        f.animate([{transform:ende.replace("translate3d(",`translate(${vx}px,${vy}px) translate3d(`)},{transform:ende}],{duration:380,easing:"cubic-bezier(.3,1.5,.5,1)"});
+        f.animate([{marginLeft:"0"},{marginLeft:"-8px"},{marginLeft:"8px"},{marginLeft:"0"}],{duration:300,delay:330});
+        const e=dateien[i][0].split(".").pop();
         meldung(el,false,`<b>.${esc(e)}</b> ist nicht „${esc(NAME[k])}“. Schau auf das Ende des Namens.`)}};
     os.forEach(o=>o.onclick=()=>ablegen(o));
-    f.onpointerdown=e=>{if(aus)return;e.preventDefault();ziehen={x:e.clientX,y:e.clientY};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.style.transition="none"};
-    f.onpointermove=e=>{if(!ziehen)return;f.style.transform=`translate(${e.clientX-ziehen.x}px,${e.clientY-ziehen.y}px) rotate(-4deg) scale(1.06)`;
-      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10});
+    f.onpointerdown=e=>{if(aus)return;e.preventDefault();ziehen={x:e.clientX-dx,y:e.clientY-dy,lx:e.clientX};f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.classList.remove("schwebt")};
+    f.onpointermove=e=>{if(!ziehen)return;dx=e.clientX-ziehen.x;dy=e.clientY-ziehen.y;neig=Math.max(-12,Math.min(12,neig+(e.clientX-ziehen.lx)*.5));ziehen.lx=e.clientX;
+      const t=os.find(o=>{const r=o.getBoundingClientRect();return e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12});
       if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}};
-    f.onpointerup=e=>{if(!ziehen)return;ziehen=null;f.classList.remove("zieht");
-      if(ueber){const o=ueber;ueber=null;o.classList.remove("offen");ablegen(o)}
-      else{f.style.transition="transform .3s cubic-bezier(.3,1.4,.5,1)";f.style.transform=""}};
+    f.onpointerup=f.onpointercancel=e=>{if(!ziehen)return;ziehen=null;f.classList.remove("zieht");
+      if(ueber){const o=ueber;ueber=null;ablegen(o);if(!aus)o.classList.remove("offen")}
+      else{const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();const ende=f.style.transform;
+        f.animate([{transform:ende.replace("translate3d(",`translate(${vx}px,${vy}px) translate3d(`)},{transform:ende}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"});
+        if(!W.tempo)f.classList.add("schwebt")}};
   }
   naechste();
   ctx.pruefer=()=>{if(S.fertig>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Räum zuerst alle Dateien ein.");return false};
