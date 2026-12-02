@@ -1542,6 +1542,64 @@ body.agent .lk-fertig{color:#4b4f6b}
 .os-leiste{z-index:4;will-change:transform}
 .lw,.lw-inhalt{background:#fff}
 .lp-icon:hover .lp-i{animation:none}
+
+/* ---------- dritte Runde (02.12.2026, 22:30) ---------- */
+/* Hinweis-Zettel: normaler Textfluss (vorher Lücken um fette Wörter) */
+.sb-frage,.sm-auftrag{display:block;text-align:center}
+/* Namen-Check: Karte oben, zwei Kisten unten */
+.nc-feld{flex-direction:column!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+.nc-mitte{flex:1;display:grid;place-items:center;width:100%}
+.nc-karte{width:220px;padding:14px 14px 12px;gap:6px}
+.nc-bild svg{width:58px}
+.nc-kisten{display:flex;justify-content:center;gap:clamp(40px,12vw,140px);width:100%}
+.nc-kiste{position:relative;width:200px;height:116px;border:0;background:none;padding:0;cursor:pointer;transition:transform .2s}
+.nc-kiste::before{content:"";position:absolute;left:8px;right:8px;top:8px;bottom:30px;border-radius:14px 14px 6px 6px;background:var(--hinten)}
+.nc-kiste.schlecht{--vorn:#f0645a;--hinten:#ffc9c2;--dunkel:#c94a40}.nc-kiste.gut{--vorn:#19b48f;--hinten:#bdeedd;--dunkel:#0f8a6c}
+.nc-hier{position:absolute;left:0;right:0;top:0;height:70px;display:block}
+.nc-hier i{position:absolute;left:calc(50% + var(--x) - 17px);top:10px;width:34px;transform:rotate(var(--r));animation:lp-plopp .35s}
+.nc-hier i svg{width:34px;height:auto;display:block}
+.nc-front{position:absolute;left:0;right:0;bottom:0;height:62px;border-radius:12px 12px 18px 18px;background:var(--vorn);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 var(--dunkel);display:flex;align-items:center;justify-content:center;gap:8px;color:#fff}
+.nc-front b{font:600 1.02rem var(--sans)}
+.nc-front em{font-style:normal;min-width:24px;height:24px;border-radius:12px;background:rgba(255,255,255,.95);color:var(--dunkel);font:700 .8rem var(--sans);display:grid;place-items:center;padding:0 6px}
+.nc-kiste:hover{transform:translateY(-3px)}
+.nc-kiste.offen{transform:scale(1.07)}
+.nc-kiste.offen .nc-front{filter:brightness(1.08)}
+/* Umbenennen: Vorschau links, Datei rechts, Schritte unten */
+.ub-feld{justify-content:center!important;gap:20px!important}
+.ub-oben{display:flex;align-items:center;justify-content:center;gap:34px}
+.ub-fenster{width:240px}
+.ub-bild{height:120px;display:grid;place-items:center;font-size:4rem;background:linear-gradient(#f5f8ff,#e9f0fb);border-radius:8px}
+.ub-unter{margin:8px 2px 0;font:600 .9rem var(--sans);text-align:center;color:#1f2340}
+.ub-pfeil{font:400 2.4rem var(--serif);color:rgba(31,35,64,.35)}
+.ub-platz{width:170px;display:grid;place-items:center;min-height:150px;background:rgba(255,255,255,.55);border-radius:20px;border:2px dashed rgba(31,35,64,.18)}
+.ub-platz .lp-icon{transform:scale(1.35);width:120px}
+.ub-schritte{display:flex;gap:10px;justify-content:center;list-style:none;margin:0;padding:0}
+.ub-schritte li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:99px;padding:5px 14px 5px 5px;font:600 .85rem var(--sans);color:#4b4f6b;box-shadow:0 2px 6px rgba(31,35,64,.08);transition:background .25s,color .25s}
+.ub-schritte li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e6e9f2;color:#4b4f6b;font-size:.8rem}
+.ub-schritte li.ok{background:#19b48f;color:#fff}.ub-schritte li.ok b{background:#fff;color:#0f8a6c}
+/* Stick-Mission */
+.sm-feld{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;gap:12px 16px!important}
+.sm-desk{border:0!important;background:none!important;border-radius:16px;padding:2px;transition:background .2s}
+.sm-desk.offen{background:rgba(25,180,143,.18)!important;box-shadow:inset 0 0 0 3px #19b48f}
+.sm-t{display:inline-block;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px}
+.sm-stick{margin-bottom:56px}
+.sm-stick.offen{box-shadow:0 0 0 4px #19b48f,0 12px 30px rgba(31,35,64,.16)!important}
+.sm-korb{position:absolute;right:4px;bottom:0;align-self:auto}
+.sm-korbf{right:110px;bottom:4px;width:250px}
+.sm-wahl{position:absolute;z-index:12;display:flex;gap:8px;padding:8px;background:#fff;border-radius:16px;box-shadow:0 14px 34px rgba(31,35,64,.25);animation:lp-plopp .3s cubic-bezier(.2,1.4,.5,1)}
+.sm-wahl button{display:flex;flex-direction:column;align-items:center;gap:2px;width:120px;padding:10px 6px;border:0;border-radius:12px;background:#eef4ff;font:600 .95rem var(--sans);color:#1f2340;cursor:pointer;transition:transform .12s,background .12s}
+.sm-wahl button span{font-size:1.3rem}.sm-wahl button em{font-style:normal;font-size:.7rem;font-weight:500;color:#6b6880}
+.sm-wahl button:hover{background:#dbe8ff;transform:translateY(-2px)}
+.sm-wahl button[data-w="v"]{background:#fff1e8}.sm-wahl button[data-w="v"]:hover{background:#ffe1cf}
+.sm-wahl .sm-x{width:30px;padding:0;background:none;color:#9aa3b5;font-size:1rem}
+/* Rettungs-Einsatz: klarer Auftrag und Pfeil */
+.ez-tun{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff6d6;font-size:.88rem;line-height:1.35}
+.ez-pfeil{position:absolute;z-index:6;font:400 1.15rem var(--serif);color:#f2643b;background:#fff;padding:4px 12px;border-radius:12px;box-shadow:0 6px 16px rgba(31,35,64,.18);animation:ez-hupf 1s ease-in-out infinite;pointer-events:none}
+.ez-pfeil.such{left:96px;bottom:-4px}.ez-pfeil.korb{right:96px;bottom:40px}.ez-pfeil.stick{right:110px;bottom:46px}
+@keyframes ez-hupf{50%{transform:translateY(-6px)}}
+.ez-such{height:26px;padding:0 12px;border-width:2.5px}.ez-such input{width:190px;font-size:.9rem!important}
+@media (max-width:640px){.nc-kiste{width:140px}.ub-oben{flex-direction:column;gap:8px}.ub-pfeil{display:none}.ub-schritte{flex-wrap:wrap}}
+.lp-icon.haelt{z-index:20}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -1696,7 +1754,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="8196da068d";
+const VERSION="1c2b0c579d";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -4391,7 +4449,7 @@ function lpZiehbar(f,{ziele,beimLoslassen,beiKlick}){
   const zurueck=()=>{const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();f.animate([{transform:`translate3d(${vx}px,${vy}px,0)`},{transform:"translate3d(0,0,0)"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"})};
   const los=e=>{if(!z)return;const weit=Math.hypot(e.clientX-z.sx,e.clientY-z.sy);z=null;f.classList.remove("zieht");setTimeout(()=>f.closest(".lw")?.classList.remove("lw-frei"),450);const t=ueber;ueber=null;t?.classList.remove("offen");
     if(weit<6&&beiKlick){zurueck();beiKlick(e);return}
-    if(!(t&&beimLoslassen(t)===true))zurueck()};
+    const r=t?beimLoslassen(t):false;if(r!==true&&r!=="halten")zurueck()};
   f.addEventListener("pointerup",los);f.addEventListener("pointercancel",los);
   return{zurueck,einsaugen(t,cb){f.dataset.aus=1;const a=f.getBoundingClientRect(),b=t.getBoundingClientRect(),st=f.style.transform||"";
     const zx=b.left+b.width/2-(a.left+a.width/2),zy=b.top+b.height/2-(a.top+a.height/2);
@@ -4624,26 +4682,22 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
 
 /* ===== 9. Namen-Check: Karten-Stapel, 👍 guter Name / 👎 schlechter Name (Knopf oder Wischen) ===== */
 function namenCheck({titel,punkte=10,merke,auftrag,karten,art="Entscheiden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  /* Seit 02.12.2026 (22 Uhr): zwei Ablagen statt runder Knöpfe – links „Schlechter Name“ (rot), rechts „Guter Name“ (grün).
-     Die Datei-Karte in der Mitte wird hineingezogen oder per Knopf unter der Ablage einsortiert. */
+  /* Karte oben in der Mitte, darunter zwei Kisten: links „Schlechter Name“, rechts „Guter Name“. Ziehen oder auf die Kiste tippen. */
   const d=ctx.daten.lp||(ctx.daten.lp={});if(!d.nr||d.nr.length!==karten.length){d.nr=mischen(karten.map((_,i)=>i));d.nk=0;ctx.speichern()}
-  const zahl=g=>d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g).length;
-  const ablage=(g)=>`<div class="nc-ablage ${g?"gut":"schlecht"}" data-g="${g?1:0}"><div class="nc-kopf"><span>${g?"👍":"👎"}</span><b>${g?"Guter Name":"Schlechter Name"}</b></div>
-      <div class="nc-hier">${d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g).map(i=>`<i title="${esc(karten[i][0])}">${dateiBild(karten[i][0],{gesicht:false}).replace("<svg",'<svg width="20"')}</i>`).join("")}</div>
-      <button class="nc-knopf" data-a="${g?1:0}">${g?"Gut":"Schlecht"}</button></div>`;
+  const kiste=g=>{const drin=d.nr.slice(0,d.nk).filter(i=>karten[i][1]===g);
+    return`<button class="nc-kiste ${g?"gut":"schlecht"}" data-g="${g?1:0}" aria-label="${g?"Guter Name":"Schlechter Name"}">
+      <span class="nc-hier">${drin.map((i,k)=>`<i style="--r:${(k%3-1)*9}deg;--x:${(k%4)*18-27}px">${dateiBild(karten[i][0],{gesicht:false})}</i>`).join("")}</span>
+      <span class="nc-front"><b>${g?"👍 Guter Name":"👎 Schlechter Name"}</b>${drin.length?`<em>${drin.length}</em>`:""}</span></button>`};
   const zeichne=()=>{const fertig=d.nk>=karten.length,i=d.nr[d.nk];
-    el.innerHTML=laptop(`<div class="nc-feld">${ablage(false)}
-      <div class="nc-mitte">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`<div class="nc-karte" id="nck"><span class="nc-bild">${dateiBild(karten[i][0])}</span><b>${lpName(karten[i][0])}</b><span class="nc-frage">Weißt du, was drin ist?</span></div>`}</div>
-      ${ablage(true)}</div>`,{leiste:fertig?"Fertig":"Gut oder schlecht?",fort:[d.nk,karten.length]});
+    el.innerHTML=laptop(`<div class="nc-feld"><div class="nc-mitte">${fertig?`<div class="os-alles">Namen-Profi!</div>`:`<div class="nc-karte" id="nck"><span class="nc-bild">${dateiBild(karten[i][0])}</span><b>${lpName(karten[i][0])}</b></div>`}</div>
+      <div class="nc-kisten">${kiste(false)}${kiste(true)}</div></div>`,{leiste:fertig?"Fertig":"Verrät der Name, was drin ist?",fort:[d.nk,karten.length]});
     if(fertig)return;
-    const fx=lpFx(el),k=el.querySelector("#nck"),abl=[...el.querySelectorAll(".nc-ablage")];
-    let z=null;
-    const urteil=(gut,ziel)=>{if(k.dataset.aus)return false;const box=ziel||abl[gut?1:0];
-      if(gut===karten[i][1]){d.nk++;ctx.speichern();fx.jubel(box,gut?"Guter Name!":"Stimmt, unklar!");
-        const weiter=()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)};z?z.einsaugen(box.querySelector(".nc-hier"),weiter):weiter();return true}
+    const fx=lpFx(el),k=el.querySelector("#nck"),abl=[...el.querySelectorAll(".nc-kiste")];let z=null;
+    const urteil=(gut,box)=>{if(k.dataset.aus)return false;
+      if(gut===karten[i][1]){d.nk++;ctx.speichern();fx.jubel(box,gut?"Guter Name!":"Stimmt!");z.einsaugen(box.querySelector(".nc-hier"),()=>{zeichne();if(d.nk>=karten.length)ctx.geschafft(punkte)});return true}
       ctx.fehler();fx.nein(box,gut?"Unklar!":"Der ist gut!");fx.wackel(k);fx.sag(false,gut?"Bei diesem Namen weiß man nicht, was in der Datei ist.":"Dieser Name verrät, was drin ist. Das ist gut!");return false};
     z=lpZiehbar(k,{ziele:()=>abl,beimLoslassen:t=>urteil(t.dataset.g==="1",t)});
-    el.querySelectorAll(".nc-knopf").forEach(b=>b.onclick=()=>{const g=b.dataset.a==="1";urteil(g,abl[g?1:0])});
+    abl.forEach(b=>b.onclick=()=>urteil(b.dataset.g==="1",b));
   };
   zeichne();
   ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
@@ -4655,13 +4709,15 @@ function umbenennen({titel,punkte=15,merke,auftrag,runden,art="Umbenennen"}){ret
   const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
   d.ub=d.ub||0;
   const zeichne=()=>{const fertig=d.ub>=runden.length,R=runden[d.ub]||{};
+    const prog={jpg:["Fotos","#e8668a"],mp4:["Video-Player","#e5743f"],docx:["Word","#4a8fe6"]}[R.start&&R.start.split(".").pop()]||["Vorschau","#6fb1ff"];
     el.innerHTML=laptop(`<div class="ub-feld">${fertig?`<div class="os-alles">Alles gut benannt!</div>`:`
-      ${R.was?`<div class="ub-was"><span>${R.bild}</span>${esc(R.was)}</div>`:""}
-      <div class="ub-platz">${lpDatei(d.neu||R.start,'id="ubd"',R.bild?`<em class="ub-vorschau">${R.bild}</em>`:"")}</div>
-      <div class="ub-schritte"><span class="${d.us>=1?"ok":""}">🖱️ Rechtsklick</span><span class="${d.us>=2?"ok":""}">✏️ Umbenennen</span><span class="${d.us>=3?"ok":""}">⌨️ Tippen + Enter</span></div>`}</div>`,
+      <div class="ub-oben">${lpFenster(prog[0]+" – Vorschau","👁️",`<div class="ub-bild">${R.bild||"📋"}</div><p class="ub-unter">${esc(R.was||"")}</p>`,{cls:"auf ub-fenster",farbe:prog[1]})}
+        <div class="ub-pfeil">→</div>
+        <div class="ub-platz">${lpDatei(d.neu||R.start,'id="ubd"')}</div></div>
+      <ol class="ub-schritte"><li class="${d.us>=1?"ok":""}"><b>1</b>Rechtsklick auf die Datei</li><li class="${d.us>=2?"ok":""}"><b>2</b>„Umbenennen“ wählen</li><li class="${d.us>=3?"ok":""}"><b>3</b>Namen tippen + Enter</li></ol>`}</div>`,
       {leiste:fertig?"Fertig":"Umbenennen",fort:runden.length>1?[d.ub,runden.length]:null});
     if(fertig)return;
-    const fx=lpFx(el),f=el.querySelector("#ubd"),schritt=n=>{d.us=n;el.querySelectorAll(".ub-schritte span").forEach((s,k)=>s.classList.toggle("ok",k<n))};
+    const fx=lpFx(el),f=el.querySelector("#ubd"),schritt=n=>{d.us=n;el.querySelectorAll(".ub-schritte li").forEach((s,k)=>s.classList.toggle("ok",k<n))};
     f.onclick=()=>{f.classList.add("an")};
     f.ondblclick=()=>fx.popAn(f,"Rechtsklick!","#2f6fd6");
     lpRechtsklick(f,(x,y)=>{schritt(1);f.classList.add("an");lpMenue(fx,x,y,[{id:"offen",t:"Öffnen",ico:LP_MI.offen},{id:"kopie",t:"Kopieren",ico:LP_MI.kopie},{id:"umben",t:"Umbenennen",ico:LP_MI.umben},"-",{id:"loesch",t:"Löschen",ico:LP_MI.loesch}],
@@ -4704,31 +4760,38 @@ function neuerOrdner({titel,punkte=10,merke,auftrag,name,art="Anlegen"}){return{
 
 /* ===== 12. Stick-Mission: Laptop-Desktop, USB-Stick-Fenster, Papierkorb. Ziehen auf den Stick fragt: Kopieren oder Verschieben? ===== */
 function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Ausprobieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
-  d.sm=d.sm||0;if(!d.o)d.o=JSON.parse(JSON.stringify(start));d.o.korb=d.o.korb||[];
-  const hat=(ort,n)=>d.o[ort].includes(n);
+  /* Desktop links, USB-Stick-Fenster rechts, Papierkorb unten. Zieht man eine Datei auf den Stick (oder zurück), bleibt sie dort liegen
+     und daneben erscheinen zwei große Knöpfe: Kopieren / Verschieben. Dann fliegt sie hinein. */
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.sm=d.sm||0;if(!d.o)d.o=JSON.parse(JSON.stringify(start));d.o.korb=d.o.korb||[];
   const zeichne=()=>{const fertig=d.sm>=missionen.length,M=missionen[d.sm]||{};
     el.innerHTML=laptop(`<div class="sm-feld">
       <div class="sm-auftrag">${fertig?"Alle Aufträge erledigt!":M.auftrag}</div>
-      <div class="sm-desk" data-ort="laptop"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.o.laptop.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="laptop"`)).join("")}</div></div>
-      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="20" height="20"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-stick",id:"smst"})}
-      <button class="sm-korb" data-ort="korb" id="smk"><span>${LP_KORB(d.o.korb.length)}</span><b>Papierkorb</b></button>
-      ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf"}):""}
+      <div class="sm-desk" id="smd"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.o.laptop.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="laptop"`)).join("")}</div></div>
+      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="18" height="18"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer">Der Stick ist leer.</p>'}</div>`,{cls:"sm-stick",id:"smst",farbe:"#4a8fe6"})}
+      <button class="sm-korb" id="smk"><span>${LP_KORB(d.o.korb.length)}</span><b>Papierkorb</b></button>
+      ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf",farbe:"#8a93ad"}):""}
     </div>`,{leiste:fertig?"Fertig":"Zieh die Dateien",fort:[d.sm,missionen.length]});
     if(fertig)return;
-    const fx=lpFx(el),desk=el.querySelector(".sm-desk"),stick=el.querySelector("#smst"),korb=el.querySelector("#smk");
-    korb.ondblclick=()=>{d.korbAuf=!d.korbAuf;ctx.speichern();zeichne()};korb.onclick=()=>{if(matchMedia("(pointer:coarse)").matches){d.korbAuf=!d.korbAuf;zeichne()}};
-    const pruefe=()=>{if(M.test((o,n)=>o==="korb"?d.o.korb.includes(n):d.o[o].includes(n))){fx.banner("Auftrag erledigt!");d.sm++;d.korbAuf=false;ctx.speichern();setTimeout(()=>{zeichne();if(d.sm>=missionen.length)ctx.geschafft(punkte)},1200)}};
-    const raus=(von,n)=>{d.o[von]=d.o[von].filter(x=>x!==n)};
-    el.querySelectorAll(".lp-icon.datei").forEach(f=>{const von=f.dataset.von,n=f.dataset.n;
-      const z=lpZiehbar(f,{ziele:()=>[desk,stick,korb].filter(Boolean),beimLoslassen:t=>{
-        const ziel=t===stick?"stick":t===korb?"korb":"laptop";if(ziel===von)return false;
-        if(ziel==="korb"){raus(von,n);d.o.korb.push(n);ctx.speichern();z.einsaugen(korb,()=>{zeichne();pruefe()});fx.popAn(korb,"Gelöscht","#6b7280");return true}
-        if(von==="korb"){raus("korb",n);if(!d.o[ziel].includes(n))d.o[ziel].push(n);ctx.speichern();fx.jubel(t,"Zurück!");zeichne();pruefe();return true}
-        /* Laptop ↔ Stick: fragen */
-        const r=f.getBoundingClientRect();lpMenue(fx,r.left+20,r.top+10,[{id:"k",t:"Hierher kopieren",ico:LP_MI.kopie},{id:"v",t:"Hierher verschieben",ico:LP_MI.ausschn}],id=>{
-          if(id==="v")raus(von,n);if(!d.o[ziel].includes(n))d.o[ziel].push(n);ctx.speichern();fx.jubel(t,id==="k"?"Kopiert!":"Verschoben!");zeichne();pruefe()});
-        return false}})});
+    const fx=lpFx(el),desk=el.querySelector("#smd"),stick=el.querySelector("#smst"),korb=el.querySelector("#smk");
+    const oeffneKorb=()=>{d.korbAuf=!d.korbAuf;ctx.speichern();zeichne()};
+    korb.ondblclick=oeffneKorb;korb.onclick=()=>{if(matchMedia("(pointer:coarse)").matches)oeffneKorb();else if(!d.korbAuf)fx.popAn(korb,"Doppelklick!","#2f6fd6")};
+    const pruefe=()=>{if(M.test((o,n)=>d.o[o].includes(n))){fx.banner("Auftrag erledigt!");d.sm++;d.korbAuf=false;ctx.speichern();setTimeout(()=>{zeichne();if(d.sm>=missionen.length)ctx.geschafft(punkte)},1100)}};
+    const raus=(von,n)=>{d.o[von]=d.o[von].filter(x=>x!==n)},rein=(o,n)=>{if(!d.o[o].includes(n))d.o[o].push(n)};
+    const ziel=t=>t===stick?"stick":t===korb?"korb":"laptop";
+    const wahlWeg=()=>fx.schirm.querySelectorAll(".sm-wahl").forEach(w=>w.remove());
+    el.querySelectorAll(".sm-feld .lp-icon.datei").forEach(f=>{const von=f.dataset.von,n=f.dataset.n;
+      const z=lpZiehbar(f,{ziele:()=>[desk,stick,korb].filter(x=>x),beimLoslassen:t=>{const zz=ziel(t);if(zz===von)return false;
+        if(zz==="korb"){raus(von,n);rein("korb",n);ctx.speichern();fx.popAn(korb,"Gelöscht","#6b7280");z.einsaugen(korb,()=>{zeichne();pruefe()});return true}
+        if(von==="korb"){raus("korb",n);rein(zz,n);ctx.speichern();fx.jubel(t,"Zurückgeholt!");z.einsaugen(t,()=>{zeichne();pruefe()});return true}
+        /* Laptop ↔ Stick: Datei bleibt liegen, Wahl erscheint daneben */
+        wahlWeg();const w=document.createElement("div");w.className="sm-wahl";const r=fx.rel(f);
+        w.innerHTML=`<button data-w="k"><span>📄📄</span>Kopieren<em>Datei bleibt auch hier</em></button><button data-w="v"><span>📄➡️</span>Verschieben<em>Datei zieht um</em></button><button class="sm-x" data-w="x" aria-label="Abbrechen">✕</button>`;
+        fx.schirm.append(w);w.style.left=Math.max(8,Math.min(r.x-150,fx.schirm.clientWidth-318))+"px";w.style.top=Math.max(8,Math.min(r.y+40,fx.schirm.clientHeight-150))+"px";
+        w.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{wahlWeg();const a=b.dataset.w;if(a==="x"){f.classList.remove("haelt");z.zurueck();return}
+          if(a==="v")raus(von,n);rein(zz,n);ctx.speichern();fx.jubel(t,a==="k"?"Kopiert!":"Verschoben!");
+          if(a==="k"){const c=f.cloneNode(true);c.style.cssText="";c.removeAttribute("data-aus");f.after(c);c.classList.add("plopp")}
+          z.einsaugen(t.querySelector(".sm-dat")||t,()=>{zeichne();pruefe()})});
+        f.classList.add("haelt");return "halten"}})});
   };
   zeichne();
   ctx.pruefer=()=>{if(d.sm>=missionen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst den Auftrag oben.");return false};
@@ -4787,7 +4850,8 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
       <div class="ez-desk" id="ezd">${desk.map(n=>lpDatei(n,`data-n="${esc(n)}"`)).join("")}</div>
       ${S.typ==="korb"?`<button class="sm-korb ez-korb" id="ezk"><span>${LP_KORB(true)}</span><b>Papierkorb</b></button>`:""}
       ${S.typ==="stick"?`<button class="ez-stick" id="ezs"><span>${LP_STICK}</span><b>USB-Stick (E:)</b></button>`:""}
-      <div class="ez-handy"><div class="ez-kopf"><span>⚽</span><b>Trainer</b><i>jetzt</i></div><p>${S.nachricht}</p></div>
+      <div class="ez-handy"><div class="ez-kopf"><span>⚽</span><b>Trainer</b><i>jetzt</i></div><p>${S.nachricht}</p><div class="ez-tun"><b>Deine Aufgabe:</b> ${S.tun}</div></div>
+      ${S.typ==="suche"?`<div class="ez-pfeil such">Hier tippen ⬇</div>`:S.typ==="korb"?`<div class="ez-pfeil korb">Doppelklick ➘</div>`:`<div class="ez-pfeil stick">Hierher ziehen ➘</div>`}
       <div class="ez-fenster" id="ezf"></div>`}</div>`,{leiste:fertig?"Fertig":S.typ==="suche"?`<span class="ez-such">🔍 <input id="ezq" placeholder="Suchen …" autocomplete="off" spellcheck="false"></span>`:"Rettungs-Einsatz",fort:[d.ez,szenen.length]});
     if(fertig)return;
     const fx=lpFx(el),fen=el.querySelector("#ezf");
@@ -4795,13 +4859,13 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
     el.querySelectorAll("#ezd .lp-icon").forEach(b=>b.ondblclick=()=>{if(S.typ==="suche")fx.popAn(b,"Such unten!","#2f6fd6")});
     if(S.typ==="suche"){const q=el.querySelector("#ezq");setTimeout(()=>q.focus(),60);
       const alle=[...LP_DESK,S.datei,"aufstellung-alt.docx","notizen.txt"];
-      q.oninput=()=>{const w=q.value.trim().toLowerCase();if(!w){fen.innerHTML="";return}
+      q.oninput=()=>{el.querySelector(".ez-pfeil")?.remove();const w=q.value.trim().toLowerCase();if(!w){fen.innerHTML="";return}
         const t=alle.filter((n,i,a)=>a.indexOf(n)===i&&n.toLowerCase().includes(w)).slice(0,5);
         fen.innerHTML=`<div class="ez-treffer">${t.length?t.map(n=>`<button class="ez-t" data-n="${esc(n)}">${dateiBild(n,{gesicht:false}).replace("<svg",'<svg width="20"')} ${esc(n)}</button>`).join(""):'<p class="lw-leer" style="margin:8px">Nichts gefunden</p>'}</div>`;
         fen.querySelectorAll(".ez-t").forEach(b=>b.onclick=()=>{if(b.dataset.n===S.datei){fen.innerHTML=lpFenster(S.datei,"📝",lpProgInhalt("text"),{cls:"auf ez-auf"});geschafft(fen,"Gefunden!")}
           else{ctx.fehler();fx.nein(b,"Die nicht");fx.sag(false,`Der Trainer sucht <b>${esc(S.datei)}</b>.`)}})}}
     if(S.typ==="korb"){const k=el.querySelector("#ezk"),deskEl=el.querySelector("#ezd");
-      const auf=()=>{if(fen.innerHTML)return;fen.innerHTML=lpFenster("Papierkorb","🗑️",`<div class="lw-grid">${[S.datei,...S.andere].sort().map(n=>lpDatei(n,`data-n="${esc(n)}"`)).join("")}</div>`,{cls:"auf ez-korbf"});
+      const auf=()=>{if(fen.innerHTML)return;el.querySelector(".ez-pfeil")?.remove();fx.sag(null,"Zieh das richtige Foto aus dem Papierkorb nach links auf den Laptop.");fen.innerHTML=lpFenster("Papierkorb","🗑️",`<div class="lw-grid">${[S.datei,...S.andere].sort().map(n=>lpDatei(n,`data-n="${esc(n)}"`)).join("")}</div>`,{cls:"auf ez-korbf"});
         fen.querySelectorAll(".lp-icon").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[deskEl],beimLoslassen:()=>{if(b.dataset.n===S.datei){z.einsaugen(deskEl,()=>{deskEl.insertAdjacentHTML("beforeend",lpDatei(S.datei,'data-neu="1"'));geschafft(deskEl.lastElementChild,"Gerettet!")});return true}
             ctx.fehler();fx.nein(b,"Nicht die");fx.sag(false,`Der Trainer braucht <b>${esc(S.datei)}</b>.`);return false},
           beiKlick:()=>fx.popAn(b,"Zieh sie raus!","#2f6fd6")})})};
@@ -5349,7 +5413,7 @@ station({
       merke:"Schreib Namen klein und mit <b>-</b> statt Leerzeichen."}),
     umbenennen({titel:"Profi-Trick: Umbenennen",punkte:10,
       auftrag:"Das ist die Aufstellung für Samstag. Benenne sie um!",
-      runden:[{start:"Neues Dokument (3).docx",pruef:k=>!k.includes("aufstellung")?"Im Namen soll <b>aufstellung</b> vorkommen.":!k.endsWith(".docx")?"Die Endung <b>.docx</b> muss bleiben.":/\s/.test(k)?"Bitte ohne Leerzeichen.":null}],
+      runden:[{start:"Neues Dokument (3).docx",bild:"⚽📋",was:"Aufstellung für Samstag",pruef:k=>!k.includes("aufstellung")?"Im Namen soll <b>aufstellung</b> vorkommen.":!k.endsWith(".docx")?"Die Endung <b>.docx</b> muss bleiben.":/\s/.test(k)?"Bitte ohne Leerzeichen.":null}],
       merke:"Profi-Trick: Datei anklicken und <b>F2</b> drücken."}),
     stickMission({titel:"Ab auf den Stick",punkte:20,
       auftrag:"Morgen ist das Turnier. Erledige die Aufträge mit Ziehen.",
@@ -5366,10 +5430,10 @@ station({
         ["foto-verwackelt.jpg",false,"Verwackelt – das braucht keiner."],["leer.docx",false,"Die Datei ist leer."],["test-test.txt",false,"Nur ein Test."],["aufstellung-samstag-kopie.docx",false,"Eine Kopie – das Original rettest du schon."]],
       merke:"Erst wenn der Papierkorb <b>geleert</b> wird, sind die Dateien wirklich weg."}),
     einsatz({titel:"Hilfe, die Datei ist weg!",punkte:15,
-      auftrag:"Der Trainer braucht Hilfe! Lies seine Nachricht und rette die Datei.",
-      szenen:[{typ:"suche",nachricht:"Hilfe! Ich finde meine <b>Aufstellung</b> nicht mehr! 😱",datei:"aufstellung-samstag.docx"},
-        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
-        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim. Pack es auf den Stick! 🏟️",datei:"freistoss-tor.mp4"}],
+      auftrag:"Der Trainer hat ein Problem. Lies seine Nachricht – unten steht, was du tun sollst.",
+      szenen:[{typ:"suche",nachricht:"Hilfe! Ich finde meine <b>Aufstellung</b> nicht mehr! 😱",tun:"Tippe unten in die Suche: <b>aufstellung</b>. Dann klick die Aufstellung für Samstag an.",datei:"aufstellung-samstag.docx"},
+        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb mit Doppelklick und hol das Foto heraus.",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
+        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh <b>freistoss-tor.mp4</b> auf den USB-Stick.",datei:"freistoss-tor.mp4"}],
       merke:"Erst <b>suchen</b>, dann im <b>Papierkorb</b> schauen. Mitnehmen mit dem <b>USB-Stick</b>."}),
     neuerOrdner({titel:"Einen neuen Ordner anlegen",punkte:10,name:"Sommerturnier",
       auftrag:"Der Trainer braucht einen Ordner „Sommerturnier“. Leg ihn an!",
