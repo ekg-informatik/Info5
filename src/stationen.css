@@ -525,3 +525,12 @@ body.agent .lk-fertig{color:#4b4f6b}
 .nc-bild svg{width:70px;height:auto;display:block}
 .nc-karte b{font:600 1.05rem/1.25 var(--sans);text-align:center}
 .nc-frage{font-size:.82rem;color:#6b6880}
+
+/* Safari-Fix (02.12.2026, 22:20): Deko liegt in einer eigenen Ebene ohne negative z-Werte; alles Bedienbare bekommt eine eigene Ebene darüber.
+   Vorher malte Safari die animierten Wolken/Sonne beim Überfahren mit der Maus über die Fenster (Hintergrund „schien durch“). */
+.os-himmel{position:absolute;inset:0;z-index:0;pointer-events:none}
+.os-himmel>*{z-index:auto!important}
+.os-ordner,.os-mitte,.ed-feld,.mm-feld,.ei-feld,.rs-feld,.pd-feld,.tf-feld,.sb-feld,.nc-feld,.ub-feld,.no-feld,.sm-feld,.kr-feld,.an-feld,.ez-feld,.ed-prog{z-index:2;will-change:transform}
+.os-leiste{z-index:4;will-change:transform}
+.lw,.lw-inhalt{background:#fff}
+.lp-icon:hover .lp-i{animation:none}
