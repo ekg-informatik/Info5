@@ -356,7 +356,7 @@ function satzAutomat({titel,punkte=15,merke,auftrag,art="Passwort"}){return{tite
     const wahl=W.map(w=>Math.floor(Math.random()*w.length));stelle(wahl);
     setTimeout(()=>{dreht=false;d.wahl=wahl;d.satz=W.map((w,i)=>w[wahl[i]]).join(" ");ctx.speichern();fx.popAn(el.querySelector(".sa-rollen"),"Jackpot! 🎉","#f2643b");unten()},1000+W.length*350+200)};
   requestAnimationFrame(()=>{if(d.wahl){stelle(d.wahl,true);unten()}});
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,d.satz?"Tippe das Passwort aus dem Satz.":"Zieh zuerst den Hebel!");return false};
+  ctx.pruefer=()=>{if(!d.ok&&d.satz&&el.querySelector("#sai")?.value===pwAusSatz(d.satz)){el.querySelector("#saok").click()}if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,d.satz?"Tippe das Passwort aus dem Satz.":"Zieh zuerst den Hebel!");return false};
   ctx.loesung=()=>{if(!d.satz){d.wahl=[0,0,0,0,0];d.satz=W.map(w=>w[0]).join(" ")}stelle(d.wahl,true);unten();el.querySelector("#sai").value=pwAusSatz(d.satz)};
 }}}
 
