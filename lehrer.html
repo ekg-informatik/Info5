@@ -2076,20 +2076,6 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .mx-st{display:flex;align-items:center;gap:8px;font:600 .8rem var(--sans);padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.6);color:#9aa0b4;transition:all .3s}
 .mx-st b{font-size:1.2rem}.mx-st.an{background:#fff;color:#1f2340;box-shadow:0 0 0 3px #f2643b;transform:scale(1.05)}
 .mx-haken{display:flex;flex-wrap:wrap;gap:4px}.mx-haken span{font:600 .72rem var(--sans);padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.6);color:#9aa0b4}.mx-haken span.ok{background:#e3f6ef;color:#0f7a5f}
-/* Satz-Automat */
-.sa{gap:10px;justify-content:flex-start}
-.sa-automat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;background:linear-gradient(#ff8a5b,#f2643b);box-shadow:0 8px 0 #c4472a,0 14px 26px rgba(31,35,64,.2)}
-.sa-rollen{display:flex;gap:6px;background:#1f2340;padding:6px;border-radius:12px}
-.sa-rolle{width:104px;height:44px;overflow:hidden;border-radius:8px;background:#fff;box-shadow:inset 0 8px 8px -6px rgba(0,0,0,.35),inset 0 -8px 8px -6px rgba(0,0,0,.35)}
-.sa-band span{display:flex;align-items:center;justify-content:center;height:44px;font:600 .82rem/1.1 var(--sans);text-align:center;padding:0 4px}
-.sa-hebel{position:relative;width:54px;height:80px;border:0;background:none;cursor:pointer}
-.sa-hebel i{position:absolute;left:50%;bottom:6px;width:8px;height:56px;margin-left:-4px;border-radius:4px;background:#dfe4ee;transform-origin:bottom;transition:transform .3s}
-.sa-hebel i::before{content:"";position:absolute;top:-14px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#ff4b3e;border:3px solid #1f2340}
-.sa-hebel.zieht i{transform:scaleY(-.6)}
-.sa-hebel b{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;font:600 .7rem var(--sans);color:#fff}
-.sa-unten{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sa-satz{font:400 1.2rem var(--serif);background:#fff07a;padding:6px 14px;border-radius:8px;transform:rotate(-1deg);box-shadow:0 4px 10px rgba(31,35,64,.12)}
-.sa-fenster{width:360px}.sa-fenster .lw-inhalt{padding:8px 12px 10px;display:flex;flex-direction:column}.sa-fenster .pw-in{height:38px;min-height:0;padding:4px 10px}.sa-fenster .st5-slots{margin:6px 0}
 /* Zwei-Faktor */
 .zf{gap:10px}
 .zf-reihe{display:flex;align-items:center;gap:22px}
@@ -2231,20 +2217,24 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 /* ===== Aufwärmen (89-aufwaermen.js) ===== */
 .aw{justify-content:flex-start;gap:14px}
 .aw-oben{display:flex;gap:10px;align-self:stretch;justify-content:space-between;align-items:center}
-.aw-zeit,.aw-pkt{font:400 1.4rem var(--serif);background:#1f2340;color:#fff;padding:4px 14px;border-radius:12px;font-variant-numeric:tabular-nums}
-.aw-pkt{background:#f2643b}.aw-zeit.knapp{background:#ff4b3e;animation:tk-puls .6s infinite}
-.aw-combo{font:400 1.3rem var(--serif);color:#f2643b;-webkit-text-stroke:3px #fff;paint-order:stroke fill;min-width:60px;text-align:center}
-.aw-frage{background:#fff;border-radius:20px;padding:14px 22px;box-shadow:0 10px 26px rgba(31,35,64,.14);text-align:center;max-width:620px}
-.aw-frage b{font:400 1.45rem/1.3 var(--serif)}
-.aw-frage.rein{animation:ch-rein .35s cubic-bezier(.2,1.4,.5,1)}
-.aw-blasen{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.aw-blase{min-width:150px;max-width:220px;min-height:84px;padding:12px 18px;border:3px solid #1f2340;border-radius:44px;background:color-mix(in srgb,var(--f) 55%,#fff);font:600 1.02rem/1.25 var(--sans);color:#1f2340;cursor:pointer;
-  box-shadow:0 6px 0 #1f2340;animation:aw-rein .4s cubic-bezier(.2,1.5,.4,1) backwards,aw-schweb 2.6s ease-in-out infinite;transition:transform .1s}
-.aw-blase:hover{filter:brightness(1.05)}.aw-blase:active{box-shadow:0 2px 0 #1f2340;translate:0 4px}
-.aw-blase.plopp{animation:ar-platz .3s ease-out forwards}
-.aw-blase.falsch{background:#ff6b5e;color:#fff;pointer-events:none;opacity:.6}
-@keyframes aw-rein{from{transform:scale(.3);opacity:0}}
-@keyframes aw-schweb{50%{translate:0 -7px}}
+.aw-zeit,.aw-pkt{transition:background .3s;font:400 1.4rem var(--serif);background:#1f2340;color:#fff;padding:4px 14px;border-radius:12px;font-variant-numeric:tabular-nums}
+.aw-pkt{background:#f2643b}.aw-zeit.knapp{background:#ff4b3e}
+.aw-combo{font:600 .95rem var(--sans);color:#f2643b;background:rgba(255,255,255,.9);border-radius:999px;padding:3px 12px;min-height:1.3em}.aw-combo:empty{visibility:hidden}
+.aw-buehne{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+.aw-buehne.rein .aw-frage{animation:aw-ein .35s cubic-bezier(.2,.9,.3,1) backwards}
+.aw-buehne.rein .aw-blase{animation:aw-ein .35s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--v) + 80ms)}
+.aw-buehne.raus{opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+@keyframes aw-ein{from{opacity:0;transform:translateY(14px)}}
+.aw-frage{background:#fff;border-radius:20px;padding:14px 24px;box-shadow:0 10px 26px rgba(31,35,64,.12);text-align:center;max-width:620px}
+.aw-frage b{font:400 1.45rem/1.3 var(--serif);color:#1f2340}
+.aw-blasen{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.aw-blase{min-width:160px;max-width:230px;min-height:70px;padding:12px 20px;border:2px solid #1f2340;border-radius:20px;background:var(--f);font:600 1.05rem/1.25 var(--sans);color:#1f2340;cursor:pointer;
+  box-shadow:0 4px 0 #1f2340;transition:transform .12s,box-shadow .12s,background .2s}
+.aw-blase:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1f2340}
+.aw-blase:active{transform:translateY(3px);box-shadow:0 1px 0 #1f2340}
+.aw-blase.richtig{background:#19b48f;color:#fff;transform:scale(1.04)}
+.aw-blase.richtig::after{content:" ✓"}
+.aw-blase.falsch{background:#ffd9d4;color:#9b2a20;border-color:#c23b2e;box-shadow:0 4px 0 #c23b2e;opacity:.75;cursor:default;animation:tk-rot .35s}
 .aw-ende{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border-radius:22px;padding:22px 30px;box-shadow:0 12px 30px rgba(31,35,64,.16);text-align:center;margin:auto}
 .aw-ende p{margin:0;font:500 1rem/1.5 var(--sans)}.aw-gross{font:400 3rem var(--serif);color:#f2643b}
 .aufwaerm-karte{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:12px 18px;border:0;border-radius:18px;background:linear-gradient(100deg,#fff1e6,#ffe3ec);box-shadow:0 4px 0 #f6c7b4;cursor:pointer;text-align:left;color:#1f2340}
@@ -2293,6 +2283,59 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .mm6-v.txt small{font:600 .62rem var(--sans);color:#9aa0b4;text-transform:uppercase;letter-spacing:.05em}.mm6-v.txt b{font:600 .88rem/1.25 var(--sans)}
 .mm6-k.weg .mm6-v{background:color-mix(in srgb,var(--f) 30%,#fff);animation:tm-klecks .35s}
 .mm6-k.weg::after{content:"✓";position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:#19b48f;color:#fff;font:700 .8rem/24px var(--sans);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+/* Knöpfe im Laptop immer lesbar (auch im Dunkel-Modus) */
+.lp-szene .btn.ghost{background:#fff;color:#1f2340;border:2px solid #1f2340;box-shadow:0 3px 0 #1f2340}
+/* Passwort-Kästchen */
+.pw-kae{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.pw-kae i{width:18px;height:22px;border-radius:5px;background:#eef1f7;border:2px dashed #c9ceda;transition:background .15s}
+.pw-kae i.k{background:#8fb8ff;border:2px solid #1f2340}.pw-kae i.g{background:#c3a6ff;border:2px solid #1f2340}.pw-kae i.z{background:#ffe07a;border:2px solid #1f2340}.pw-kae i.s{background:#ff9fb8;border:2px solid #1f2340}
+.pw-kae i:not(:empty),.pw-kae i.k,.pw-kae i.g,.pw-kae i.z,.pw-kae i.s{animation:tm-klecks .2s}
+.hr-los{font-size:1.05rem}
+.kl-regeln li.k i{border-color:#8fb8ff}.kl-regeln li.g i{border-color:#c3a6ff}.kl-regeln li.z i{border-color:#f2c94c}.kl-regeln li.s i{border-color:#ff9fb8}
+.kl-regeln li.k.ok i{background:#8fb8ff;border-color:#1f2340}.kl-regeln li.g.ok i{background:#c3a6ff;border-color:#1f2340}.kl-regeln li.z.ok i{background:#ffe07a;border-color:#1f2340}.kl-regeln li.s.ok i{background:#ff9fb8;border-color:#1f2340}
+.kl-regeln li.ok i::after{color:#1f2340}
+/* Satz-O-Mat */
+.sa{flex-direction:row;gap:18px;justify-content:center}
+.sa.wechsel{opacity:0;transition:opacity .3s}
+.sa-masch{position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 16px 18px;border-radius:28px 28px 18px 18px;background:linear-gradient(#ff7a59,#e2512e);box-shadow:inset 0 4px 0 rgba(255,255,255,.35),0 10px 0 #a8391f,0 20px 34px rgba(31,35,64,.28);transition:transform .5s}
+.sa-masch.klein{transform:scale(.62);transform-origin:left center;margin-right:-230px}
+.sa-schild{position:relative;padding:6px 26px 8px;margin-bottom:10px;border-radius:14px;background:#1f2340;border:3px solid #ffd54a}
+.sa-schild b{position:relative;font:400 1.5rem var(--serif);letter-spacing:.06em;color:#ffd54a;text-shadow:0 0 10px rgba(255,213,74,.6)}
+.sa-lichter{position:absolute;inset:-9px -9px auto;display:flex;justify-content:space-between}
+.sa-lichter i{width:9px;height:9px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 6px #ffd54a}
+.sa-masch.laeuft .sa-lichter i{animation:sa-licht .5s steps(1) infinite}.sa-masch.laeuft .sa-lichter i:nth-child(even){animation-delay:.25s}
+.sa-masch.jackpot .sa-lichter i{animation:sa-licht .18s steps(1) infinite}.sa-masch.jackpot .sa-lichter i:nth-child(even){animation-delay:.09s}
+@keyframes sa-licht{50%{background:#7a5af5;box-shadow:0 0 8px #c3a6ff}}
+.sa-walzen{position:relative;display:flex;gap:6px;padding:8px 14px;border-radius:14px;background:#1f2340;box-shadow:inset 0 4px 10px rgba(0,0,0,.4)}
+.sa-w{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sa-w small{font:700 .62rem var(--sans);color:var(--f);text-transform:uppercase;letter-spacing:.05em}
+.sa-fen{position:relative;width:104px;height:132px;overflow:hidden;border-radius:9px;background:#fff}
+.sa-fen::before,.sa-fen::after{content:"";position:absolute;left:0;right:0;height:44px;z-index:1;pointer-events:none}
+.sa-fen::before{top:0;background:linear-gradient(rgba(31,35,64,.55),rgba(31,35,64,.1))}.sa-fen::after{bottom:0;background:linear-gradient(rgba(31,35,64,.1),rgba(31,35,64,.55))}
+.sa-band span{display:flex;align-items:center;justify-content:center;height:44px;padding:0 5px;font:600 .82rem/1.1 var(--sans);text-align:center;color:#1f2340;border-bottom:1px dashed #e3e7ef}
+.sa-fen.dreht .sa-band{filter:blur(1.6px)}
+.sa-fen.stopp{box-shadow:inset 0 0 0 3px var(--f)}
+.sa-w:has(.stopp) .sa-band span:nth-child(n){transition:background .3s}
+.sa-schlitz{position:relative;width:240px;height:10px;margin-top:12px;border-radius:5px;background:#1f2340}
+.sa-ticket{position:absolute;left:12px;right:12px;top:5px;height:0;overflow:hidden;background:#fffbe6;border:0 dashed #c9a24a;border-radius:0 0 6px 6px;font:400 .95rem/1.25 var(--serif);text-align:center;color:#1f2340;box-shadow:0 6px 12px rgba(0,0,0,.15);z-index:3;transition:height .9s cubic-bezier(.3,1,.4,1),padding .9s}
+.sa-ticket.raus{height:62px;padding:8px 10px;border-width:0 2px 2px}
+.sa-hebel{position:absolute;right:-34px;top:60px;width:30px;height:120px;border:0;background:none;cursor:pointer;padding:0}
+.sa-hebel i{position:absolute;left:11px;bottom:0;width:8px;height:96px;border-radius:4px;background:linear-gradient(90deg,#c9ceda,#fff,#c9ceda);transform-origin:bottom center;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.sa-hebel b{position:absolute;left:0;top:-4px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8f80,#e0301e);border:3px solid #1f2340;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.sa-hebel::after{content:"";position:absolute;left:5px;bottom:-8px;width:20px;height:14px;border-radius:6px;background:#1f2340}
+.sa-hebel:hover b{transform:translateY(4px)}
+.sa-hebel.zieht i{transform:scaleY(-.35)}.sa-hebel.zieht b{transform:translateY(96px)}
+.sa-zieh{position:absolute;right:-70px;top:14px;font:600 .9rem var(--sans);background:#fff;padding:4px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(31,35,64,.15);animation:sa-zieh 1s ease-in-out infinite}
+@keyframes sa-zieh{50%{transform:translateX(-6px)}}
+.sa-rechts{display:flex;flex-direction:column;gap:10px;align-items:center}
+.sa-zettel{background:#fffbe6;border:2px dashed #c9a24a;border-radius:10px;padding:8px 16px;text-align:center;transform:rotate(-2deg);box-shadow:0 6px 14px rgba(31,35,64,.14);max-width:330px;animation:ch-rein .4s}
+.sa-zettel small{display:block;font:600 .7rem var(--sans);color:#a3801f;text-transform:uppercase;letter-spacing:.05em}.sa-zettel b{font:400 1.25rem/1.3 var(--serif)}
+.sa-fenster{width:330px}.sa-fenster .lw-inhalt{padding:8px 12px 10px;display:flex;flex-direction:column}.sa-fenster .pw-in{height:38px;min-height:0;padding:4px 10px}.sa-fenster .st5-slots{margin:6px 0}
+.sa.fertig .sa-hebel{pointer-events:none;opacity:.5}
+.sa-walzen::before,.sa-walzen::after{content:"";position:absolute;top:calc(50% + 7px);margin-top:-9px;border:9px solid transparent;z-index:2}
+.sa-walzen::before{left:-2px;border-left-color:#ffd54a}.sa-walzen::after{right:-2px;border-right-color:#ffd54a}
+.sa-fen .sa-linie{position:absolute;left:0;right:0;top:44px;height:44px;border-top:2px solid rgba(255,213,74,.9);border-bottom:2px solid rgba(255,213,74,.9);z-index:2;pointer-events:none}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2447,7 +2490,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="80d2a083d7";
+const VERSION="64854b1a38";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -5970,7 +6013,9 @@ function tempoRennen({titel,punkte=10,merke,auftrag,satz,art="Tempo"}){return{ti
    Gleiche Regeln wie die anderen Laptop-Spiele: Auftrag oben, wenig Text, sofort sichtbare Folge, Merksatz erst nach dem Lösen.
    Spielarten: hackerRoboter, daumenCheck, knackSortieren, kontoLabor, satzMaschine, satzTippen, hackerDetektiv,
    handyChat, wimmelZimmer, schluesselBund, passwortAendern. Eingetippte Passwörter werden nie gespeichert. */
-const PW_WARN=`<div class="pw-warn">⚠️ Nicht dein echtes Passwort – denk dir eins aus!</div>`;
+/* Passwort als bunte Kästchen: klein = blau, GROSS = lila, Zahl = gelb, Zeichen = rosa. So sehen Kinder „gemischt“ und „lang“, ohne Text zu lesen. */
+const pwArt=c=>/[a-zäöüß]/.test(c)?"k":/[A-ZÄÖÜ]/.test(c)?"g":/\d/.test(c)?"z":"s";
+const pwKaestchen=(pw,min=0)=>{const n=Math.max(min,pw.length);return`<div class="pw-kae">${Array.from({length:n},(_,i)=>i<pw.length?`<i class="${pwArt(pw[i])}"></i>`:"<i></i>").join("")}</div>`};
 const pwStufe=sek=>sek<1?0:sek<86400?1:sek<3.15e10?2:3;   // sofort · Stunden · Jahre · über 1000 Jahre
 const PW_STUFEN=[["⚡","Sofort"],["⏰","Stunden"],["📅","Jahre"],["🦕","Ewig – über 1000 Jahre"]];
 const PW_ROBO=["😎","🙂","🤔","😰","😵"];   // Laune des Hacker-Roboters: je stärker das Passwort, desto verzweifelter
@@ -5983,10 +6028,10 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
   const zeichne=()=>{
     const links=d.ph===0?`<div class="hr-handy"><div class="hr-schloss">🔒</div><div class="hr-pin" id="hrp">${"<i></i>".repeat(4)}</div>
         <div class="hr-tasten">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(z=>z===""?"<span></span>":`<button data-z="${z}">${z}</button>`).join("")}</div></div>`
-      :d.ph===1?`${lpFenster("Anmelden","🔑",`${PW_WARN}<label class="pw-lab">Langes Passwort (mind. 12 Zeichen)</label>${pwInput("hri","z. B. Mein!Hund7tanzt")}<button class="btn" id="hrlos" disabled>Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
+      :d.ph===1?`${lpFenster("Anmelden","🔑",`${pwInput("hri","Denk dir ein Passwort aus …")}<div id="hrk">${pwKaestchen("",12)}</div><button class="btn hr-los" id="hrlos" disabled>🤖 Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
       :`<div class="os-alles">Der Roboter gibt auf! 😵</div>`;
     el.innerHTML=laptop(`<div class="kb-feld hr">${links}
-      <div class="hr-robo"><div class="hr-blase" id="hrb">${d.ph===0?"Gib eine PIN ein. Ich knacke sie! 😎":d.ph===1?"Und jetzt? Ein langes Passwort? 😏":"Zu lang für mich … 💤"}</div><div class="hr-figur" id="hrf">${d.ph===2?"😵":"🤖"}</div><div class="hr-zahl" id="hrz"></div></div></div>`,{leiste:"Hacker-Roboter",fort:[d.ph,2]});
+      <div class="hr-robo"><div class="hr-blase" id="hrb">${d.ph===0?"Tipp eine PIN. Ich knacke sie! 😎":d.ph===1?"Füll alle 12 Kästchen! 😏":"Zu lang für mich … 💤"}</div><div class="hr-figur" id="hrf">${d.ph===2?"😵":"🤖"}</div><div class="hr-zahl" id="hrz"></div></div></div>`,{leiste:"Hacker-Roboter",fort:[d.ph,2]});
     const fx=lpFx(el),b=el.querySelector("#hrb"),f=el.querySelector("#hrf"),z=el.querySelector("#hrz");
     if(d.ph===0){let pin="";const zeige=()=>el.querySelectorAll("#hrp i").forEach((x,i)=>x.classList.toggle("voll",i<pin.length));
       el.querySelectorAll(".hr-tasten button").forEach(t=>t.onclick=()=>{if(lauf)return;const v=t.dataset.z;if(v==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=v;zeige();
@@ -5995,12 +6040,13 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
             if(i>=ziel){clearInterval(lauf);lauf=0;f.classList.remove("rechnet");f.textContent="🤖";z.classList.add("rot");el.querySelector(".hr-schloss").textContent="🔓";el.querySelector(".hr-handy").classList.add("offen");
               b.innerHTML="Geknackt! In <b>0,001 Sekunden</b>.";fx.banner("Geknackt! 🔓");d.ph=1;ctx.speichern();setTimeout(()=>{if(d.ph===1)zeichne()},2600)}},28)}})}
     else if(d.ph===1){const inp=el.querySelector("#hri"),btn=el.querySelector("#hrlos");inp.focus();
-      inp.oninput=()=>{btn.disabled=inp.value.length<12;btn.textContent=inp.value.length<12?`Noch ${12-inp.value.length} Zeichen`:"Hacker los!"};inp.oninput();
+      inp.oninput=()=>{const v=inp.value;el.querySelector("#hrk").innerHTML=pwKaestchen(v,12);const war=btn.disabled;btn.disabled=v.length<12;if(war&&!btn.disabled)fx.hopp(btn)};inp.oninput();
+      inp.onkeydown=e=>{if(e.key==="Enter"&&!btn.disabled)btn.click()};
       btn.onclick=()=>{const pw=inp.value,[sek,t]=knackzeit(pw);inp.disabled=true;btn.disabled=true;f.classList.add("rechnet");b.textContent="Ich probiere alles durch …";
         const zeichen="abcdefghijkABCDEFGH0123456789!#?&";let n=0;
         lauf=setInterval(()=>{z.textContent=Array.from({length:Math.min(pw.length,10)},()=>zeichen[Math.floor(Math.random()*zeichen.length)]).join("");
           if(++n>55){clearInterval(lauf);lauf=0;f.classList.remove("rechnet");
-            if(sek<3.15e7){f.textContent="🤖";b.innerHTML=`Das dauert nur <b>${t}</b>. Mach es stärker!`;inp.disabled=false;inp.value="";inp.oninput();z.textContent="";agentSag("Misch Groß, klein, Zahlen und Zeichen!","oops")}
+            if(sek<3.15e7){f.textContent="🤖";b.innerHTML=`Geknackt in <b>${t}</b>! Mach es bunter: GROSS, Zahl, Zeichen!`;inp.disabled=false;inp.value="";inp.oninput();inp.focus();z.textContent="";agentSag("Bunte Kästchen = stark!","oops")}
             else{f.textContent="😵";f.classList.add("aufgabe");z.textContent="💤";b.innerHTML=`Das dauert <b>${t}</b>! Ich gebe auf …`;fx.banner("Sicher! 🛡️");d.ph=2;ctx.speichern();ctx.geschafft(punkte)}}},45)}}};
   ctx.beimVerlassen(()=>clearInterval(lauf));
   zeichne();
@@ -6082,15 +6128,14 @@ function knackSortieren({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){r
 /* ===== 4. Konto-Labor: Konto anlegen, Regeln haken sich ab, Hacker-Gesicht reagiert ===== */
 function kontoLabor({titel,punkte=15,merke,auftrag,app=["PixelPlay","🎮","#7a5af5"],tipp="",art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});
-  el.innerHTML=laptop(`<div class="kb-feld kl">${lpFenster("Neues Konto – "+app[0],app[1],`${PW_WARN}
-      <label class="pw-lab">Benutzername</label><div class="pw-fest">pixel_kid</div>
-      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli")}
-      <div class="kl-balken"><i id="klb"></i></div>
+  el.innerHTML=laptop(`<div class="kb-feld kl">${lpFenster("Neues Konto – "+app[0],app[1],`
+      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli","Denk dir ein Passwort aus …")}
+      <div id="klk">${pwKaestchen("",10)}</div><div class="kl-balken"><i id="klb"></i></div>
       <button class="btn" id="klok" disabled>Konto erstellen</button>`,{cls:"auf kl-fenster",farbe:app[2]})}
     <div class="kl-seite"><div class="kl-robo"><span class="kl-figur">🤖<i id="klr"></i></span><small id="klz">Hacker wartet …</small></div>
-      <ul class="kl-regeln">${PW_REGELN.map(([r],i)=>`<li data-i="${i}"><i></i>${r}</li>`).join("")}</ul></div></div>`,{leiste:app[0]});
+      <ul class="kl-regeln">${PW_REGELN.map(([r],i)=>`<li data-i="${i}" class="${["","g","k","z","s",""][i]}"><i></i>${r}</li>`).join("")}</ul></div></div>`,{leiste:app[0]});
   const inp=el.querySelector("#kli"),btn=el.querySelector("#klok"),fx=lpFx(el);let vorher=[];
-  const pruef=()=>{const p=inp.value,ok=PW_REGELN.map(([,f])=>f(p)),n=ok.filter(Boolean).length,[sek,t]=knackzeit(p);
+  const pruef=()=>{const p=inp.value,ok=PW_REGELN.map(([,f])=>f(p)),n=ok.filter(Boolean).length,[sek,t]=knackzeit(p);el.querySelector("#klk").innerHTML=pwKaestchen(d.ok?"":p,10);
     el.querySelectorAll(".kl-regeln li").forEach((li,i)=>{li.classList.toggle("ok",ok[i]&&!!p);if(ok[i]&&p&&!vorher[i])fx.hopp(li)});vorher=ok.map(x=>x&&!!p);
     const b=el.querySelector("#klb");b.style.width=(p?Math.max(8,n/6*100):0)+"%";b.style.background=n>=6?"#19b48f":n>=4?"#f5c518":"#ff6b5e";
     el.querySelector("#klr").textContent=p?pwRobo(sek,false):"";el.querySelector("#klz").innerHTML=p?`Knacken dauert: <b>${t}</b>`:"Hacker wartet …";
@@ -6321,32 +6366,43 @@ function pwMixer({titel,punkte=10,merke,auftrag,art="Passwort"}){return{titel,pu
   ctx.loesung=()=>{d.pw="Pinguin7!rakeTe";d.arten=Z.map(z=>z[0]);d.fertig=true;zeige()};
 }}}
 
-/* ===== 14. Satz-Automat: Hebel ziehen → verrückter Satz → Passwort daraus eintippen ===== */
+/* ===== 14. Satz-Automat: Hebel ziehen → Walzen drehen → Ticket mit verrücktem Satz kommt raus → Passwort daraus eintippen ===== */
 function satzAutomat({titel,punkte=15,merke,auftrag,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});
-  const W=[["Der lila Pinguin","Oma Erna","Mein Hamster","Ein Roboter","Kapitän Keks"],["isst","malt","zählt","versteckt","jongliert"],["3","7","12","5","9"],["Pizzen","Bananen","Sterne","Socken","Kekse"],["im Bus!","auf dem Mond!","unterm Bett!","im Zoo!","beim Zahnarzt!"]];
-  el.innerHTML=laptop(`<div class="kb-feld sa"><div class="sa-automat"><div class="sa-rollen">${W.map((w,i)=>`<div class="sa-rolle"><div class="sa-band" id="sab${i}">${[...w,...w,...w].map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>
-      <button class="sa-hebel" id="sah"><i></i><b>Hebel ziehen!</b></button></div>
-    <div class="sa-unten" id="sau"></div></div>`,{leiste:"Satz-Automat"});
-  const fx=lpFx(el);let dreht=false;
-  const unten=()=>{const u=el.querySelector("#sau");if(!d.satz){u.innerHTML="";return}const pw=pwAusSatz(d.satz);
-    u.innerHTML=`<div class="sa-satz">„${esc(d.satz)}“</div>${lpFenster("Anmelden","🔑",`${pwInput("sai","Passwort aus dem Satz")}<div class="st5-slots">${[...pw].map(()=>"<i></i>").join("")}</div><button class="btn" id="saok">Anmelden</button>`,{cls:"auf sa-fenster",farbe:"#2f6fd6"})}`;
-    const inp=el.querySelector("#sai"),slots=[...el.querySelectorAll(".st5-slots i")];
+  const W=[["Wer?","#ff9fb8",["Der lila Pinguin","Oma Erna","Mein Hamster","Ein Roboter","Kapitän Keks"]],["Was tut er?","#ffbf7a",["isst","malt","zählt","versteckt","jongliert"]],
+    ["Wie viele?","#ffe07a",["3","7","12","5","9"]],["Was?","#8fe0a8",["Pizzen","Bananen","Sterne","Socken","Kekse"]],["Wo?","#8fb8ff",["im Bus!","auf dem Mond!","unterm Bett!","im Zoo!","beim Zahnarzt!"]]];
+  const H=44,RUNDEN=4;let dreht=false;
+  const maschine=()=>`<div class="sa-masch${d.satz?" klein":""}"><div class="sa-schild"><div class="sa-lichter">${"<i></i>".repeat(16)}</div><b>SATZ-O-MAT</b></div>
+    <div class="sa-walzen">${W.map(([t,f,w],i)=>`<div class="sa-w" style="--f:${f}"><small>${t}</small><div class="sa-fen"><i class="sa-linie"></i><div class="sa-band" id="sab${i}">${Array.from({length:RUNDEN},()=>w).flat().map(x=>`<span>${esc(x)}</span>`).join("")}</div></div></div>`).join("")}</div>
+    <div class="sa-schlitz"><div class="sa-ticket" id="sat"></div></div>
+    <button class="sa-hebel" id="sah" aria-label="Hebel ziehen"><i></i><b></b></button>${d.satz?"":`<div class="sa-zieh">Zieh mich! ⬇</div>`}</div>`;
+  const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld sa${d.satz?" fertig":""}">${maschine()}<div class="sa-rechts" id="sar"></div></div>`,{leiste:"Satz-O-Mat"});
+    if(d.wahl)stelle(d.wahl,true);if(d.satz)login();el.querySelector("#sah").onclick=ziehen};
+  const stelle=(wahl,sofort)=>W.forEach(([,,w],i)=>{const b=el.querySelector("#sab"+i);const ziel=((RUNDEN-1)*w.length+wahl[i]-1)*H;
+    b.style.transition=sofort?"none":`transform ${1.2+i*.4}s cubic-bezier(.15,.85,.25,1.06)`;b.style.transform=`translateY(${-ziel}px)`;
+    if(!sofort){b.parentNode.classList.add("dreht");setTimeout(()=>{b.parentNode.classList.remove("dreht");b.parentNode.classList.add("stopp");lpFx(el).hopp(b.closest(".sa-w"))},(1.2+i*.4)*1000-150)}});
+  const login=()=>{const pw=pwAusSatz(d.satz),r=el.querySelector("#sar");
+    r.innerHTML=`<div class="sa-zettel"><small>Dein Satz</small><b>${esc(d.satz)}</b></div>${lpFenster("Anmelden","🔑",`${pwInput("sai","Passwort")}<div class="st5-slots">${[...pw].map(()=>"<i></i>").join("")}</div><button class="btn" id="saok">Anmelden</button>`,{cls:"auf sa-fenster",farbe:"#2f6fd6"})}`;
+    const inp=el.querySelector("#sai"),slots=[...el.querySelectorAll(".st5-slots i")],fx=lpFx(el);
     const pr=()=>{const v=inp.value;slots.forEach((s,i)=>{s.className=i<v.length?(v[i]===pw[i]?"ok":"no"):""});return v===pw};inp.oninput=pr;
     if(d.ok){inp.value=pw;pr();inp.disabled=true;el.querySelector("#saok").textContent="Angemeldet ✓";return}
-    inp.focus();
+    setTimeout(()=>inp.focus(),300);
     const los=()=>{if(pr()){d.ok=true;ctx.speichern();inp.disabled=true;el.querySelector("#saok").textContent="Angemeldet ✓";fx.banner("Jackpot! 🎰");ctx.geschafft(punkte)}
       else{ctx.fehler();fx.wackel(el.querySelector(".sa-fenster"));const i=[...inp.value].findIndex((c,k)=>c!==pw[k]);agentSag(i>=0?`Das ${i+1}. Zeichen stimmt nicht.`:"Da fehlt noch was!","oops")}};
     el.querySelector("#saok").onclick=los;inp.onkeydown=e=>{if(e.key==="Enter")los()}};
-  const stelle=(wahl,sofort)=>W.forEach((w,i)=>{const b=el.querySelector("#sab"+i),h=b.firstElementChild.offsetHeight,ziel=(w.length*2+wahl[i])*h;
-    b.style.transition=sofort?"none":`transform ${1+i*.35}s cubic-bezier(.2,.8,.25,1.08)`;b.style.transform=`translateY(${-ziel}px)`});
-  el.querySelector("#sah").onclick=()=>{if(dreht||d.ok)return;dreht=true;const h=el.querySelector("#sah");h.classList.add("zieht");setTimeout(()=>h.classList.remove("zieht"),400);
-    W.forEach((w,i)=>{const b=el.querySelector("#sab"+i);b.style.transition="none";b.style.transform="translateY(0)"});void el.offsetWidth;
-    const wahl=W.map(w=>Math.floor(Math.random()*w.length));stelle(wahl);
-    setTimeout(()=>{dreht=false;d.wahl=wahl;d.satz=W.map((w,i)=>w[wahl[i]]).join(" ");ctx.speichern();fx.popAn(el.querySelector(".sa-rollen"),"Jackpot! 🎉","#f2643b");unten()},1000+W.length*350+200)};
-  requestAnimationFrame(()=>{if(d.wahl){stelle(d.wahl,true);unten()}});
+  const ziehen=()=>{if(dreht||d.satz)return;dreht=true;const m=el.querySelector(".sa-masch"),fx=lpFx(el);
+    el.querySelector("#sah").classList.add("zieht");el.querySelector(".sa-zieh")?.remove();m.classList.add("laeuft");
+    W.forEach((_,i)=>{const b=el.querySelector("#sab"+i);b.style.transition="none";b.style.transform="translateY(0)"});void el.offsetWidth;
+    const wahl=W.map(([,,w])=>Math.floor(Math.random()*w.length));setTimeout(()=>stelle(wahl),200);
+    const dauer=200+(1.2+(W.length-1)*.4)*1000;
+    setTimeout(()=>{m.classList.remove("laeuft");m.classList.add("jackpot");fx.banner("JACKPOT! 🎉");
+      for(let k=0;k<10;k++)setTimeout(()=>{const r=fx.rel(m);fx.pop(r.x+(Math.random()-.5)*360,r.y+(Math.random()-.5)*120,lpZuf(["🪙","⭐","✨"]),"#f2a20c")},k*60);
+      const satz=W.map(([,,w],i)=>w[wahl[i]]).join(" "),t=el.querySelector("#sat");t.textContent=satz;t.classList.add("raus");
+      setTimeout(()=>{d.wahl=wahl;d.satz=satz;ctx.speichern();dreht=false;
+        const fe=el.querySelector(".kb-feld");fe.classList.add("wechsel");setTimeout(zeichne,350)},1900)},dauer+100)};
+  zeichne();
   ctx.pruefer=()=>{if(!d.ok&&d.satz&&el.querySelector("#sai")?.value===pwAusSatz(d.satz)){el.querySelector("#saok").click()}if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,d.satz?"Tippe das Passwort aus dem Satz.":"Zieh zuerst den Hebel!");return false};
-  ctx.loesung=()=>{if(!d.satz){d.wahl=[0,0,0,0,0];d.satz=W.map(w=>w[0]).join(" ")}stelle(d.wahl,true);unten();el.querySelector("#sai").value=pwAusSatz(d.satz)};
+  ctx.loesung=()=>{if(!d.satz){d.wahl=[0,0,0,0,0];d.satz=W.map(([,,w])=>w[0]).join(" ")}zeichne();el.querySelector("#sai").value=pwAusSatz(d.satz)};
 }}}
 
 /* ===== 15. Zwei-Faktor-Tür: Passwort + Code vom Handy. Der Hacker hat nur das Passwort – und kommt nicht rein. ===== */
@@ -8270,19 +8326,20 @@ station({id:"aufwaermen",nr:85,spiel:true,warm:true,ico:"🔥",titel:"Aufwärmen
     let pool=[],zeit=AW_SEK,pkt=0,combo=0,tim=0,aus=true,aktuell=null,letzte=[];
     const neuRunde=()=>{pool=awPool();zeit=AW_SEK;pkt=0;combo=0;letzte=[]};
     const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld aw"><div class="aw-oben"><span class="aw-zeit" id="awz">⏱ ${zeit}</span><span class="aw-combo" id="awc"></span><span class="aw-pkt" id="awp">⭐ ${pkt}</span></div>
-      <div class="aw-frage" id="awf"></div><div class="aw-blasen" id="awb"></div></div>`,{leiste:"Aufwärmen"})};
+      <div class="aw-buehne" id="awbu"></div></div>`,{leiste:"Aufwärmen"})};
     const start=()=>{neuRunde();zeichne();aus=false;frage();tim=setInterval(()=>{zeit--;const z=el.querySelector("#awz");if(z){z.textContent="⏱ "+zeit;z.classList.toggle("knapp",zeit<=10)}if(zeit<=0)ende()},1000)};
+    const FARB=["#ffd6e3","#d8ecff","#e3f6d8"];
     const frage=()=>{const frei=pool.filter(q=>!letzte.includes(q));aktuell=lpZuf(frei.length?frei:pool);letzte=[aktuell,...letzte].slice(0,Math.min(8,pool.length-1));
-      const [f,r,...x]=aktuell.f,ant=[r,...x].sort(()=>Math.random()-.5),FARB=["#ff9fb8","#8fb8ff","#8fe0a8","#ffe07a","#c3a6ff"];
-      const fr=el.querySelector("#awf");fr.innerHTML=`<b>${esc(f)}</b>`;fr.classList.remove("rein");void fr.offsetWidth;fr.classList.add("rein");
-      el.querySelector("#awb").innerHTML=ant.map((a,i)=>`<button class="aw-blase" style="--f:${lpZuf(FARB)};animation-delay:${i*90}ms,${i*300}ms" data-r="${a===r?1:0}">${esc(a)}</button>`).join("");
-      const fx=lpFx(el);
-      el.querySelectorAll(".aw-blase").forEach(b=>b.onclick=()=>{if(aus)return;
-        if(b.dataset.r==="1"){combo++;const plus=10*Math.min(combo,5);pkt+=plus;b.classList.add("plopp");fx.popAn(b,`+${plus}`,"#f2643b",0,-20);
-          if(combo>=3&&combo%3===0){zeit+=3;fx.banner(`Combo x${Math.min(combo,5)}! +3 Sek.`)}
-          el.querySelector("#awp").textContent="⭐ "+pkt;const c=el.querySelector("#awc");c.textContent=combo>1?`🔥 x${Math.min(combo,5)}`:"";fx.hopp(c);
-          setTimeout(()=>{if(!aus)frage()},350)}
-        else{combo=0;el.querySelector("#awc").textContent="";b.classList.add("falsch");fx.wackel(b);zeit=Math.max(0,zeit-3);fx.popAn(b,"−3 Sek.","#c23b2e",0,-20)}})};
+      const [f,r,...x]=aktuell.f,ant=[r,...x].sort(()=>Math.random()-.5),buehne=el.querySelector("#awbu");
+      buehne.innerHTML=`<div class="aw-frage"><b>${esc(f)}</b></div><div class="aw-blasen">${ant.map((a,i)=>`<button class="aw-blase" style="--f:${FARB[i]};--v:${i*70}ms" data-r="${a===r?1:0}">${esc(a)}</button>`).join("")}</div>`;
+      buehne.classList.remove("raus");buehne.classList.add("rein");
+      const fx=lpFx(el);let gesperrt=false;
+      buehne.querySelectorAll(".aw-blase").forEach(b=>b.onclick=()=>{if(aus||gesperrt)return;
+        if(b.dataset.r==="1"){gesperrt=true;combo++;const plus=10*Math.min(combo,5);pkt+=plus;b.classList.add("richtig");fx.popAn(b,`+${plus}`,"#0f7a5f",0,-30);
+          if(combo>=3&&combo%3===0){zeit+=3;fx.banner(`🔥 ${combo} richtig! +3 Sek.`)}
+          el.querySelector("#awp").textContent="⭐ "+pkt;const c=el.querySelector("#awc");c.textContent=combo>1?`🔥 ${combo} in Folge`:"";
+          setTimeout(()=>{if(aus)return;buehne.classList.remove("rein");buehne.classList.add("raus");setTimeout(()=>{if(!aus)frage()},220)},420)}
+        else{combo=0;el.querySelector("#awc").textContent="";b.classList.add("falsch");b.disabled=true;zeit=Math.max(0,zeit-3);fx.popAn(b,"−3 Sek.","#c23b2e",0,-30)}})};
     const ende=()=>{if(aus)return;aus=true;clearInterval(tim);const neu=rekord("aufwaermen",pkt);
       el.querySelector(".kb-feld").innerHTML=`<div class="aw-ende"><div class="aw-gross">⭐ ${pkt}</div><p>${neu?"Neuer Rekord! 🏆":spielRekord("aufwaermen")!=null?`Dein Rekord: ${spielRekord("aufwaermen")}`:""}</p>
         <div class="row"><button class="btn" id="awneu">Noch mal</button><button class="btn ghost" id="awweg">Zur Station</button></div></div>`;

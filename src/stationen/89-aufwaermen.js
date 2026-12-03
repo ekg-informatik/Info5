@@ -24,19 +24,20 @@ station({id:"aufwaermen",nr:85,spiel:true,warm:true,ico:"🔥",titel:"Aufwärmen
     let pool=[],zeit=AW_SEK,pkt=0,combo=0,tim=0,aus=true,aktuell=null,letzte=[];
     const neuRunde=()=>{pool=awPool();zeit=AW_SEK;pkt=0;combo=0;letzte=[]};
     const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld aw"><div class="aw-oben"><span class="aw-zeit" id="awz">⏱ ${zeit}</span><span class="aw-combo" id="awc"></span><span class="aw-pkt" id="awp">⭐ ${pkt}</span></div>
-      <div class="aw-frage" id="awf"></div><div class="aw-blasen" id="awb"></div></div>`,{leiste:"Aufwärmen"})};
+      <div class="aw-buehne" id="awbu"></div></div>`,{leiste:"Aufwärmen"})};
     const start=()=>{neuRunde();zeichne();aus=false;frage();tim=setInterval(()=>{zeit--;const z=el.querySelector("#awz");if(z){z.textContent="⏱ "+zeit;z.classList.toggle("knapp",zeit<=10)}if(zeit<=0)ende()},1000)};
+    const FARB=["#ffd6e3","#d8ecff","#e3f6d8"];
     const frage=()=>{const frei=pool.filter(q=>!letzte.includes(q));aktuell=lpZuf(frei.length?frei:pool);letzte=[aktuell,...letzte].slice(0,Math.min(8,pool.length-1));
-      const [f,r,...x]=aktuell.f,ant=[r,...x].sort(()=>Math.random()-.5),FARB=["#ff9fb8","#8fb8ff","#8fe0a8","#ffe07a","#c3a6ff"];
-      const fr=el.querySelector("#awf");fr.innerHTML=`<b>${esc(f)}</b>`;fr.classList.remove("rein");void fr.offsetWidth;fr.classList.add("rein");
-      el.querySelector("#awb").innerHTML=ant.map((a,i)=>`<button class="aw-blase" style="--f:${lpZuf(FARB)};animation-delay:${i*90}ms,${i*300}ms" data-r="${a===r?1:0}">${esc(a)}</button>`).join("");
-      const fx=lpFx(el);
-      el.querySelectorAll(".aw-blase").forEach(b=>b.onclick=()=>{if(aus)return;
-        if(b.dataset.r==="1"){combo++;const plus=10*Math.min(combo,5);pkt+=plus;b.classList.add("plopp");fx.popAn(b,`+${plus}`,"#f2643b",0,-20);
-          if(combo>=3&&combo%3===0){zeit+=3;fx.banner(`Combo x${Math.min(combo,5)}! +3 Sek.`)}
-          el.querySelector("#awp").textContent="⭐ "+pkt;const c=el.querySelector("#awc");c.textContent=combo>1?`🔥 x${Math.min(combo,5)}`:"";fx.hopp(c);
-          setTimeout(()=>{if(!aus)frage()},350)}
-        else{combo=0;el.querySelector("#awc").textContent="";b.classList.add("falsch");fx.wackel(b);zeit=Math.max(0,zeit-3);fx.popAn(b,"−3 Sek.","#c23b2e",0,-20)}})};
+      const [f,r,...x]=aktuell.f,ant=[r,...x].sort(()=>Math.random()-.5),buehne=el.querySelector("#awbu");
+      buehne.innerHTML=`<div class="aw-frage"><b>${esc(f)}</b></div><div class="aw-blasen">${ant.map((a,i)=>`<button class="aw-blase" style="--f:${FARB[i]};--v:${i*70}ms" data-r="${a===r?1:0}">${esc(a)}</button>`).join("")}</div>`;
+      buehne.classList.remove("raus");buehne.classList.add("rein");
+      const fx=lpFx(el);let gesperrt=false;
+      buehne.querySelectorAll(".aw-blase").forEach(b=>b.onclick=()=>{if(aus||gesperrt)return;
+        if(b.dataset.r==="1"){gesperrt=true;combo++;const plus=10*Math.min(combo,5);pkt+=plus;b.classList.add("richtig");fx.popAn(b,`+${plus}`,"#0f7a5f",0,-30);
+          if(combo>=3&&combo%3===0){zeit+=3;fx.banner(`🔥 ${combo} richtig! +3 Sek.`)}
+          el.querySelector("#awp").textContent="⭐ "+pkt;const c=el.querySelector("#awc");c.textContent=combo>1?`🔥 ${combo} in Folge`:"";
+          setTimeout(()=>{if(aus)return;buehne.classList.remove("rein");buehne.classList.add("raus");setTimeout(()=>{if(!aus)frage()},220)},420)}
+        else{combo=0;el.querySelector("#awc").textContent="";b.classList.add("falsch");b.disabled=true;zeit=Math.max(0,zeit-3);fx.popAn(b,"−3 Sek.","#c23b2e",0,-30)}})};
     const ende=()=>{if(aus)return;aus=true;clearInterval(tim);const neu=rekord("aufwaermen",pkt);
       el.querySelector(".kb-feld").innerHTML=`<div class="aw-ende"><div class="aw-gross">⭐ ${pkt}</div><p>${neu?"Neuer Rekord! 🏆":spielRekord("aufwaermen")!=null?`Dein Rekord: ${spielRekord("aufwaermen")}`:""}</p>
         <div class="row"><button class="btn" id="awneu">Noch mal</button><button class="btn ghost" id="awweg">Zur Station</button></div></div>`;

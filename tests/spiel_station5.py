@@ -74,8 +74,8 @@ async def main():
             if await pg.evaluate("window._ctx.geloest"):break
             await pg.click(f'.mx-z[data-id="{z}"]');await pg.wait_for_timeout(800)
         await gel(4)
-        await geh(8);await pg.click('#sah');await pg.wait_for_timeout(3300)
-        satz=await pg.evaluate("document.querySelector('.sa-satz').textContent.slice(1,-1)")
+        await geh(8);await pg.click('#sah',force=True);await pg.wait_for_timeout(6500)
+        satz=await pg.evaluate("document.querySelector('.sa-zettel b').textContent")
         await pg.fill('#sai',await pg.evaluate("s=>pwAusSatz(s)",satz));await pg.click('#saok');await pg.wait_for_timeout(400);await gel(8)
         await geh(14);await pg.fill('#zfp','Mond7!Eis#Bahn');await pg.click('#zfok');await pg.wait_for_timeout(500)
         code=await pg.evaluate("document.querySelector('.zf-push span').textContent.replace(' ','')")

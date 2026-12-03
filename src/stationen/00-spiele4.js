@@ -2,7 +2,9 @@
    Gleiche Regeln wie die anderen Laptop-Spiele: Auftrag oben, wenig Text, sofort sichtbare Folge, Merksatz erst nach dem Lösen.
    Spielarten: hackerRoboter, daumenCheck, knackSortieren, kontoLabor, satzMaschine, satzTippen, hackerDetektiv,
    handyChat, wimmelZimmer, schluesselBund, passwortAendern. Eingetippte Passwörter werden nie gespeichert. */
-const PW_WARN=`<div class="pw-warn">⚠️ Nicht dein echtes Passwort – denk dir eins aus!</div>`;
+/* Passwort als bunte Kästchen: klein = blau, GROSS = lila, Zahl = gelb, Zeichen = rosa. So sehen Kinder „gemischt“ und „lang“, ohne Text zu lesen. */
+const pwArt=c=>/[a-zäöüß]/.test(c)?"k":/[A-ZÄÖÜ]/.test(c)?"g":/\d/.test(c)?"z":"s";
+const pwKaestchen=(pw,min=0)=>{const n=Math.max(min,pw.length);return`<div class="pw-kae">${Array.from({length:n},(_,i)=>i<pw.length?`<i class="${pwArt(pw[i])}"></i>`:"<i></i>").join("")}</div>`};
 const pwStufe=sek=>sek<1?0:sek<86400?1:sek<3.15e10?2:3;   // sofort · Stunden · Jahre · über 1000 Jahre
 const PW_STUFEN=[["⚡","Sofort"],["⏰","Stunden"],["📅","Jahre"],["🦕","Ewig – über 1000 Jahre"]];
 const PW_ROBO=["😎","🙂","🤔","😰","😵"];   // Laune des Hacker-Roboters: je stärker das Passwort, desto verzweifelter
@@ -15,10 +17,10 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
   const zeichne=()=>{
     const links=d.ph===0?`<div class="hr-handy"><div class="hr-schloss">🔒</div><div class="hr-pin" id="hrp">${"<i></i>".repeat(4)}</div>
         <div class="hr-tasten">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(z=>z===""?"<span></span>":`<button data-z="${z}">${z}</button>`).join("")}</div></div>`
-      :d.ph===1?`${lpFenster("Anmelden","🔑",`${PW_WARN}<label class="pw-lab">Langes Passwort (mind. 12 Zeichen)</label>${pwInput("hri","z. B. Mein!Hund7tanzt")}<button class="btn" id="hrlos" disabled>Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
+      :d.ph===1?`${lpFenster("Anmelden","🔑",`${pwInput("hri","Denk dir ein Passwort aus …")}<div id="hrk">${pwKaestchen("",12)}</div><button class="btn hr-los" id="hrlos" disabled>🤖 Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
       :`<div class="os-alles">Der Roboter gibt auf! 😵</div>`;
     el.innerHTML=laptop(`<div class="kb-feld hr">${links}
-      <div class="hr-robo"><div class="hr-blase" id="hrb">${d.ph===0?"Gib eine PIN ein. Ich knacke sie! 😎":d.ph===1?"Und jetzt? Ein langes Passwort? 😏":"Zu lang für mich … 💤"}</div><div class="hr-figur" id="hrf">${d.ph===2?"😵":"🤖"}</div><div class="hr-zahl" id="hrz"></div></div></div>`,{leiste:"Hacker-Roboter",fort:[d.ph,2]});
+      <div class="hr-robo"><div class="hr-blase" id="hrb">${d.ph===0?"Tipp eine PIN. Ich knacke sie! 😎":d.ph===1?"Füll alle 12 Kästchen! 😏":"Zu lang für mich … 💤"}</div><div class="hr-figur" id="hrf">${d.ph===2?"😵":"🤖"}</div><div class="hr-zahl" id="hrz"></div></div></div>`,{leiste:"Hacker-Roboter",fort:[d.ph,2]});
     const fx=lpFx(el),b=el.querySelector("#hrb"),f=el.querySelector("#hrf"),z=el.querySelector("#hrz");
     if(d.ph===0){let pin="";const zeige=()=>el.querySelectorAll("#hrp i").forEach((x,i)=>x.classList.toggle("voll",i<pin.length));
       el.querySelectorAll(".hr-tasten button").forEach(t=>t.onclick=()=>{if(lauf)return;const v=t.dataset.z;if(v==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=v;zeige();
@@ -27,12 +29,13 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
             if(i>=ziel){clearInterval(lauf);lauf=0;f.classList.remove("rechnet");f.textContent="🤖";z.classList.add("rot");el.querySelector(".hr-schloss").textContent="🔓";el.querySelector(".hr-handy").classList.add("offen");
               b.innerHTML="Geknackt! In <b>0,001 Sekunden</b>.";fx.banner("Geknackt! 🔓");d.ph=1;ctx.speichern();setTimeout(()=>{if(d.ph===1)zeichne()},2600)}},28)}})}
     else if(d.ph===1){const inp=el.querySelector("#hri"),btn=el.querySelector("#hrlos");inp.focus();
-      inp.oninput=()=>{btn.disabled=inp.value.length<12;btn.textContent=inp.value.length<12?`Noch ${12-inp.value.length} Zeichen`:"Hacker los!"};inp.oninput();
+      inp.oninput=()=>{const v=inp.value;el.querySelector("#hrk").innerHTML=pwKaestchen(v,12);const war=btn.disabled;btn.disabled=v.length<12;if(war&&!btn.disabled)fx.hopp(btn)};inp.oninput();
+      inp.onkeydown=e=>{if(e.key==="Enter"&&!btn.disabled)btn.click()};
       btn.onclick=()=>{const pw=inp.value,[sek,t]=knackzeit(pw);inp.disabled=true;btn.disabled=true;f.classList.add("rechnet");b.textContent="Ich probiere alles durch …";
         const zeichen="abcdefghijkABCDEFGH0123456789!#?&";let n=0;
         lauf=setInterval(()=>{z.textContent=Array.from({length:Math.min(pw.length,10)},()=>zeichen[Math.floor(Math.random()*zeichen.length)]).join("");
           if(++n>55){clearInterval(lauf);lauf=0;f.classList.remove("rechnet");
-            if(sek<3.15e7){f.textContent="🤖";b.innerHTML=`Das dauert nur <b>${t}</b>. Mach es stärker!`;inp.disabled=false;inp.value="";inp.oninput();z.textContent="";agentSag("Misch Groß, klein, Zahlen und Zeichen!","oops")}
+            if(sek<3.15e7){f.textContent="🤖";b.innerHTML=`Geknackt in <b>${t}</b>! Mach es bunter: GROSS, Zahl, Zeichen!`;inp.disabled=false;inp.value="";inp.oninput();inp.focus();z.textContent="";agentSag("Bunte Kästchen = stark!","oops")}
             else{f.textContent="😵";f.classList.add("aufgabe");z.textContent="💤";b.innerHTML=`Das dauert <b>${t}</b>! Ich gebe auf …`;fx.banner("Sicher! 🛡️");d.ph=2;ctx.speichern();ctx.geschafft(punkte)}}},45)}}};
   ctx.beimVerlassen(()=>clearInterval(lauf));
   zeichne();
@@ -114,15 +117,14 @@ function knackSortieren({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){r
 /* ===== 4. Konto-Labor: Konto anlegen, Regeln haken sich ab, Hacker-Gesicht reagiert ===== */
 function kontoLabor({titel,punkte=15,merke,auftrag,app=["PixelPlay","🎮","#7a5af5"],tipp="",art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});
-  el.innerHTML=laptop(`<div class="kb-feld kl">${lpFenster("Neues Konto – "+app[0],app[1],`${PW_WARN}
-      <label class="pw-lab">Benutzername</label><div class="pw-fest">pixel_kid</div>
-      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli")}
-      <div class="kl-balken"><i id="klb"></i></div>
+  el.innerHTML=laptop(`<div class="kb-feld kl">${lpFenster("Neues Konto – "+app[0],app[1],`
+      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli","Denk dir ein Passwort aus …")}
+      <div id="klk">${pwKaestchen("",10)}</div><div class="kl-balken"><i id="klb"></i></div>
       <button class="btn" id="klok" disabled>Konto erstellen</button>`,{cls:"auf kl-fenster",farbe:app[2]})}
     <div class="kl-seite"><div class="kl-robo"><span class="kl-figur">🤖<i id="klr"></i></span><small id="klz">Hacker wartet …</small></div>
-      <ul class="kl-regeln">${PW_REGELN.map(([r],i)=>`<li data-i="${i}"><i></i>${r}</li>`).join("")}</ul></div></div>`,{leiste:app[0]});
+      <ul class="kl-regeln">${PW_REGELN.map(([r],i)=>`<li data-i="${i}" class="${["","g","k","z","s",""][i]}"><i></i>${r}</li>`).join("")}</ul></div></div>`,{leiste:app[0]});
   const inp=el.querySelector("#kli"),btn=el.querySelector("#klok"),fx=lpFx(el);let vorher=[];
-  const pruef=()=>{const p=inp.value,ok=PW_REGELN.map(([,f])=>f(p)),n=ok.filter(Boolean).length,[sek,t]=knackzeit(p);
+  const pruef=()=>{const p=inp.value,ok=PW_REGELN.map(([,f])=>f(p)),n=ok.filter(Boolean).length,[sek,t]=knackzeit(p);el.querySelector("#klk").innerHTML=pwKaestchen(d.ok?"":p,10);
     el.querySelectorAll(".kl-regeln li").forEach((li,i)=>{li.classList.toggle("ok",ok[i]&&!!p);if(ok[i]&&p&&!vorher[i])fx.hopp(li)});vorher=ok.map(x=>x&&!!p);
     const b=el.querySelector("#klb");b.style.width=(p?Math.max(8,n/6*100):0)+"%";b.style.background=n>=6?"#19b48f":n>=4?"#f5c518":"#ff6b5e";
     el.querySelector("#klr").textContent=p?pwRobo(sek,false):"";el.querySelector("#klz").innerHTML=p?`Knacken dauert: <b>${t}</b>`:"Hacker wartet …";
@@ -353,32 +355,43 @@ function pwMixer({titel,punkte=10,merke,auftrag,art="Passwort"}){return{titel,pu
   ctx.loesung=()=>{d.pw="Pinguin7!rakeTe";d.arten=Z.map(z=>z[0]);d.fertig=true;zeige()};
 }}}
 
-/* ===== 14. Satz-Automat: Hebel ziehen → verrückter Satz → Passwort daraus eintippen ===== */
+/* ===== 14. Satz-Automat: Hebel ziehen → Walzen drehen → Ticket mit verrücktem Satz kommt raus → Passwort daraus eintippen ===== */
 function satzAutomat({titel,punkte=15,merke,auftrag,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});
-  const W=[["Der lila Pinguin","Oma Erna","Mein Hamster","Ein Roboter","Kapitän Keks"],["isst","malt","zählt","versteckt","jongliert"],["3","7","12","5","9"],["Pizzen","Bananen","Sterne","Socken","Kekse"],["im Bus!","auf dem Mond!","unterm Bett!","im Zoo!","beim Zahnarzt!"]];
-  el.innerHTML=laptop(`<div class="kb-feld sa"><div class="sa-automat"><div class="sa-rollen">${W.map((w,i)=>`<div class="sa-rolle"><div class="sa-band" id="sab${i}">${[...w,...w,...w].map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>
-      <button class="sa-hebel" id="sah"><i></i><b>Hebel ziehen!</b></button></div>
-    <div class="sa-unten" id="sau"></div></div>`,{leiste:"Satz-Automat"});
-  const fx=lpFx(el);let dreht=false;
-  const unten=()=>{const u=el.querySelector("#sau");if(!d.satz){u.innerHTML="";return}const pw=pwAusSatz(d.satz);
-    u.innerHTML=`<div class="sa-satz">„${esc(d.satz)}“</div>${lpFenster("Anmelden","🔑",`${pwInput("sai","Passwort aus dem Satz")}<div class="st5-slots">${[...pw].map(()=>"<i></i>").join("")}</div><button class="btn" id="saok">Anmelden</button>`,{cls:"auf sa-fenster",farbe:"#2f6fd6"})}`;
-    const inp=el.querySelector("#sai"),slots=[...el.querySelectorAll(".st5-slots i")];
+  const W=[["Wer?","#ff9fb8",["Der lila Pinguin","Oma Erna","Mein Hamster","Ein Roboter","Kapitän Keks"]],["Was tut er?","#ffbf7a",["isst","malt","zählt","versteckt","jongliert"]],
+    ["Wie viele?","#ffe07a",["3","7","12","5","9"]],["Was?","#8fe0a8",["Pizzen","Bananen","Sterne","Socken","Kekse"]],["Wo?","#8fb8ff",["im Bus!","auf dem Mond!","unterm Bett!","im Zoo!","beim Zahnarzt!"]]];
+  const H=44,RUNDEN=4;let dreht=false;
+  const maschine=()=>`<div class="sa-masch${d.satz?" klein":""}"><div class="sa-schild"><div class="sa-lichter">${"<i></i>".repeat(16)}</div><b>SATZ-O-MAT</b></div>
+    <div class="sa-walzen">${W.map(([t,f,w],i)=>`<div class="sa-w" style="--f:${f}"><small>${t}</small><div class="sa-fen"><i class="sa-linie"></i><div class="sa-band" id="sab${i}">${Array.from({length:RUNDEN},()=>w).flat().map(x=>`<span>${esc(x)}</span>`).join("")}</div></div></div>`).join("")}</div>
+    <div class="sa-schlitz"><div class="sa-ticket" id="sat"></div></div>
+    <button class="sa-hebel" id="sah" aria-label="Hebel ziehen"><i></i><b></b></button>${d.satz?"":`<div class="sa-zieh">Zieh mich! ⬇</div>`}</div>`;
+  const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld sa${d.satz?" fertig":""}">${maschine()}<div class="sa-rechts" id="sar"></div></div>`,{leiste:"Satz-O-Mat"});
+    if(d.wahl)stelle(d.wahl,true);if(d.satz)login();el.querySelector("#sah").onclick=ziehen};
+  const stelle=(wahl,sofort)=>W.forEach(([,,w],i)=>{const b=el.querySelector("#sab"+i);const ziel=((RUNDEN-1)*w.length+wahl[i]-1)*H;
+    b.style.transition=sofort?"none":`transform ${1.2+i*.4}s cubic-bezier(.15,.85,.25,1.06)`;b.style.transform=`translateY(${-ziel}px)`;
+    if(!sofort){b.parentNode.classList.add("dreht");setTimeout(()=>{b.parentNode.classList.remove("dreht");b.parentNode.classList.add("stopp");lpFx(el).hopp(b.closest(".sa-w"))},(1.2+i*.4)*1000-150)}});
+  const login=()=>{const pw=pwAusSatz(d.satz),r=el.querySelector("#sar");
+    r.innerHTML=`<div class="sa-zettel"><small>Dein Satz</small><b>${esc(d.satz)}</b></div>${lpFenster("Anmelden","🔑",`${pwInput("sai","Passwort")}<div class="st5-slots">${[...pw].map(()=>"<i></i>").join("")}</div><button class="btn" id="saok">Anmelden</button>`,{cls:"auf sa-fenster",farbe:"#2f6fd6"})}`;
+    const inp=el.querySelector("#sai"),slots=[...el.querySelectorAll(".st5-slots i")],fx=lpFx(el);
     const pr=()=>{const v=inp.value;slots.forEach((s,i)=>{s.className=i<v.length?(v[i]===pw[i]?"ok":"no"):""});return v===pw};inp.oninput=pr;
     if(d.ok){inp.value=pw;pr();inp.disabled=true;el.querySelector("#saok").textContent="Angemeldet ✓";return}
-    inp.focus();
+    setTimeout(()=>inp.focus(),300);
     const los=()=>{if(pr()){d.ok=true;ctx.speichern();inp.disabled=true;el.querySelector("#saok").textContent="Angemeldet ✓";fx.banner("Jackpot! 🎰");ctx.geschafft(punkte)}
       else{ctx.fehler();fx.wackel(el.querySelector(".sa-fenster"));const i=[...inp.value].findIndex((c,k)=>c!==pw[k]);agentSag(i>=0?`Das ${i+1}. Zeichen stimmt nicht.`:"Da fehlt noch was!","oops")}};
     el.querySelector("#saok").onclick=los;inp.onkeydown=e=>{if(e.key==="Enter")los()}};
-  const stelle=(wahl,sofort)=>W.forEach((w,i)=>{const b=el.querySelector("#sab"+i),h=b.firstElementChild.offsetHeight,ziel=(w.length*2+wahl[i])*h;
-    b.style.transition=sofort?"none":`transform ${1+i*.35}s cubic-bezier(.2,.8,.25,1.08)`;b.style.transform=`translateY(${-ziel}px)`});
-  el.querySelector("#sah").onclick=()=>{if(dreht||d.ok)return;dreht=true;const h=el.querySelector("#sah");h.classList.add("zieht");setTimeout(()=>h.classList.remove("zieht"),400);
-    W.forEach((w,i)=>{const b=el.querySelector("#sab"+i);b.style.transition="none";b.style.transform="translateY(0)"});void el.offsetWidth;
-    const wahl=W.map(w=>Math.floor(Math.random()*w.length));stelle(wahl);
-    setTimeout(()=>{dreht=false;d.wahl=wahl;d.satz=W.map((w,i)=>w[wahl[i]]).join(" ");ctx.speichern();fx.popAn(el.querySelector(".sa-rollen"),"Jackpot! 🎉","#f2643b");unten()},1000+W.length*350+200)};
-  requestAnimationFrame(()=>{if(d.wahl){stelle(d.wahl,true);unten()}});
+  const ziehen=()=>{if(dreht||d.satz)return;dreht=true;const m=el.querySelector(".sa-masch"),fx=lpFx(el);
+    el.querySelector("#sah").classList.add("zieht");el.querySelector(".sa-zieh")?.remove();m.classList.add("laeuft");
+    W.forEach((_,i)=>{const b=el.querySelector("#sab"+i);b.style.transition="none";b.style.transform="translateY(0)"});void el.offsetWidth;
+    const wahl=W.map(([,,w])=>Math.floor(Math.random()*w.length));setTimeout(()=>stelle(wahl),200);
+    const dauer=200+(1.2+(W.length-1)*.4)*1000;
+    setTimeout(()=>{m.classList.remove("laeuft");m.classList.add("jackpot");fx.banner("JACKPOT! 🎉");
+      for(let k=0;k<10;k++)setTimeout(()=>{const r=fx.rel(m);fx.pop(r.x+(Math.random()-.5)*360,r.y+(Math.random()-.5)*120,lpZuf(["🪙","⭐","✨"]),"#f2a20c")},k*60);
+      const satz=W.map(([,,w],i)=>w[wahl[i]]).join(" "),t=el.querySelector("#sat");t.textContent=satz;t.classList.add("raus");
+      setTimeout(()=>{d.wahl=wahl;d.satz=satz;ctx.speichern();dreht=false;
+        const fe=el.querySelector(".kb-feld");fe.classList.add("wechsel");setTimeout(zeichne,350)},1900)},dauer+100)};
+  zeichne();
   ctx.pruefer=()=>{if(!d.ok&&d.satz&&el.querySelector("#sai")?.value===pwAusSatz(d.satz)){el.querySelector("#saok").click()}if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,d.satz?"Tippe das Passwort aus dem Satz.":"Zieh zuerst den Hebel!");return false};
-  ctx.loesung=()=>{if(!d.satz){d.wahl=[0,0,0,0,0];d.satz=W.map(w=>w[0]).join(" ")}stelle(d.wahl,true);unten();el.querySelector("#sai").value=pwAusSatz(d.satz)};
+  ctx.loesung=()=>{if(!d.satz){d.wahl=[0,0,0,0,0];d.satz=W.map(([,,w])=>w[0]).join(" ")}zeichne();el.querySelector("#sai").value=pwAusSatz(d.satz)};
 }}}
 
 /* ===== 15. Zwei-Faktor-Tür: Passwort + Code vom Handy. Der Hacker hat nur das Passwort – und kommt nicht rein. ===== */
