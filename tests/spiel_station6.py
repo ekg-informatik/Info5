@@ -12,13 +12,13 @@ async def main():
         T=await pg.evaluate("STATIONEN.find(s=>s.id==='fake')?STATIONEN.find(s=>s.id==='fake').schritte.length:0")
         for i in [0,18]:
             await geh(i)
+            if await pg.locator('#tslos').count(): await pg.click('#tslos');await pg.wait_for_timeout(300)
             for r in range(8):
                 if await pg.evaluate("window._ctx.geloest"):break
-                await pg.click(f'.ts6-s >> nth=0');await pg.wait_for_timeout(200)
                 for k in range(5):
                     if await pg.locator('.ts6-druck').count():break
-                    await pg.click(f'.ts6-s[data-k="{k}"]');await pg.wait_for_timeout(150)
-                await pg.wait_for_timeout(1700)
+                    await pg.click(f'.ts6-s[data-k="{k}"]',force=True);await pg.wait_for_timeout(150)
+                await pg.click('.hc-weiter',force=True);await pg.wait_for_timeout(300)
             await gel(i)
         for i in [1,3,6,10,16,19]:
             await geh(i)
@@ -31,9 +31,10 @@ async def main():
             await geh(i)
             for r in range(7):
                 if await pg.evaluate("window._ctx.geloest"):break
-                await pg.keyboard.press('ArrowLeft');await pg.wait_for_timeout(300)
-                if await pg.locator('.dc-karte.links').count()==0: await pg.keyboard.press('ArrowRight')
-                await pg.wait_for_timeout(1300)
+                i0=await pg.evaluate("window._ctx.daten.lp.i")
+                await pg.keyboard.press('ArrowLeft');await pg.wait_for_timeout(700)
+                if await pg.evaluate("window._ctx.daten.lp.i")==i0: await pg.keyboard.press('ArrowRight')
+                await pg.wait_for_timeout(700)
             await gel(i)
         for i in [4,14]:
             await geh(i)
@@ -56,15 +57,15 @@ async def main():
         await gel(5)
         for i,n in [(7,3),(13,3)]:
             await geh(i)
-            for s in range(n): await pg.click('.hc-a[data-i="0"]');await pg.wait_for_timeout(3500)
+            for s in range(n): await pg.click('.hc-a[data-i="0"]',force=True);await pg.wait_for_timeout(1900);await pg.click('.hc-weiter',force=True);await pg.wait_for_timeout(300)
             await gel(i)
         for i in [8,15]:
             await geh(i)
             for r in range(5):
                 if await pg.evaluate("window._ctx.geloest"):break
-                await pg.click('#fct1');await pg.click('#fct2')
-                bad=await pg.locator('.fc-erg .schlecht').count()
-                await pg.click('.fc-u.fake' if bad else '.fc-u.echt');await pg.wait_for_timeout(1900)
+                await pg.click('#fct1',force=True);await pg.click('#fct2',force=True)
+                bad=await pg.locator('.fc-erg.schlecht').count()
+                await pg.click('.fc-u.fake' if bad else '.fc-u.echt',force=True);await pg.wait_for_timeout(300);await pg.click('.hc-weiter',force=True);await pg.wait_for_timeout(300)
             await gel(i)
         for i in [9,20]:
             await geh(i)

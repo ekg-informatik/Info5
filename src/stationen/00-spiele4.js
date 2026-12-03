@@ -40,28 +40,43 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
   ctx.loesung=()=>{d.ph=2;zeichne()};
 }}}
 
-/* ===== 2. Daumen-Check: Passwort-Karte → 👎 schwach oder 👍 stark (auch mit ← →) ===== */
-function daumenCheck({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const karten=weniger(KARTEN_);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
+/* ===== 2. Wisch-Stapel (für Daumen-Check und Echt-oder-Fake): Karte ziehen ODER Knopf klicken ODER Pfeiltasten.
+   Die nächste Karte liegt schon darunter und rückt weich nach vorne. ===== */
+function wischSpiel(o){const {titel,punkte=10,merke,auftrag,art}=o;return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const karten=weniger(o.karten),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
   const fertig=()=>d.i>=karten.length;
-  const zeichne=()=>{const k=karten[d.i];
-    el.innerHTML=laptop(`<div class="kb-feld dc">
-      <button class="dc-knopf schwach" data-w="0"><span>👎</span>schwach</button>
-      <div class="dc-stapel">${fertig()?"":`<div class="dc-karte" id="dck"><small>Passwort</small><b>${esc(k[0])}</b><div class="dc-grund" id="dcg"></div></div><div class="dc-hinten"></div>`}</div>
-      <button class="dc-knopf stark" data-w="1"><span>👍</span>stark</button></div>`,{leiste:"Daumen-Check",fort:[d.i,karten.length]});
-    if(fertig()){tfFertig(el,"Alle geprüft! 🔍");return}
-    el.querySelectorAll(".dc-knopf").forEach(b=>b.onclick=()=>wahl(+b.dataset.w))};
-  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],ok=(w===1)===k[1],c=el.querySelector("#dck"),fx=lpFx(el);
-    el.querySelector("#dcg").innerHTML=k[2]||"";
-    if(ok){warte=true;c.classList.add(w?"rechts":"links");fx.popAn(c,w?"Stark! 💪":"Erkannt! 🔓",w?"#0f7a5f":"#c23b2e",0,-60);d.i++;ctx.speichern();
-      setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1100)}
-    else{ctx.fehler();c.classList.add("zeigt");fx.wackel(c);agentSag(k[1]?"Das ist stark – schau, wie lang!":"Das knackt der Hacker sofort!","oops")}};
+  const karte=(i,cls)=>i<karten.length?`<div class="dc-karte ${o.kls||""} ${cls}" data-i="${i}">${o.html(karten[i])}<div class="dc-grund"></div></div>`:"";
+  el.innerHTML=laptop(`<div class="kb-feld dc"><div class="dc-reihe">
+    <button class="dc-knopf schwach atmet" data-w="0"><span>${o.links[0]}</span>${o.links[1]}</button>
+    <div class="dc-stapel ${o.stapelCls||""}">${karte(d.i+1,"hinten")}${karte(d.i,"vorn")}</div>
+    <button class="dc-knopf stark atmet" data-w="1"><span>${o.rechts[0]}</span>${o.rechts[1]}</button></div>
+    <div class="dc-tipp">👆 Karte zur Seite ziehen – oder Knopf drücken</div></div>`,{leiste:o.leiste,fort:[Math.min(d.i,karten.length),karten.length]});
+  if(fertig()){tfFertig(el,o.fertigText);return}
+  const fx=lpFx(el),stapel=el.querySelector(".dc-stapel"),kn=[...el.querySelectorAll(".dc-knopf")];
+  const vorn=()=>stapel.querySelector(".dc-karte.vorn");
+  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],c=vorn(),ok=(w===1)===o.istRechts(k);c.querySelector(".dc-grund").innerHTML=o.grund(k)||"";
+    el.querySelector(".dc-tipp")?.classList.add("weg");
+    if(ok){warte=true;c.style.transition="transform .5s cubic-bezier(.45,0,.55,1),opacity .5s";c.style.transform=`translateX(${w?170:-170}%) rotate(${w?22:-22}deg)`;c.style.opacity="0";
+      fx.popAn(kn[w],o.okText(w),w?"#0f7a5f":"#c23b2e",0,-50);fx.hopp(kn[w]);d.i++;ctx.speichern();
+      const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.i,karten.length);
+      const h=stapel.querySelector(".dc-karte.hinten");if(h){h.classList.remove("hinten");h.classList.add("vorn")}
+      setTimeout(()=>{c.remove();if(d.i+1<karten.length)stapel.insertAdjacentHTML("afterbegin",karte(d.i+1,"hinten neu"));
+        warte=false;binde();if(fertig()){tfFertig(el,o.fertigText);ctx.geschafft(punkte)}},480)}
+    else{ctx.fehler();c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform="";setTimeout(()=>fx.wackel(c),300);
+      kn[w].classList.add("nein");setTimeout(()=>kn[w].classList.remove("nein"),500);agentSag(o.fehlText(k),"oops")}};
+  const binde=()=>{const c=vorn();if(!c)return;let x0=null,dx=0;
+    c.onpointerdown=e=>{if(warte)return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition="none";c.classList.add("zieht")};
+    c.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/16}deg)`;kn[0].classList.toggle("hell",dx<-50);kn[1].classList.toggle("hell",dx>50)};
+    c.onpointerup=c.onpointercancel=()=>{if(x0==null)return;x0=null;c.classList.remove("zieht");kn.forEach(b=>b.classList.remove("hell"));
+      if(Math.abs(dx)>80)wahl(dx>0?1:0);else{c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform=""}}};
+  binde();kn.forEach(b=>b.onclick=()=>wahl(+b.dataset.w));
   const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
-  zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Passwörter.");return false};
-  ctx.loesung=()=>{d.i=karten.length;zeichne()};
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier zuerst alle Karten.");return false};
+  ctx.loesung=()=>{d.i=karten.length;ctx.speichern()};
 }}}
+const daumenCheck=({titel,punkte=10,merke,auftrag,karten,art="Passwort"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Daumen-Check",fertigText:"Alle geprüft! 🔍",
+  links:["👎","schwach"],rechts:["👍","stark"],html:k=>`<small>Passwort</small><b>${esc(k[0])}</b>`,istRechts:k=>k[1],grund:k=>k[2],
+  okText:w=>w?"Stark! 💪":"Erkannt! 🔓",fehlText:k=>k[1]?"Das ist stark – schau, wie lang!":"Das knackt der Hacker sofort!"});
 
 /* ===== 3. Knack-Zeit: Passwörter in die richtige Sanduhr ziehen (oder antippen, dann Sanduhr antippen) ===== */
 /* Weiches Umsortieren: Positionen merken, ändern, dann von alt nach neu gleiten (FLIP) */
@@ -198,8 +213,9 @@ function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){re
     el.querySelectorAll(".hc-a").forEach(b=>b.onclick=()=>{if(warte)return;const [t,ok,reakt]=s.optionen[+b.dataset.i];
       if(ok){warte=true;const v=el.querySelector("#hcv");v.insertAdjacentHTML("beforeend",`<p class="ch-b ich neu">${t}</p>`);el.querySelector(".hc-wahl").classList.add("weg");
         setTimeout(()=>v.insertAdjacentHTML("beforeend",`<p class="ch-b du tippt"><i></i><i></i><i></i></p>`),400);
-        setTimeout(()=>{v.querySelector(".tippt")?.remove();v.insertAdjacentHTML("beforeend",`<p class="ch-b du neu">${s.antwort||"👍"}</p>`);fx.jubel(el.querySelector(".hc-fenster .lw-kopf b"),"Richtig!");agentSag(reakt,"gut")},1300);
-        setTimeout(()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},3300)}
+        setTimeout(()=>{v.querySelector(".tippt")?.remove();v.insertAdjacentHTML("beforeend",`<p class="ch-b du neu">${s.antwort||"👍"}</p>`);agentSag("Richtig! 👍","gut");
+          const w=el.querySelector(".hc-wahl");w.innerHTML=`<p class="hc-warum">💡 ${reakt}</p><button class="btn hc-weiter">${d.s+1<szenen.length?"Nächste Nachricht ›":"Fertig ›"}</button>`;w.classList.remove("weg");
+          w.querySelector(".hc-weiter").onclick=()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}},1500)}
       else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops")}})};
   zeichne();
   ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};

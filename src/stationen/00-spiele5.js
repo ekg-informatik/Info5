@@ -3,23 +3,31 @@
    faktenCheck, memoryPaare, kettenbrief, meldenBlockieren. Gleiche Regeln wie die anderen Laptop-Spiele. */
 
 /* ===== 1. Trick-Stempel: Nachricht lesen, den passenden Trick-Stempel draufdrücken ===== */
-const FK_TRICKS=[["⏰","Zeitdruck","#ffb347"],["😱","Angst","#ff6b5e"],["🤑","Gier","#19b48f"],["🙈","Neugier","#7a5af5"],["🎭","Falscher Freund","#4a8fe6"]];
-function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+const FK_TRICKS=[["⏰","Hetzen","#ffb347","„Schnell, schnell!“","Du sollst nicht nachdenken."],["😱","Angst machen","#ff6b5e","„Sonst passiert was!“","Wer Angst hat, macht Fehler."],["🎁","Geschenk versprechen","#19b48f","„Gratis für dich!“","Niemand verschenkt einfach so etwas."],
+  ["🙈","Neugierig machen","#7a5af5","„Guck mal, was das ist …“","Du sollst klicken, ohne zu überlegen."],["🎭","Falscher Freund","#4a8fe6","„Ich bin's doch!“","Fremde tun so, als würdest du sie kennen."]];
+function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const runden=weniger(RUNDEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
-  const zeichne=()=>{const [text,von,ico]=runden[d.r]||[];
+  const knopf=([i,t,f,bsp],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span><b>${t}</b><small>${bsp}</small></button>`;
+  const zeichne=()=>{
+    if(intro&&!d.gelesen){el.innerHTML=laptop(`<div class="kb-feld ts6"><div class="ts6-intro"><b>Betrüger haben 5 Tricks:</b>
+        <div class="ts6-liste">${FK_TRICKS.map(([i,t,f,bsp,warum])=>`<div class="ts6-erkl" style="--f:${f}"><span>${i}</span><div><b>${t}</b><small>${bsp} ${warum}</small></div></div>`).join("")}</div>
+        <button class="btn" id="tslos">Verstanden – los geht's!</button></div></div>`,{leiste:"Trick-Stempel"});
+      el.querySelector("#tslos").onclick=()=>{d.gelesen=true;ctx.speichern();zeichne()};return}
+    const [text,von,ico]=runden[d.r]||[];
     el.innerHTML=laptop(`<div class="kb-feld ts6">${fertig()?"":`<div class="ts6-handy"><div class="ts6-kopf"><span>${ico||"❓"}</span><b>${esc(von||"Unbekannt")}</b></div><div class="ts6-msg" id="tsm">${text}</div></div>
-      <div class="ts6-stempel">${FK_TRICKS.map(([i,t,f],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span>${t}</button>`).join("")}</div>`}</div>`,{leiste:"Trick-Stempel",fort:[d.r,runden.length]});
+      <div class="ts6-stempel">${FK_TRICKS.map(knopf).join("")}</div>`}</div>`,{leiste:"Trick-Stempel",fort:[d.r,runden.length]});
     if(fertig()){tfFertig(el,"Alle Tricks entlarvt! 🕵️");return}
     const fx=lpFx(el);
     el.querySelectorAll(".ts6-s").forEach(b=>b.onclick=()=>{if(warte)return;const k=+b.dataset.k;
-      if(k===runden[d.r][3]){warte=true;const m=el.querySelector("#tsm"),[i,t,f]=FK_TRICKS[k];m.insertAdjacentHTML("beforeend",`<div class="ts6-druck" style="--f:${f}">${i} ${t}</div>`);fx.jubel(b,"Entlarvt!");
-        d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1500)}
+      if(k===runden[d.r][3]){warte=true;const m=el.querySelector("#tsm"),[i,t,f,,warum]=FK_TRICKS[k];m.insertAdjacentHTML("beforeend",`<div class="ts6-druck" style="--f:${f}">${i} ${t}</div>`);
+        const st=el.querySelector(".ts6-stempel");st.innerHTML=`<p class="hc-warum">💡 ${warum}</p><button class="btn hc-weiter">${d.r+1<runden.length?"Nächste Nachricht ›":"Fertig ›"}</button>`;
+        st.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
       else{ctx.fehler();fx.nein(b,"Anderer Trick!")}})};
   zeichne();
   ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Drück auf jede Nachricht den passenden Stempel.");return false};
-  ctx.loesung=()=>{d.r=runden.length;zeichne()};
+  ctx.loesung=()=>{d.gelesen=true;d.r=runden.length;zeichne()};
 }}}
 
 /* ===== 2. Fehler-Jagd: verdächtige Stellen in einer echten Oberfläche anklicken ===== */
@@ -49,26 +57,10 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
   ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
-/* ===== 3. Echt oder Fake: Benachrichtigung wischen 🚩 / ✅ ===== */
-function echtFake({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const karten=weniger(KARTEN_);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
-  const fertig=()=>d.i>=karten.length;
-  const zeichne=()=>{const [ico,von,text]=karten[d.i]||[];
-    el.innerHTML=laptop(`<div class="kb-feld dc">
-      <button class="dc-knopf schwach" data-w="0"><span>🚩</span>Fake</button>
-      <div class="dc-stapel ef">${fertig()?"":`<div class="dc-karte ef-noti" id="dck"><div class="ef-kopf"><span>${ico}</span><b>${esc(von)}</b><small>jetzt</small></div><p>${text}</p><div class="dc-grund" id="dcg"></div></div><div class="dc-hinten"></div>`}</div>
-      <button class="dc-knopf stark" data-w="1"><span>✅</span>echt</button></div>`,{leiste:"Echt oder Fake",fort:[d.i,karten.length]});
-    if(fertig()){tfFertig(el,"Alle geprüft! 🔍");return}
-    el.querySelectorAll(".dc-knopf").forEach(b=>b.onclick=()=>wahl(+b.dataset.w))};
-  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],ok=(w===1)===k[3],c=el.querySelector("#dck"),fx=lpFx(el);el.querySelector("#dcg").innerHTML=k[4]||"";
-    if(ok){warte=true;c.classList.add(w?"rechts":"links");fx.popAn(c,w?"Echt ✓":"Fake erkannt! 🚩",w?"#0f7a5f":"#c23b2e",0,-60);d.i++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1100)}
-    else{ctx.fehler();fx.wackel(c);agentSag(k[3]?"Das ist echt – der Absender ist bekannt.":"Vorsicht, das ist Fake!","oops")}};
-  const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
-  zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Nachrichten.");return false};
-  ctx.loesung=()=>{d.i=karten.length;zeichne()};
-}}}
+/* ===== 3. Echt oder Fake: Benachrichtigung wischen oder Knopf drücken (Wisch-Stapel aus 00-spiele4.js) ===== */
+const echtFake=({titel,punkte=10,merke,auftrag,karten,art="Fake"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Echt oder Fake",fertigText:"Alle geprüft! 🔍",kls:"ef-noti",stapelCls:"ef",
+  links:["🚩","Fake"],rechts:["✅","echt"],html:([ico,von,text])=>`<div class="ef-kopf"><span>${ico}</span><b>${esc(von)}</b><small>jetzt</small></div><p>${text}</p>`,
+  istRechts:k=>k[3],grund:k=>k[4],okText:w=>w?"Echt ✓":"Fake erkannt! 🚩",fehlText:k=>k[3]?"Das ist echt – den Absender kennst du.":"Vorsicht, das ist Fake!"});
 
 /* ===== 4. URL-Detektiv: in der Adresszeile die falsche Stelle anklicken – oder „Alles echt“ ===== */
 function urlDetektiv({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
@@ -114,42 +106,49 @@ function popupAlarm({titel,punkte=15,merke,auftrag,ziel:ZIEL_=10,art="Fake"}){re
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
-/* ===== 6. Fakten-Check: Meldung prüfen mit Werkzeugen (Wer schreibt? Berichten andere?), dann urteilen ===== */
+/* ===== 6. Fakten-Check: Schritt für Schritt – erst „Wer schreibt?“, dann „Berichten andere?“, dann urteilen ===== */
 function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const runden=weniger(RUNDEN_,.67);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let w1=false,w2=false,warte=false;
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
-  const zeichne=()=>{const r=runden[d.r]||{};w1=w2=false;
-    el.innerHTML=laptop(`<div class="kb-feld fc">${fertig()?"":`<div class="fc-karte" id="fck"><div class="fc-bild">${r.bild}</div><b>${r.titel}</b></div>
-      <div class="fc-rechts"><button class="fc-tool" id="fct1"><span>🔍</span>Wer schreibt das?</button><div class="fc-erg" id="fce1"></div>
-        <button class="fc-tool" id="fct2"><span>🌐</span>Berichten andere darüber?</button><div class="fc-erg" id="fce2"></div>
-        <div class="fc-urteil"><button class="fc-u fake" data-w="0" disabled>🚩 Fake</button><button class="fc-u echt" data-w="1" disabled>✅ Stimmt</button></div></div>`}</div>`,{leiste:"Fakten-Check",fort:[d.r,runden.length]});
+  const zeichne=()=>{const r=runden[d.r]||{};
+    el.innerHTML=laptop(`<div class="kb-feld fc">${fertig()?"":`<div class="fc-karte" id="fck"><small>Meldung im Internet</small><div class="fc-bild">${r.bild}</div><b>${r.titel}</b></div>
+      <div class="fc-rechts"><div class="fc-schritt" id="fcs1"><span class="fc-nr">1</span><div class="fc-box"><button class="fc-tool puls" id="fct1">🔍 Wer hat das geschrieben?</button></div></div>
+        <div class="fc-schritt zu" id="fcs2"><span class="fc-nr">2</span><div class="fc-box"><button class="fc-tool" id="fct2" disabled>🌐 Schreiben andere auch darüber?</button></div></div>
+        <div class="fc-schritt zu" id="fcs3"><span class="fc-nr">3</span><div class="fc-box fc-urteil"><button class="fc-u fake" data-w="0" disabled>🚩 Fake</button><button class="fc-u echt" data-w="1" disabled>✅ Kann ich glauben</button></div></div></div>`}</div>`,
+      {leiste:"Fakten-Check",fort:[d.r,runden.length]});
     if(fertig()){tfFertig(el,"Fakten-Profi! 📰");return}
-    const fx=lpFx(el),frei=()=>{if(w1&&w2)el.querySelectorAll(".fc-u").forEach(b=>b.disabled=false)};
-    el.querySelector("#fct1").onclick=e=>{w1=true;e.currentTarget.classList.add("benutzt");el.querySelector("#fce1").innerHTML=`<span class="${r.echt?"gut":"schlecht"}">${r.quelle}</span>`;frei()};
-    el.querySelector("#fct2").onclick=e=>{w2=true;e.currentTarget.classList.add("benutzt");el.querySelector("#fce2").innerHTML=r.andere.length?r.andere.map(a=>`<span class="gut">📰 ${a}</span>`).join(""):`<span class="schlecht">Keine Treffer – niemand sonst berichtet das.</span>`;frei()};
+    const fx=lpFx(el),frei=n=>{const x=el.querySelector("#fcs"+n);x.classList.remove("zu");x.querySelectorAll("button").forEach(b=>{b.disabled=false;b.classList.add("puls")})};
+    el.querySelector("#fct1").onclick=e=>{const b=e.currentTarget;b.disabled=true;b.classList.remove("puls");
+      b.insertAdjacentHTML("afterend",`<div class="fc-erg ${r.echt?"gut":"schlecht"}"><b>${r.quelle}</b><small>${r.echt?"✅ Bekannt – dort arbeiten echte Reporter.":"❓ Unbekannt – kein Name, keine Zeitung."}</small></div>`);frei(2)};
+    el.querySelector("#fct2").onclick=e=>{const b=e.currentTarget;b.disabled=true;b.classList.remove("puls");
+      b.insertAdjacentHTML("afterend",r.andere.length?`<div class="fc-erg gut"><b>Ja! ${r.andere.length===1?"Noch jemand berichtet":r.andere.length+" andere berichten"} auch:</b><small>${r.andere.map(a=>"📰 "+a).join("<br>")}</small></div>`:`<div class="fc-erg schlecht"><b>Nein – niemand sonst berichtet das.</b><small>Bei echten Neuigkeiten schreiben viele darüber.</small></div>`);frei(3)};
     el.querySelectorAll(".fc-u").forEach(b=>b.onclick=()=>{if(warte)return;const w=+b.dataset.w;
-      if((w===1)===r.echt){warte=true;el.querySelector("#fck").insertAdjacentHTML("beforeend",`<div class="fc-stempel ${r.echt?"echt":"fake"}">${r.echt?"✅ STIMMT":"🚩 FAKE"}</div>`);fx.jubel(b,"Richtig geprüft!");
-        d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1700)}
-      else{ctx.fehler();fx.nein(b,"Schau auf die Werkzeuge!")}})};
+      if((w===1)===r.echt){warte=true;el.querySelector("#fck").insertAdjacentHTML("beforeend",`<div class="fc-stempel ${r.echt?"echt":"fake"}">${r.echt?"✅ STIMMT":"🚩 FAKE"}</div>`);
+        el.querySelector("#fcs3 .fc-box").innerHTML=`<button class="btn hc-weiter">${d.r+1<runden.length?"Nächste Meldung ›":"Fertig ›"}</button>`;
+        el.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
+      else{ctx.fehler();fx.nein(b,"Schau, was die Werkzeuge sagen!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung mit beiden Werkzeugen.");return false};
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung Schritt für Schritt.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
-/* ===== 7. Memory: Wort und Bedeutung finden ===== */
+/* ===== 7. Memory: Wort und Bedeutung finden (Karten drehen ohne 3D, damit nichts durchscheint) ===== */
 function memoryPaare({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const paare=weniger(PAARE_,.8,3);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
-  if(!d.mix){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;ctx.speichern()}
+  if(!d.mix||d.mix.length!==paare.length*2){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;d.ok=[];ctx.speichern()}
   const FARB=["#ff9fb8","#ffbf7a","#8fe0a8","#8fb8ff","#c3a6ff","#ffe07a"];let offen=[],sperr=false;
-  el.innerHTML=laptop(`<div class="kb-feld mm6"><div class="mm6-gitter" style="--n:${Math.ceil(d.mix.length/2)}">${d.mix.map(([p,s],k)=>`<button class="mm6-k${d.ok.includes(p)?" weg":""}" data-k="${k}"><div class="mm6-in"><div class="mm6-v ${s?"txt":"wort"}" style="--f:${FARB[p%FARB.length]}">${paare[p][s]}</div><div class="mm6-r">❓</div></div></button>`).join("")}</div></div>`,{leiste:"Memory",fort:[d.ok.length,paare.length]});
-  const fx=lpFx(el);if(d.ok.length>=paare.length)tfFertig(el,"Alle Paare! 🧠");
-  el.querySelectorAll(".mm6-k").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,[p]=d.mix[k];if(sperr||d.ok.includes(p)||offen.includes(k))return;b.classList.add("auf");offen.push(k);
+  const vorne=(p,s)=>{const t=paare[p][s];if(s)return`<div class="mm6-v txt"><small>Bedeutung</small><b>${esc(t)}</b></div>`;const m=t.match(/^(\S+)\s(.+)$/u);return`<div class="mm6-v wort"><span>${m?m[1]:""}</span><b>${esc(m?m[2]:t)}</b></div>`};
+  el.innerHTML=laptop(`<div class="kb-feld mm6"><div class="mm6-gitter" style="--n:${Math.ceil(d.mix.length/2)}">${d.mix.map(([p,s],k)=>`<button class="mm6-k${d.ok.includes(p)?" auf weg":""}" data-k="${k}" style="--f:${FARB[p%FARB.length]}">${vorne(p,s)}<div class="mm6-r"><span>?</span></div></button>`).join("")}</div></div>`,{leiste:"Memory",fort:[d.ok.length,paare.length]});
+  const fx=lpFx(el),karte=k=>el.querySelector(`.mm6-k[data-k="${k}"]`);
+  const dreh=(b,auf)=>{b.classList.remove("dreh");void b.offsetWidth;b.classList.add("dreh");setTimeout(()=>b.classList.toggle("auf",auf),140)};
+  if(d.ok.length>=paare.length)tfFertig(el,"Alle Paare! 🧠");
+  el.querySelectorAll(".mm6-k").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,[p]=d.mix[k];if(sperr||d.ok.includes(p)||offen.includes(k))return;dreh(b,true);offen.push(k);
     if(offen.length===2){const [a,c]=offen.map(x=>d.mix[x]);sperr=true;
-      if(a[0]===c[0]){setTimeout(()=>{d.ok.push(a[0]);ctx.speichern();offen.forEach(x=>el.querySelector(`.mm6-k[data-k="${x}"]`).classList.add("weg"));fx.jubel(b,"Paar!");offen=[];sperr=false;
-        const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.ok.length,paare.length);if(d.ok.length>=paare.length){setTimeout(()=>tfFertig(el,"Alle Paare! 🧠"),500);ctx.geschafft(punkte)}},500)}
-      else setTimeout(()=>{offen.forEach(x=>el.querySelector(`.mm6-k[data-k="${x}"]`).classList.remove("auf"));offen=[];sperr=false},1100)}});
+      if(a[0]===c[0]){setTimeout(()=>{d.ok.push(a[0]);ctx.speichern();offen.forEach(x=>karte(x).classList.add("weg"));fx.jubel(b,"Paar!");offen=[];sperr=false;
+        const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.ok.length,paare.length);if(d.ok.length>=paare.length){setTimeout(()=>tfFertig(el,"Alle Paare! 🧠"),600);ctx.geschafft(punkte)}},450)}
+      else setTimeout(()=>{offen.forEach(x=>{const e=karte(x);fx.wackel(e);setTimeout(()=>dreh(e,false),250)});offen=[];setTimeout(()=>sperr=false,450)},1300)}});
   ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Paare.");return false};
   ctx.loesung=()=>{d.ok=paare.map((p,i)=>i);ctx.speichern()};
 }}}

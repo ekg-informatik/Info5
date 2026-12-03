@@ -1891,18 +1891,27 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .hr-zahl{font:600 1.5rem var(--mono,ui-monospace,monospace);background:#1b2a1e;color:#5dff8f;padding:2px 14px;border-radius:8px;min-height:1.4em;min-width:90px;text-align:center}
 .hr-zahl:empty{visibility:hidden}.hr-zahl.rot{color:#ff7b6b}
 /* Daumen-Check */
-.dc{flex-direction:row;gap:26px}
-.dc-knopf{display:flex;flex-direction:column;align-items:center;gap:2px;width:110px;padding:14px 0;border:0;border-radius:22px;font:600 .9rem var(--sans);color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(31,35,64,.25);transition:transform .1s}
-.dc-knopf span{font-size:2.4rem}.dc-knopf:hover{transform:translateY(-3px)}.dc-knopf:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(31,35,64,.25)}
+.dc{gap:14px}
+.dc-reihe{display:flex;align-items:center;gap:26px}
+.dc-knopf{display:flex;flex-direction:column;align-items:center;gap:2px;width:110px;padding:14px 0;border:0;border-radius:22px;font:600 .9rem var(--sans);color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(31,35,64,.25);transition:transform .15s}
+.dc-knopf span{font-size:2.4rem}.dc-knopf:hover{transform:translateY(-3px) scale(1.04)}.dc-knopf:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(31,35,64,.25)}
 .dc-knopf.schwach{background:#ff6b5e}.dc-knopf.stark{background:#19b48f}
+.dc-knopf.atmet{animation:dc-atmen 1.6s ease-in-out infinite}.dc-knopf.stark.atmet{animation-delay:.8s}
+@keyframes dc-atmen{0%,100%{transform:none}50%{transform:scale(1.07);box-shadow:0 5px 0 rgba(31,35,64,.25),0 0 0 7px rgba(255,255,255,.65)}}
+.dc-knopf.hell{transform:scale(1.15);box-shadow:0 0 0 6px #fff,0 10px 24px rgba(31,35,64,.3);animation:none}
+.dc-knopf.nein{animation:tk-rot .45s}
 .dc-stapel{position:relative;width:300px;height:190px}
-.dc-karte,.dc-hinten{position:absolute;inset:0;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(31,35,64,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
-.dc-hinten{transform:rotate(4deg) translateY(6px);z-index:-1;background:#eef1f7}
-.dc-karte{animation:ws-rein .45s cubic-bezier(.2,1.2,.4,1);transition:transform .5s ease-in,opacity .5s}
+.dc-karte{position:absolute;inset:0;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(31,35,64,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;
+  touch-action:none;user-select:none;cursor:grab;transition:transform .45s cubic-bezier(.2,1.1,.4,1),filter .45s,box-shadow .45s}
+.dc-karte.vorn{z-index:2}
+.dc-karte.hinten{z-index:1;transform:translateY(14px) scale(.93);filter:brightness(.96) saturate(.8);box-shadow:0 6px 14px rgba(31,35,64,.1);pointer-events:none}
+.dc-karte.hinten.neu{animation:dc-neu .4s ease-out}
+@keyframes dc-neu{from{opacity:0;transform:translateY(30px) scale(.88)}}
+.dc-karte.zieht{cursor:grabbing;box-shadow:0 22px 40px rgba(31,35,64,.25)}
 .dc-karte small{font:600 .72rem var(--sans);color:#9aa0b4;text-transform:uppercase;letter-spacing:.06em}
 .dc-karte b{font:500 1.45rem var(--mono,ui-monospace,monospace);word-break:break-all;text-align:center}
 .dc-grund{font:500 .85rem var(--sans);color:#6b6880;min-height:1.2em;text-align:center}
-.dc-karte.links{transform:translateX(-160%) rotate(-24deg);opacity:0}.dc-karte.rechts{transform:translateX(160%) rotate(24deg);opacity:0}
+.dc-tipp{font:600 .85rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);padding:4px 14px;border-radius:999px;transition:opacity .4s}.dc-tipp.weg{opacity:0}
 /* Knack-Zeit */
 .ks{gap:12px;justify-content:flex-start;padding-top:4px}
 .ks-stapel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:42px;max-width:660px}
@@ -2111,7 +2120,7 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .ts6-druck{position:absolute;right:-14px;bottom:-16px;font:400 1.15rem var(--serif);color:var(--f);border:3px solid var(--f);border-radius:10px;padding:2px 10px;background:rgba(255,255,255,.92);transform:rotate(-10deg);animation:ts6-stempel .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ts6-stempel{from{transform:rotate(-10deg) scale(2.4);opacity:0}}
 .ts6-stempel{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.ts6-s{display:flex;flex-direction:column;align-items:center;gap:1px;width:104px;padding:8px 4px;border:0;border-radius:16px;background:color-mix(in srgb,var(--f) 28%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--f) 70%,#8a91a8);font:600 .8rem var(--sans);color:#1f2340;cursor:pointer;transition:transform .1s}
+.ts6-s{display:flex;flex-direction:column;align-items:center;gap:1px;width:118px;padding:8px 4px;border:0;border-radius:16px;background:color-mix(in srgb,var(--f) 28%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--f) 70%,#8a91a8);font:600 .8rem var(--sans);color:#1f2340;cursor:pointer;transition:transform .1s}
 .ts6-s span{font-size:1.7rem}.ts6-s:hover{transform:translateY(-3px) rotate(-2deg)}
 /* Fehler-Jagd */
 .fj{flex-direction:row;gap:16px;align-items:center}
@@ -2149,7 +2158,7 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .ef-noti{align-items:stretch;justify-content:flex-start;text-align:left;gap:6px}
 .ef-kopf{display:flex;align-items:center;gap:8px}.ef-kopf b{font:600 .95rem var(--sans)!important}.ef-kopf span{width:34px;height:34px;border-radius:10px;background:#eef1f7;display:grid;place-items:center;font-size:1.2rem}.ef-kopf small{margin-left:auto;color:#9aa0b4;font-weight:500}
 .ef-noti p{margin:4px 0 0;font:500 1.05rem/1.4 var(--sans)}
-.ef .dc-grund{text-align:left}.ef .dc-karte{bottom:auto;min-height:150px;padding:16px 18px}.ef .dc-hinten{bottom:auto;height:150px}.ef{height:auto;min-height:190px}
+.ef .dc-grund{text-align:left}.ef .dc-karte{padding:16px 18px}.ef{height:180px}
 /* URL-Detektiv */
 .ud{gap:10px}
 .ud-fenster{width:min(560px,100%)}.ud-fenster .lw-inhalt{padding:0}
@@ -2190,16 +2199,6 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .fc-erg .gut{background:#e3f6ef;color:#0f5e48}.fc-erg .schlecht{background:#ffe1dc;color:#9b2a20}
 .fc-urteil{display:flex;gap:8px;margin-top:4px}
 .fc-u{flex:1;padding:10px;border:0;border-radius:12px;font:600 .95rem var(--sans);color:#fff;cursor:pointer}.fc-u.fake{background:#ff6b5e}.fc-u.echt{background:#19b48f}.fc-u:disabled{opacity:.35;cursor:default}
-/* Memory */
-.mm6-gitter{display:grid;grid-template-columns:repeat(var(--n),110px);gap:10px}
-.mm6-k{height:90px;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
-.mm6-in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
-.mm6-k.auf .mm6-in,.mm6-k.weg .mm6-in{transform:rotateY(180deg)}
-.mm6-v,.mm6-r{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;padding:6px;text-align:center}
-.mm6-r{background:linear-gradient(135deg,#7a5af5,#4a8fe6);color:#fff;font-size:1.8rem;box-shadow:0 5px 0 #4b37a8}
-.mm6-v{transform:rotateY(180deg);background:#fff;border:3px solid var(--f);font:600 .82rem/1.25 var(--sans);box-shadow:0 5px 0 var(--f)}
-.mm6-v.wort{font:400 1rem/1.2 var(--serif)}
-.mm6-k.weg .mm6-v{background:color-mix(in srgb,var(--f) 30%,#fff);animation:tm-klecks .35s}
 /* Kettenbrief */
 .kb6{flex-direction:row;gap:24px}
 .kb6-links{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -2253,6 +2252,47 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .aw-flamme{font-size:2rem;animation:aw-schweb 2s ease-in-out infinite}
 .aufwaerm-karte b{display:block;font:400 1.25rem var(--serif)}.aufwaerm-karte small{font:500 .85rem var(--sans);color:#6b6880}
 .aufwaerm-karte em{margin-left:auto;font-style:normal;font:600 .95rem var(--sans);color:#f2643b}
+
+/* Station 6 – Überarbeitung 03.12.2026 */
+.ts6-s b{font:600 .8rem/1.15 var(--sans)}.ts6-s small{font:500 .66rem/1.2 var(--sans);color:#4a5068;margin-top:2px}
+.ts6-intro{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 12px 30px rgba(31,35,64,.16);max-width:680px}
+.ts6-intro>b{font:400 1.3rem var(--serif)}
+.ts6-liste{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-self:stretch}
+.ts6-erkl{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:12px;background:color-mix(in srgb,var(--f) 22%,#fff);animation:ch-rein .4s backwards}
+.ts6-erkl:nth-child(2){animation-delay:.1s}.ts6-erkl:nth-child(3){animation-delay:.2s}.ts6-erkl:nth-child(4){animation-delay:.3s}.ts6-erkl:nth-child(5){animation-delay:.4s}
+.ts6-erkl span{font-size:2rem}.ts6-erkl b{display:block;font:600 .85rem/1.15 var(--sans)}.ts6-erkl small{display:block;font:500 .72rem/1.3 var(--sans);color:#4a5068}
+.hc-warum{margin:0;max-width:480px;font:500 .95rem/1.4 var(--sans);background:#fff;padding:8px 14px;border-radius:14px;box-shadow:0 4px 12px rgba(31,35,64,.1);animation:ch-rein .35s cubic-bezier(.2,1.4,.5,1)}
+.hc-weiter{animation:ch-rein .35s .15s backwards cubic-bezier(.2,1.4,.5,1)}
+.hc-wahl{flex-direction:column;align-items:center}
+.ts6-stempel:has(.hc-warum){flex-direction:column;align-items:center}
+/* Fakten-Check Schritte */
+.fc-karte>small{font:600 .7rem var(--sans);color:#9aa0b4;text-transform:uppercase;letter-spacing:.06em}
+.fc-rechts{gap:8px;width:320px}
+.fc-schritt{display:flex;gap:10px;align-items:flex-start;transition:opacity .3s}
+.fc-schritt.zu{opacity:.35}
+.fc-nr{width:26px;height:26px;border-radius:50%;background:#1f2340;color:#fff;display:grid;place-items:center;font:600 .85rem var(--sans);flex:none;margin-top:6px}
+.fc-box{flex:1;display:flex;flex-direction:column;gap:5px}
+.fc-tool{justify-content:center}.fc-tool:disabled{cursor:default;opacity:1}
+.fc-tool.puls,.fc-u.puls{animation:dc-atmen 1.6s ease-in-out infinite}
+.fc-erg{display:flex;flex-direction:column;padding:6px 10px;border-radius:10px;animation:ch-rein .3s}
+.fc-erg b{font:600 .85rem var(--sans)}.fc-erg small{font:500 .8rem/1.35 var(--sans)}
+.fc-erg.gut{background:#e3f6ef;color:#0f5e48}.fc-erg.schlecht{background:#ffe1dc;color:#9b2a20}
+.fc-urteil{flex-direction:row}
+/* Memory neu */
+.mm6-gitter{display:grid;grid-template-columns:repeat(var(--n),128px);gap:12px}
+.mm6-k{position:relative;height:104px;border:0;padding:0;border-radius:18px;background:none;cursor:pointer;perspective:none}
+.mm6-k.dreh{animation:mm6-dreh .28s ease-in-out}
+@keyframes mm6-dreh{50%{transform:scaleX(0)}}
+.mm6-r,.mm6-v{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
+.mm6-r{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.25) 0 6px,transparent 7px) 0 0/22px 22px,linear-gradient(135deg,#7a5af5,#4a8fe6);box-shadow:0 5px 0 #4b37a8;transition:transform .15s}
+.mm6-r span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font:400 1.6rem var(--serif);color:#7a5af5}
+.mm6-k:not(.auf):hover .mm6-r{transform:translateY(-3px)}
+.mm6-v{display:none;background:#fff;border:3px solid var(--f);box-shadow:0 5px 0 var(--f)}
+.mm6-k.auf .mm6-v{display:flex}.mm6-k.auf .mm6-r{display:none}
+.mm6-v span{font-size:1.7rem;line-height:1}.mm6-v b{font:400 1.02rem/1.2 var(--serif)}
+.mm6-v.txt small{font:600 .62rem var(--sans);color:#9aa0b4;text-transform:uppercase;letter-spacing:.05em}.mm6-v.txt b{font:600 .88rem/1.25 var(--sans)}
+.mm6-k.weg .mm6-v{background:color-mix(in srgb,var(--f) 30%,#fff);animation:tm-klecks .35s}
+.mm6-k.weg::after{content:"✓";position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:#19b48f;color:#fff;font:700 .8rem/24px var(--sans);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2407,7 +2447,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="6f740cb516";
+const VERSION="80d2a083d7";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -5968,28 +6008,43 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
   ctx.loesung=()=>{d.ph=2;zeichne()};
 }}}
 
-/* ===== 2. Daumen-Check: Passwort-Karte → 👎 schwach oder 👍 stark (auch mit ← →) ===== */
-function daumenCheck({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const karten=weniger(KARTEN_);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
+/* ===== 2. Wisch-Stapel (für Daumen-Check und Echt-oder-Fake): Karte ziehen ODER Knopf klicken ODER Pfeiltasten.
+   Die nächste Karte liegt schon darunter und rückt weich nach vorne. ===== */
+function wischSpiel(o){const {titel,punkte=10,merke,auftrag,art}=o;return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const karten=weniger(o.karten),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
   const fertig=()=>d.i>=karten.length;
-  const zeichne=()=>{const k=karten[d.i];
-    el.innerHTML=laptop(`<div class="kb-feld dc">
-      <button class="dc-knopf schwach" data-w="0"><span>👎</span>schwach</button>
-      <div class="dc-stapel">${fertig()?"":`<div class="dc-karte" id="dck"><small>Passwort</small><b>${esc(k[0])}</b><div class="dc-grund" id="dcg"></div></div><div class="dc-hinten"></div>`}</div>
-      <button class="dc-knopf stark" data-w="1"><span>👍</span>stark</button></div>`,{leiste:"Daumen-Check",fort:[d.i,karten.length]});
-    if(fertig()){tfFertig(el,"Alle geprüft! 🔍");return}
-    el.querySelectorAll(".dc-knopf").forEach(b=>b.onclick=()=>wahl(+b.dataset.w))};
-  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],ok=(w===1)===k[1],c=el.querySelector("#dck"),fx=lpFx(el);
-    el.querySelector("#dcg").innerHTML=k[2]||"";
-    if(ok){warte=true;c.classList.add(w?"rechts":"links");fx.popAn(c,w?"Stark! 💪":"Erkannt! 🔓",w?"#0f7a5f":"#c23b2e",0,-60);d.i++;ctx.speichern();
-      setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1100)}
-    else{ctx.fehler();c.classList.add("zeigt");fx.wackel(c);agentSag(k[1]?"Das ist stark – schau, wie lang!":"Das knackt der Hacker sofort!","oops")}};
+  const karte=(i,cls)=>i<karten.length?`<div class="dc-karte ${o.kls||""} ${cls}" data-i="${i}">${o.html(karten[i])}<div class="dc-grund"></div></div>`:"";
+  el.innerHTML=laptop(`<div class="kb-feld dc"><div class="dc-reihe">
+    <button class="dc-knopf schwach atmet" data-w="0"><span>${o.links[0]}</span>${o.links[1]}</button>
+    <div class="dc-stapel ${o.stapelCls||""}">${karte(d.i+1,"hinten")}${karte(d.i,"vorn")}</div>
+    <button class="dc-knopf stark atmet" data-w="1"><span>${o.rechts[0]}</span>${o.rechts[1]}</button></div>
+    <div class="dc-tipp">👆 Karte zur Seite ziehen – oder Knopf drücken</div></div>`,{leiste:o.leiste,fort:[Math.min(d.i,karten.length),karten.length]});
+  if(fertig()){tfFertig(el,o.fertigText);return}
+  const fx=lpFx(el),stapel=el.querySelector(".dc-stapel"),kn=[...el.querySelectorAll(".dc-knopf")];
+  const vorn=()=>stapel.querySelector(".dc-karte.vorn");
+  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],c=vorn(),ok=(w===1)===o.istRechts(k);c.querySelector(".dc-grund").innerHTML=o.grund(k)||"";
+    el.querySelector(".dc-tipp")?.classList.add("weg");
+    if(ok){warte=true;c.style.transition="transform .5s cubic-bezier(.45,0,.55,1),opacity .5s";c.style.transform=`translateX(${w?170:-170}%) rotate(${w?22:-22}deg)`;c.style.opacity="0";
+      fx.popAn(kn[w],o.okText(w),w?"#0f7a5f":"#c23b2e",0,-50);fx.hopp(kn[w]);d.i++;ctx.speichern();
+      const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.i,karten.length);
+      const h=stapel.querySelector(".dc-karte.hinten");if(h){h.classList.remove("hinten");h.classList.add("vorn")}
+      setTimeout(()=>{c.remove();if(d.i+1<karten.length)stapel.insertAdjacentHTML("afterbegin",karte(d.i+1,"hinten neu"));
+        warte=false;binde();if(fertig()){tfFertig(el,o.fertigText);ctx.geschafft(punkte)}},480)}
+    else{ctx.fehler();c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform="";setTimeout(()=>fx.wackel(c),300);
+      kn[w].classList.add("nein");setTimeout(()=>kn[w].classList.remove("nein"),500);agentSag(o.fehlText(k),"oops")}};
+  const binde=()=>{const c=vorn();if(!c)return;let x0=null,dx=0;
+    c.onpointerdown=e=>{if(warte)return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition="none";c.classList.add("zieht")};
+    c.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/16}deg)`;kn[0].classList.toggle("hell",dx<-50);kn[1].classList.toggle("hell",dx>50)};
+    c.onpointerup=c.onpointercancel=()=>{if(x0==null)return;x0=null;c.classList.remove("zieht");kn.forEach(b=>b.classList.remove("hell"));
+      if(Math.abs(dx)>80)wahl(dx>0?1:0);else{c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform=""}}};
+  binde();kn.forEach(b=>b.onclick=()=>wahl(+b.dataset.w));
   const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
-  zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Passwörter.");return false};
-  ctx.loesung=()=>{d.i=karten.length;zeichne()};
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier zuerst alle Karten.");return false};
+  ctx.loesung=()=>{d.i=karten.length;ctx.speichern()};
 }}}
+const daumenCheck=({titel,punkte=10,merke,auftrag,karten,art="Passwort"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Daumen-Check",fertigText:"Alle geprüft! 🔍",
+  links:["👎","schwach"],rechts:["👍","stark"],html:k=>`<small>Passwort</small><b>${esc(k[0])}</b>`,istRechts:k=>k[1],grund:k=>k[2],
+  okText:w=>w?"Stark! 💪":"Erkannt! 🔓",fehlText:k=>k[1]?"Das ist stark – schau, wie lang!":"Das knackt der Hacker sofort!"});
 
 /* ===== 3. Knack-Zeit: Passwörter in die richtige Sanduhr ziehen (oder antippen, dann Sanduhr antippen) ===== */
 /* Weiches Umsortieren: Positionen merken, ändern, dann von alt nach neu gleiten (FLIP) */
@@ -6126,8 +6181,9 @@ function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){re
     el.querySelectorAll(".hc-a").forEach(b=>b.onclick=()=>{if(warte)return;const [t,ok,reakt]=s.optionen[+b.dataset.i];
       if(ok){warte=true;const v=el.querySelector("#hcv");v.insertAdjacentHTML("beforeend",`<p class="ch-b ich neu">${t}</p>`);el.querySelector(".hc-wahl").classList.add("weg");
         setTimeout(()=>v.insertAdjacentHTML("beforeend",`<p class="ch-b du tippt"><i></i><i></i><i></i></p>`),400);
-        setTimeout(()=>{v.querySelector(".tippt")?.remove();v.insertAdjacentHTML("beforeend",`<p class="ch-b du neu">${s.antwort||"👍"}</p>`);fx.jubel(el.querySelector(".hc-fenster .lw-kopf b"),"Richtig!");agentSag(reakt,"gut")},1300);
-        setTimeout(()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},3300)}
+        setTimeout(()=>{v.querySelector(".tippt")?.remove();v.insertAdjacentHTML("beforeend",`<p class="ch-b du neu">${s.antwort||"👍"}</p>`);agentSag("Richtig! 👍","gut");
+          const w=el.querySelector(".hc-wahl");w.innerHTML=`<p class="hc-warum">💡 ${reakt}</p><button class="btn hc-weiter">${d.s+1<szenen.length?"Nächste Nachricht ›":"Fertig ›"}</button>`;w.classList.remove("weg");
+          w.querySelector(".hc-weiter").onclick=()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}},1500)}
       else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops")}})};
   zeichne();
   ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
@@ -6320,23 +6376,31 @@ function zweiFaktor({titel,punkte=15,merke,auftrag,pw="Mond7!Eis#Bahn",art="Pass
    faktenCheck, memoryPaare, kettenbrief, meldenBlockieren. Gleiche Regeln wie die anderen Laptop-Spiele. */
 
 /* ===== 1. Trick-Stempel: Nachricht lesen, den passenden Trick-Stempel draufdrücken ===== */
-const FK_TRICKS=[["⏰","Zeitdruck","#ffb347"],["😱","Angst","#ff6b5e"],["🤑","Gier","#19b48f"],["🙈","Neugier","#7a5af5"],["🎭","Falscher Freund","#4a8fe6"]];
-function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+const FK_TRICKS=[["⏰","Hetzen","#ffb347","„Schnell, schnell!“","Du sollst nicht nachdenken."],["😱","Angst machen","#ff6b5e","„Sonst passiert was!“","Wer Angst hat, macht Fehler."],["🎁","Geschenk versprechen","#19b48f","„Gratis für dich!“","Niemand verschenkt einfach so etwas."],
+  ["🙈","Neugierig machen","#7a5af5","„Guck mal, was das ist …“","Du sollst klicken, ohne zu überlegen."],["🎭","Falscher Freund","#4a8fe6","„Ich bin's doch!“","Fremde tun so, als würdest du sie kennen."]];
+function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const runden=weniger(RUNDEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
-  const zeichne=()=>{const [text,von,ico]=runden[d.r]||[];
+  const knopf=([i,t,f,bsp],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span><b>${t}</b><small>${bsp}</small></button>`;
+  const zeichne=()=>{
+    if(intro&&!d.gelesen){el.innerHTML=laptop(`<div class="kb-feld ts6"><div class="ts6-intro"><b>Betrüger haben 5 Tricks:</b>
+        <div class="ts6-liste">${FK_TRICKS.map(([i,t,f,bsp,warum])=>`<div class="ts6-erkl" style="--f:${f}"><span>${i}</span><div><b>${t}</b><small>${bsp} ${warum}</small></div></div>`).join("")}</div>
+        <button class="btn" id="tslos">Verstanden – los geht's!</button></div></div>`,{leiste:"Trick-Stempel"});
+      el.querySelector("#tslos").onclick=()=>{d.gelesen=true;ctx.speichern();zeichne()};return}
+    const [text,von,ico]=runden[d.r]||[];
     el.innerHTML=laptop(`<div class="kb-feld ts6">${fertig()?"":`<div class="ts6-handy"><div class="ts6-kopf"><span>${ico||"❓"}</span><b>${esc(von||"Unbekannt")}</b></div><div class="ts6-msg" id="tsm">${text}</div></div>
-      <div class="ts6-stempel">${FK_TRICKS.map(([i,t,f],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span>${t}</button>`).join("")}</div>`}</div>`,{leiste:"Trick-Stempel",fort:[d.r,runden.length]});
+      <div class="ts6-stempel">${FK_TRICKS.map(knopf).join("")}</div>`}</div>`,{leiste:"Trick-Stempel",fort:[d.r,runden.length]});
     if(fertig()){tfFertig(el,"Alle Tricks entlarvt! 🕵️");return}
     const fx=lpFx(el);
     el.querySelectorAll(".ts6-s").forEach(b=>b.onclick=()=>{if(warte)return;const k=+b.dataset.k;
-      if(k===runden[d.r][3]){warte=true;const m=el.querySelector("#tsm"),[i,t,f]=FK_TRICKS[k];m.insertAdjacentHTML("beforeend",`<div class="ts6-druck" style="--f:${f}">${i} ${t}</div>`);fx.jubel(b,"Entlarvt!");
-        d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1500)}
+      if(k===runden[d.r][3]){warte=true;const m=el.querySelector("#tsm"),[i,t,f,,warum]=FK_TRICKS[k];m.insertAdjacentHTML("beforeend",`<div class="ts6-druck" style="--f:${f}">${i} ${t}</div>`);
+        const st=el.querySelector(".ts6-stempel");st.innerHTML=`<p class="hc-warum">💡 ${warum}</p><button class="btn hc-weiter">${d.r+1<runden.length?"Nächste Nachricht ›":"Fertig ›"}</button>`;
+        st.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
       else{ctx.fehler();fx.nein(b,"Anderer Trick!")}})};
   zeichne();
   ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Drück auf jede Nachricht den passenden Stempel.");return false};
-  ctx.loesung=()=>{d.r=runden.length;zeichne()};
+  ctx.loesung=()=>{d.gelesen=true;d.r=runden.length;zeichne()};
 }}}
 
 /* ===== 2. Fehler-Jagd: verdächtige Stellen in einer echten Oberfläche anklicken ===== */
@@ -6366,26 +6430,10 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
   ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
-/* ===== 3. Echt oder Fake: Benachrichtigung wischen 🚩 / ✅ ===== */
-function echtFake({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const karten=weniger(KARTEN_);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
-  const fertig=()=>d.i>=karten.length;
-  const zeichne=()=>{const [ico,von,text]=karten[d.i]||[];
-    el.innerHTML=laptop(`<div class="kb-feld dc">
-      <button class="dc-knopf schwach" data-w="0"><span>🚩</span>Fake</button>
-      <div class="dc-stapel ef">${fertig()?"":`<div class="dc-karte ef-noti" id="dck"><div class="ef-kopf"><span>${ico}</span><b>${esc(von)}</b><small>jetzt</small></div><p>${text}</p><div class="dc-grund" id="dcg"></div></div><div class="dc-hinten"></div>`}</div>
-      <button class="dc-knopf stark" data-w="1"><span>✅</span>echt</button></div>`,{leiste:"Echt oder Fake",fort:[d.i,karten.length]});
-    if(fertig()){tfFertig(el,"Alle geprüft! 🔍");return}
-    el.querySelectorAll(".dc-knopf").forEach(b=>b.onclick=()=>wahl(+b.dataset.w))};
-  const wahl=w=>{if(warte||fertig())return;const k=karten[d.i],ok=(w===1)===k[3],c=el.querySelector("#dck"),fx=lpFx(el);el.querySelector("#dcg").innerHTML=k[4]||"";
-    if(ok){warte=true;c.classList.add(w?"rechts":"links");fx.popAn(c,w?"Echt ✓":"Fake erkannt! 🚩",w?"#0f7a5f":"#c23b2e",0,-60);d.i++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1100)}
-    else{ctx.fehler();fx.wackel(c);agentSag(k[3]?"Das ist echt – der Absender ist bekannt.":"Vorsicht, das ist Fake!","oops")}};
-  const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
-  zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Nachrichten.");return false};
-  ctx.loesung=()=>{d.i=karten.length;zeichne()};
-}}}
+/* ===== 3. Echt oder Fake: Benachrichtigung wischen oder Knopf drücken (Wisch-Stapel aus 00-spiele4.js) ===== */
+const echtFake=({titel,punkte=10,merke,auftrag,karten,art="Fake"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Echt oder Fake",fertigText:"Alle geprüft! 🔍",kls:"ef-noti",stapelCls:"ef",
+  links:["🚩","Fake"],rechts:["✅","echt"],html:([ico,von,text])=>`<div class="ef-kopf"><span>${ico}</span><b>${esc(von)}</b><small>jetzt</small></div><p>${text}</p>`,
+  istRechts:k=>k[3],grund:k=>k[4],okText:w=>w?"Echt ✓":"Fake erkannt! 🚩",fehlText:k=>k[3]?"Das ist echt – den Absender kennst du.":"Vorsicht, das ist Fake!"});
 
 /* ===== 4. URL-Detektiv: in der Adresszeile die falsche Stelle anklicken – oder „Alles echt“ ===== */
 function urlDetektiv({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
@@ -6431,42 +6479,49 @@ function popupAlarm({titel,punkte=15,merke,auftrag,ziel:ZIEL_=10,art="Fake"}){re
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
-/* ===== 6. Fakten-Check: Meldung prüfen mit Werkzeugen (Wer schreibt? Berichten andere?), dann urteilen ===== */
+/* ===== 6. Fakten-Check: Schritt für Schritt – erst „Wer schreibt?“, dann „Berichten andere?“, dann urteilen ===== */
 function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const runden=weniger(RUNDEN_,.67);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let w1=false,w2=false,warte=false;
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
-  const zeichne=()=>{const r=runden[d.r]||{};w1=w2=false;
-    el.innerHTML=laptop(`<div class="kb-feld fc">${fertig()?"":`<div class="fc-karte" id="fck"><div class="fc-bild">${r.bild}</div><b>${r.titel}</b></div>
-      <div class="fc-rechts"><button class="fc-tool" id="fct1"><span>🔍</span>Wer schreibt das?</button><div class="fc-erg" id="fce1"></div>
-        <button class="fc-tool" id="fct2"><span>🌐</span>Berichten andere darüber?</button><div class="fc-erg" id="fce2"></div>
-        <div class="fc-urteil"><button class="fc-u fake" data-w="0" disabled>🚩 Fake</button><button class="fc-u echt" data-w="1" disabled>✅ Stimmt</button></div></div>`}</div>`,{leiste:"Fakten-Check",fort:[d.r,runden.length]});
+  const zeichne=()=>{const r=runden[d.r]||{};
+    el.innerHTML=laptop(`<div class="kb-feld fc">${fertig()?"":`<div class="fc-karte" id="fck"><small>Meldung im Internet</small><div class="fc-bild">${r.bild}</div><b>${r.titel}</b></div>
+      <div class="fc-rechts"><div class="fc-schritt" id="fcs1"><span class="fc-nr">1</span><div class="fc-box"><button class="fc-tool puls" id="fct1">🔍 Wer hat das geschrieben?</button></div></div>
+        <div class="fc-schritt zu" id="fcs2"><span class="fc-nr">2</span><div class="fc-box"><button class="fc-tool" id="fct2" disabled>🌐 Schreiben andere auch darüber?</button></div></div>
+        <div class="fc-schritt zu" id="fcs3"><span class="fc-nr">3</span><div class="fc-box fc-urteil"><button class="fc-u fake" data-w="0" disabled>🚩 Fake</button><button class="fc-u echt" data-w="1" disabled>✅ Kann ich glauben</button></div></div></div>`}</div>`,
+      {leiste:"Fakten-Check",fort:[d.r,runden.length]});
     if(fertig()){tfFertig(el,"Fakten-Profi! 📰");return}
-    const fx=lpFx(el),frei=()=>{if(w1&&w2)el.querySelectorAll(".fc-u").forEach(b=>b.disabled=false)};
-    el.querySelector("#fct1").onclick=e=>{w1=true;e.currentTarget.classList.add("benutzt");el.querySelector("#fce1").innerHTML=`<span class="${r.echt?"gut":"schlecht"}">${r.quelle}</span>`;frei()};
-    el.querySelector("#fct2").onclick=e=>{w2=true;e.currentTarget.classList.add("benutzt");el.querySelector("#fce2").innerHTML=r.andere.length?r.andere.map(a=>`<span class="gut">📰 ${a}</span>`).join(""):`<span class="schlecht">Keine Treffer – niemand sonst berichtet das.</span>`;frei()};
+    const fx=lpFx(el),frei=n=>{const x=el.querySelector("#fcs"+n);x.classList.remove("zu");x.querySelectorAll("button").forEach(b=>{b.disabled=false;b.classList.add("puls")})};
+    el.querySelector("#fct1").onclick=e=>{const b=e.currentTarget;b.disabled=true;b.classList.remove("puls");
+      b.insertAdjacentHTML("afterend",`<div class="fc-erg ${r.echt?"gut":"schlecht"}"><b>${r.quelle}</b><small>${r.echt?"✅ Bekannt – dort arbeiten echte Reporter.":"❓ Unbekannt – kein Name, keine Zeitung."}</small></div>`);frei(2)};
+    el.querySelector("#fct2").onclick=e=>{const b=e.currentTarget;b.disabled=true;b.classList.remove("puls");
+      b.insertAdjacentHTML("afterend",r.andere.length?`<div class="fc-erg gut"><b>Ja! ${r.andere.length===1?"Noch jemand berichtet":r.andere.length+" andere berichten"} auch:</b><small>${r.andere.map(a=>"📰 "+a).join("<br>")}</small></div>`:`<div class="fc-erg schlecht"><b>Nein – niemand sonst berichtet das.</b><small>Bei echten Neuigkeiten schreiben viele darüber.</small></div>`);frei(3)};
     el.querySelectorAll(".fc-u").forEach(b=>b.onclick=()=>{if(warte)return;const w=+b.dataset.w;
-      if((w===1)===r.echt){warte=true;el.querySelector("#fck").insertAdjacentHTML("beforeend",`<div class="fc-stempel ${r.echt?"echt":"fake"}">${r.echt?"✅ STIMMT":"🚩 FAKE"}</div>`);fx.jubel(b,"Richtig geprüft!");
-        d.r++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},1700)}
-      else{ctx.fehler();fx.nein(b,"Schau auf die Werkzeuge!")}})};
+      if((w===1)===r.echt){warte=true;el.querySelector("#fck").insertAdjacentHTML("beforeend",`<div class="fc-stempel ${r.echt?"echt":"fake"}">${r.echt?"✅ STIMMT":"🚩 FAKE"}</div>`);
+        el.querySelector("#fcs3 .fc-box").innerHTML=`<button class="btn hc-weiter">${d.r+1<runden.length?"Nächste Meldung ›":"Fertig ›"}</button>`;
+        el.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
+      else{ctx.fehler();fx.nein(b,"Schau, was die Werkzeuge sagen!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung mit beiden Werkzeugen.");return false};
+  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung Schritt für Schritt.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
-/* ===== 7. Memory: Wort und Bedeutung finden ===== */
+/* ===== 7. Memory: Wort und Bedeutung finden (Karten drehen ohne 3D, damit nichts durchscheint) ===== */
 function memoryPaare({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const paare=weniger(PAARE_,.8,3);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
-  if(!d.mix){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;ctx.speichern()}
+  if(!d.mix||d.mix.length!==paare.length*2){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;d.ok=[];ctx.speichern()}
   const FARB=["#ff9fb8","#ffbf7a","#8fe0a8","#8fb8ff","#c3a6ff","#ffe07a"];let offen=[],sperr=false;
-  el.innerHTML=laptop(`<div class="kb-feld mm6"><div class="mm6-gitter" style="--n:${Math.ceil(d.mix.length/2)}">${d.mix.map(([p,s],k)=>`<button class="mm6-k${d.ok.includes(p)?" weg":""}" data-k="${k}"><div class="mm6-in"><div class="mm6-v ${s?"txt":"wort"}" style="--f:${FARB[p%FARB.length]}">${paare[p][s]}</div><div class="mm6-r">❓</div></div></button>`).join("")}</div></div>`,{leiste:"Memory",fort:[d.ok.length,paare.length]});
-  const fx=lpFx(el);if(d.ok.length>=paare.length)tfFertig(el,"Alle Paare! 🧠");
-  el.querySelectorAll(".mm6-k").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,[p]=d.mix[k];if(sperr||d.ok.includes(p)||offen.includes(k))return;b.classList.add("auf");offen.push(k);
+  const vorne=(p,s)=>{const t=paare[p][s];if(s)return`<div class="mm6-v txt"><small>Bedeutung</small><b>${esc(t)}</b></div>`;const m=t.match(/^(\S+)\s(.+)$/u);return`<div class="mm6-v wort"><span>${m?m[1]:""}</span><b>${esc(m?m[2]:t)}</b></div>`};
+  el.innerHTML=laptop(`<div class="kb-feld mm6"><div class="mm6-gitter" style="--n:${Math.ceil(d.mix.length/2)}">${d.mix.map(([p,s],k)=>`<button class="mm6-k${d.ok.includes(p)?" auf weg":""}" data-k="${k}" style="--f:${FARB[p%FARB.length]}">${vorne(p,s)}<div class="mm6-r"><span>?</span></div></button>`).join("")}</div></div>`,{leiste:"Memory",fort:[d.ok.length,paare.length]});
+  const fx=lpFx(el),karte=k=>el.querySelector(`.mm6-k[data-k="${k}"]`);
+  const dreh=(b,auf)=>{b.classList.remove("dreh");void b.offsetWidth;b.classList.add("dreh");setTimeout(()=>b.classList.toggle("auf",auf),140)};
+  if(d.ok.length>=paare.length)tfFertig(el,"Alle Paare! 🧠");
+  el.querySelectorAll(".mm6-k").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,[p]=d.mix[k];if(sperr||d.ok.includes(p)||offen.includes(k))return;dreh(b,true);offen.push(k);
     if(offen.length===2){const [a,c]=offen.map(x=>d.mix[x]);sperr=true;
-      if(a[0]===c[0]){setTimeout(()=>{d.ok.push(a[0]);ctx.speichern();offen.forEach(x=>el.querySelector(`.mm6-k[data-k="${x}"]`).classList.add("weg"));fx.jubel(b,"Paar!");offen=[];sperr=false;
-        const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.ok.length,paare.length);if(d.ok.length>=paare.length){setTimeout(()=>tfFertig(el,"Alle Paare! 🧠"),500);ctx.geschafft(punkte)}},500)}
-      else setTimeout(()=>{offen.forEach(x=>el.querySelector(`.mm6-k[data-k="${x}"]`).classList.remove("auf"));offen=[];sperr=false},1100)}});
+      if(a[0]===c[0]){setTimeout(()=>{d.ok.push(a[0]);ctx.speichern();offen.forEach(x=>karte(x).classList.add("weg"));fx.jubel(b,"Paar!");offen=[];sperr=false;
+        const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.ok.length,paare.length);if(d.ok.length>=paare.length){setTimeout(()=>tfFertig(el,"Alle Paare! 🧠"),600);ctx.geschafft(punkte)}},450)}
+      else setTimeout(()=>{offen.forEach(x=>{const e=karte(x);fx.wackel(e);setTimeout(()=>dreh(e,false),250)});offen=[];setTimeout(()=>sperr=false,450)},1300)}});
   ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Paare.");return false};
   ctx.loesung=()=>{d.ok=paare.map((p,i)=>i);ctx.speichern()};
 }}}
@@ -7230,9 +7285,13 @@ station({
   kurz:"Betrüger-Tricks erkennen: falsche Mails, Gewinne und Meldungen",
   klp:"Informatik, Mensch und Gesellschaft: Gefahren im Netz erkennen (Phishing, Betrug), Informationen und Quellen kritisch bewerten (Medienkompetenzrahmen NRW 2.3, 4.4)",
   schritte:[
-    trickStempel({titel:"Die Tricks der Betrüger",punkte:10,auftrag:"Welcher Trick steckt dahinter? Drück den Stempel drauf!",
-      runden:[["Nur noch <b>5 Minuten</b> gültig! Schnell!","Gewinn-Service","🎁",0],["Dein Konto wird <b>GELÖSCHT</b>!!!","Sicherheit","⚠️",1],["<b>Gratis-Handy</b> für dich! 📱","Super-Deals","🤑",2],
-        ["Bist du das auf dem Video? 😂 bit.ly/x7k","Unbekannt","❓",3],["Ich bin's, Mama! Neue Nummer. Schick mir Geld!","+49 1577 …","📱",4],["Wer jetzt klickt, bekommt <b>1000 V-Bucks</b>!","Fortnite-Gratis","🎮",2]],
+    trickStempel({titel:"Die Tricks der Betrüger",punkte:10,intro:true,auftrag:"Welcher Trick steckt dahinter? Drück den Stempel drauf!",
+      runden:[["Hallo! Dein Paket wartet auf dich. Hol es <b>in den nächsten 10 Minuten</b> ab, sonst geht es zurück 📦","Paket-Service","📦",0],
+        ["Achtung! Jemand war in deinem Konto. Wenn du nicht reagierst, wird es <b>für immer gelöscht</b>.","Sicherheit","⚠️",1],
+        ["Herzlichen Glückwunsch 🎉 Du wurdest ausgewählt und bekommst <b>ein neues Handy – ganz umsonst</b>!","Super-Deals","🎉",2],
+        ["Haha 😂 bist du das auf dem Video?? Schau mal: bit.ly/x7k","Unbekannt","❓",3],
+        ["Hi, ich bin's, Mama! Mein Handy ist kaputt, das ist meine neue Nummer. Kannst du mir schnell helfen?","+49 1577 …","📱",4],
+        ["Nur heute: Wer jetzt mitmacht, bekommt <b>1000 V-Bucks geschenkt</b>!","V-Bucks-Aktion","🎮",2]],
       merke:"Wer die Tricks kennt, fällt nicht drauf rein. <b>Zeitdruck, Angst und Geschenke = Alarm.</b>"}),
     fehlerJagd({titel:"Die falsche E-Mail",punkte:15,skin:"mail",auftrag:"Diese E-Mail ist Betrug. Finde die 5 verdächtigen Stellen!",
       kopf:{av:"🛒",betreff:"Letzte Warnung!!!"},
@@ -7264,9 +7323,9 @@ station({
       merke:"Bei komischen Nachrichten: nicht klicken, nicht antworten, nachfragen."}),
     faktenCheck({titel:"Kann das stimmen?",punkte:15,auftrag:"Prüf die Meldung mit beiden Werkzeugen – dann entscheide!",
       runden:[{bild:"🦈",titel:"HAI IM RHEIN bei Duisburg gesehen!!! 😱 Sofort teilen!!!",quelle:"Ein Account ohne Namen, 3 Follower",andere:[],echt:false},
-        {bild:"🎄",titel:"Die Weihnachtsferien in NRW beginnen am 23. Dezember.",quelle:"Tagesschau",andere:["logo!: Ferien starten bald","Schulministerium NRW: Ferientermine"],echt:true},
+        {bild:"🎄",titel:"Die Weihnachtsferien in NRW beginnen am 23. Dezember.",quelle:"logo! – die Kindernachrichten im ZDF",andere:["Schulministerium NRW: Ferientermine","WDR: Bald sind Ferien"],echt:true},
         {bild:"🍫",titel:"Forscher: Schokolade macht schlauer als Lernen!",quelle:"Unbekannte Seite voller Werbung",andere:[],echt:false},
-        {bild:"🌧️",titel:"Morgen regnet es in Duisburg.",quelle:"Deutscher Wetterdienst",andere:["WDR Wetter: Regen am Rhein"],echt:true}],
+        {bild:"🌧️",titel:"Morgen regnet es in Duisburg.",quelle:"WDR-Wetter im Fernsehen",andere:["Wetter-App: Regen am Rhein"],echt:true}],
       merke:"Prüfe immer: <b>Wer</b> hat das geschrieben? Berichten auch <b>andere</b> darüber?"}),
     memoryPaare({titel:"Fake-Wörter",punkte:10,auftrag:"Finde die Paare: Wort und Bedeutung!",
       paare:[["🎣 Phishing","Nach Passwörtern angeln"],["📨 Kettenbrief","Soll an viele weiter"],["📰 Fake News","Eine falsche Meldung"],["🗑️ Spam","Lästige Werbung"],["📸 Screenshot","Bild vom Bildschirm"]],
@@ -7289,10 +7348,10 @@ station({
           optionen:[["Nicht klicken",true,"Genau. Hinter solchen Links steckt oft Betrug."],["Schnell klicken!",false,"Zeitdruck ist ein Trick!"]]}]}),
     urlDetektiv({titel:"Gefälschte Adressen 2",punkte:10,auftrag:"Noch mehr Adressen. Wo ist der Trick?",
       runden:[u("www.netfIix.com","I","Großes I statt kleinem l","🎬"),u("www.amazon.de",null,"Das ist die echte Amazon-Adresse.","🛒"),u("www.roblox.com.gratis-robux.net",".gratis-robux.net","Endet auf gratis-robux.net – nicht roblox.com","🎮"),
-        u("www.tagesschau.de",null,"Das ist die echte Tagesschau.","📺"),u("www.instagrarn.com","rn","rn statt m","📷")]}),
+        u("www.kika.de",null,"Das ist die echte KiKA-Seite.","📺"),u("www.instagrarn.com","rn","rn statt m","📷")]}),
     faktenCheck({titel:"Kann das stimmen? Teil 2",punkte:15,auftrag:"Noch mehr Meldungen. Prüfen, dann entscheiden!",
       runden:[{bild:"📢",titel:"Morgen ist schulfrei für alle!",quelle:"Kettenbrief im Klassenchat",andere:[],echt:false},
-        {bild:"🚌",titel:"Ab Montag fahren neue Busse in Homberg.",quelle:"Webseite der Stadt Duisburg",andere:["WAZ: Neue Buslinien","DVG: Fahrplan-Änderung"],echt:true},
+        {bild:"🚌",titel:"Ab Montag fahren neue Busse in Homberg.",quelle:"Webseite der Stadt Duisburg",andere:["WAZ (Zeitung): Neue Buslinien","DVG (Busfirma): Neuer Fahrplan"],echt:true},
         {bild:"🐉",titel:"Echter Drache in Moers entdeckt – Video!",quelle:"Video ohne Absender",andere:[],echt:false}]}),
     fehlerJagd({titel:"Die Paket-SMS",punkte:15,skin:"sms",auftrag:"Eine SMS! Finde die 4 verdächtigen Stellen.",kopf:{von:"+44 7700 …"},
       teile:[["Hallo!"],["Ihr Paket konnte nicht zugestellt werden.",true,"Hast du überhaupt etwas bestellt?"],["Bezahlen Sie 1,99 € Gebühr,",true,"Will Geld oder Bankdaten"],["sonst geht es heute zurück:",true,"Zeitdruck"],["bit.ly/p4k3t-dhl",true,"Versteckter Kurz-Link"]],
@@ -7300,8 +7359,11 @@ station({
     meldenBlockieren({titel:"Melden und blockieren",punkte:10,auftrag:"Ein Fremder schreibt dir komisch. Was machst du?",
       merke:"Bei komischen Fremden: <b>Screenshot</b> als Beweis, <b>melden</b>, <b>blockieren</b> – und einem Erwachsenen zeigen."}),
     trickStempel({titel:"Tricks erkennen 2",punkte:10,auftrag:"Noch mehr Tricks. Welcher Stempel passt?",
-      runden:[["Dein Handy ist in Gefahr!!! Jetzt App laden!","Sicherheits-Alarm","⚠️",1],["Wer hat dich heimlich fotografiert? 👀 Hier schauen","Unbekannt","❓",3],["Hi, ich bin's, Oma. Mein Handy ist kaputt, schick mir Gutscheine!","+49 152 …","📱",4],
-        ["Letzte Chance! Angebot endet in 2 Minuten!","Mega-Shop","🛍️",0],["Gratis 500 € Gutschein für dich!","Gutschein-Welt","💶",2]]}),
+      runden:[["Dein Handy ist in Gefahr!!! Lade sofort diese App, <b>sonst sind alle Fotos weg</b>.","Sicherheits-Alarm","⚠️",1],
+        ["Wer hat dich heimlich fotografiert? 👀 Hier gucken …","Unbekannt","❓",3],
+        ["Hallo, ich bin's, Oma! Mein Handy ist kaputt. Kannst du mir Gutscheine kaufen?","+49 152 …","📱",4],
+        ["Letzte Chance! Das Angebot endet <b>in 2 Minuten</b>!","Mega-Shop","🛍️",0],
+        ["Du hast einen <b>500-€-Gutschein gewonnen</b>! Einfach hier eintragen.","Gutschein-Welt","💶",2]]}),
     fehlerJagd({titel:"Das Insta-Gewinnspiel",punkte:15,skin:"insta",auftrag:"Ein Gewinnspiel auf Insta. Finde die 4 verdächtigen Stellen!",kopf:{von:"apple_gewinnspiel_2026",av:"🍎",bild:"📱✨"},
       teile:[["iPhone 17 zu verschenken! 🎉"],["Wir verlosen 100 iPhones – jeder gewinnt!",true,"Jeder gewinnt? Das gibt es nicht"],["Folge uns und schick uns deine Handynummer per DM,",true,"Will deine Daten"],["Account erst seit gestern online,",true,"Ganz neuer Account – verdächtig"],["Gewinner werden in 10 Minuten gezogen!",true,"Zeitdruck"]],
       merke:"Große Firmen verlosen nicht über neue, fremde Accounts. Echte Accounts haben einen blauen Haken und viele alte Beiträge."}),

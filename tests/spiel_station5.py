@@ -21,7 +21,7 @@ async def main():
         await pg.fill('#hri','Mein!Hund7tanzt#Eis');await pg.click('#hrlos');await pg.wait_for_timeout(3500);await gel(0)
         for i,K in [(1,[0,1,0,0,1,0,0,1]),(15,[0,1,0,0,1,0,1])]:
             await geh(i)
-            for w in K: await pg.keyboard.press('ArrowRight' if w else 'ArrowLeft');await pg.wait_for_timeout(1300)
+            for w in K: await pg.keyboard.press('ArrowRight' if w else 'ArrowLeft');await pg.wait_for_timeout(800)
             await gel(i)
         await geh(3)
         st=await pg.evaluate("Object.fromEntries(['abc','Tiger7Mo','Tiger7Mond','Tiger7!Mond#Eis','hund12','Sonne7!','Blau#Hund7','TigerMond7!'].map(k=>[k,pwStufe(knackzeit(k)[0])]))")
@@ -46,9 +46,8 @@ async def main():
             await geh(i)
             for s in range(n):
                 if s==0: await pg.click('.hc-a[data-i="1"]');await pg.wait_for_timeout(400)
-                await pg.click('.hc-a[data-i="0"]');await pg.wait_for_timeout(1800)
-                if s==0: await pg.screenshot(path=f'/tmp/x{i}.png')
-                await pg.wait_for_timeout(1700)
+                await pg.click('.hc-a[data-i="0"]');await pg.wait_for_timeout(1900)
+                await pg.click('.hc-weiter',force=True);await pg.wait_for_timeout(300)
             await gel(i)
         await geh(12)
         for d in ["kopf","zettel","handy","etui"]: await pg.click(f'.wz-d[data-id="{d}"]');await pg.wait_for_timeout(400)
