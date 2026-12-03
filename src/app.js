@@ -1067,8 +1067,10 @@ function lehrerZeigen(){
       ${mit.map(k=>{const t=tierInfo(k.tier),sp=d.staende[k.id].spielplatz.spiele;let ms=0;
         return`<tr><td class="t">${esc(namen[k.id]||`${t.emoji} ${t.name}`)}</td>${SP.map(x=>{const g=sp[x.id];if(!g)return`<td class="muted c">·</td>`;ms+=g.ms||0;return`<td class="c">${g.n}×${g.best!=null?` <span class="muted">★ ${g.best}</span>`:""}</td>`}).join("")}<td class="c">${Math.round(ms/60000)}</td></tr>`}).join("")}
       </tbody></table></div></details>`})()}
+  ${statistikBlock(kl)}
   <div class="row noprint">
     <button class="btn ghost" id="druck" ${kinder.length?"":"disabled"}>Kärtchen ${esc(kl)} als PDF</button>
+    <button class="btn ghost" id="berichte" ${kinder.length?"":"disabled"}>Lernberichte ${esc(kl)} drucken</button>
     <button class="btn" id="notfall">Notfall-Datei: alle Noten speichern</button>
     <button class="btn ghost" id="sichern">Namensliste sichern</button><label class="btn ghost">Namensliste laden<input type="file" id="laden" accept=".json" hidden></label>
   </div>
@@ -1089,6 +1091,8 @@ function lehrerZeigen(){
     if(a==="freigeben")return lAktion(()=>db.lAbmeldenKind(id));
     if(a==="mehr")return lMehr(d.kinder.find(k=>k.id===id))});
   $("#druck").onclick=()=>kaertchenPdf(kl,kinder);
+  $("#berichte").onclick=()=>lernbericht(kinder);
+  statistikAktiv(kl);
   document.querySelectorAll(".grw").forEach(s=>s.onchange=()=>lAktion(()=>db.lKindGruppe(s.dataset.id,parseInt(s.value)||null)));
   $("#notfall").onclick=()=>notfallLaden(false);
   $("#zuteilen").onclick=async()=>{const liste=[...new Set($("#kliste").value.split("\n").map(x=>x.trim()).filter(Boolean))];
@@ -1114,11 +1118,67 @@ function lehrerZeigen(){
     namen={...namen,...(j.namen||{})};namenMerken();if(j.listen){listen={...listen,...j.listen};namenMerken()}toast("Namensliste geladen");lehrerZeigen()}catch(err){toast("Das ist keine Namensliste")}};
 }
 
+/* ---------- Statistik je Teil: Welche Aufgabe ist zu schwer oder unklar? ---------- */
+let statStation=null,statAlle=false;
+function statistikDaten(kl,stid){const d=lDaten,st=STATIONEN.find(x=>x.id===stid);if(!st)return null;
+  const kinder=d.kinder.filter(k=>statAlle||k.klasse===kl);
+  const teile=st.schritte.map((sch,i)=>({i,titel:sch.titel,max:sch.punkte||0,da:0,geloest:0,pSum:0,fSum:0,skip:0}));
+  let mit=0;
+  kinder.forEach(k=>{const p=(d.staende[k.id]||{})[stid];if(!p)return;mit++;
+    teile.forEach(t=>{const pk=p.punkte||{},f=(p.fehler||{})[t.i]||0;
+      if(t.i in pk||f||(p.schritt||0)>=t.i){t.da++;t.fSum+=f}
+      if(t.i in pk){t.geloest++;t.pSum+=t.max?pk[t.i]/t.max:1}
+      if((p.skip||{})[t.i])t.skip++})});
+  return{st,mit,teile}}
+function statistikBlock(kl){const P=PFAD();if(!lDaten?.kinder?.length)return"";
+  if(!statStation||!P.some(s=>s.id===statStation)){const z=stationenStand(kl),akt=z.find(x=>x.auto)||z.filter(x=>!x.spaeter).pop();statStation=akt?.st?.id||P[0].id}
+  const r=statistikDaten(kl,statStation);if(!r)return"";
+  const zeilen=r.teile.map(t=>{const pz=t.geloest?Math.round(t.pSum/t.geloest*100):null,fd=t.da?t.fSum/t.da:0;
+    const schwer=t.da>=3&&(fd>=2||(pz!=null&&pz<60)||t.skip>=Math.max(2,t.da/4));
+    return`<tr class="${schwer?"auff":""}"><td class="c">${t.i+1}</td><td>${esc(t.titel)}</td><td class="c">${t.da}</td><td class="c">${t.geloest}</td>
+      <td class="c">${pz==null?"–":pz+" %"}</td><td class="c">${t.da?fd.toFixed(1).replace(".",","):"–"}</td><td class="c">${t.skip||""}</td><td>${schwer?"<b>schwer oder unklar?</b>":""}</td></tr>`}).join("");
+  return`<details class="block noprint" id="statbox" ${lsGet("if5-statoffen")?"open":""}><summary><b>Statistik je Teil</b> <span class="muted small">– welche Aufgaben sind zu schwer oder unklar?</span></summary>
+    <div class="row" style="margin:10px 0"><select id="statst">${P.map((s,i)=>`<option value="${s.id}" ${s.id===statStation?"selected":""}>${i+1}. ${esc(s.titel)}</option>`).join("")}</select>
+      <label class="small"><input type="checkbox" id="statalle" ${statAlle?"checked":""}> alle Klassen</label><span class="muted small">${r.mit} Kinder mit Stand</span></div>
+    ${r.mit?`<div style="overflow-x:auto"><table class="liste"><thead><tr><th class="c">Teil</th><th>Aufgabe</th><th class="c" title="Kinder, die bis hierhin gekommen sind">erreicht</th><th class="c">gelöst</th><th class="c" title="Durchschnitt der Punkte bei denen, die gelöst haben">Ø Punkte</th><th class="c">Ø Fehlversuche</th><th class="c">übersprungen</th><th></th></tr></thead><tbody>${zeilen}</tbody></table></div>
+      <p class="muted small" style="margin:8px 0 0">Markiert, wenn mindestens 3 Kinder dort waren und im Schnitt 2 oder mehr Fehlversuche hatten, unter 60 % der Punkte bekamen oder viele übersprungen haben.</p>`
+      :`<p class="muted" style="margin:0">In dieser Station hat noch niemand gearbeitet.</p>`}</details>`}
+function statistikAktiv(kl){const b=$("#statbox");if(!b)return;b.ontoggle=()=>lsSet("if5-statoffen",b.open);
+  $("#statst").onchange=e=>{statStation=e.target.value;lehrerZeigen()};$("#statalle").onchange=e=>{statAlle=e.target.checked;lehrerZeigen()}}
+
+/* ---------- Lernbericht je Kind (Druckansicht → als PDF speichern) ---------- */
+function lernbericht(liste){const d=lDaten,P=PFAD(),heute=new Date().toLocaleDateString("de-DE");
+  const seite=k=>{const t=tierInfo(k.tier),s=d.staende[k.id]||{},name=namen[k.id]||`${t.emoji} ${t.name}`;
+    const zeilen=P.map((st,i)=>{const p=s[st.id];if(!p)return`<tr class="leer"><td>${i+1}</td><td>${esc(st.titel)}</td><td colspan="5">noch nicht bearbeitet</td></tr>`;
+      const b=bewertung(st,p),f=Object.values(p.fehler||{}).reduce((a,x)=>a+x,0),min=Math.round((p.aktiv||0)/60000);
+      return`<tr><td>${i+1}</td><td>${esc(st.titel)}</td><td>${unfertig(p)?`bis Teil ${(p.schritt||0)+1} von ${st.schritte.length}`:"fertig"}</td><td class="c">${b.pz} %</td><td class="c"><b>${b.z||"–"}</b> ${b.note}${b.stern?" ⭐":""}${b.lehrer?" (L)":""}</td><td class="c">${f}</td><td class="c">${min}</td></tr>`}).join("");
+    const fertig=P.filter(st=>s[st.id]&&!unfertig(s[st.id]));
+    const gut=fertig.filter(st=>bewertung(st,s[st.id]).z==="+").map(st=>st.titel);
+    const schwer=[];P.forEach(st=>{const p=s[st.id];if(!p)return;Object.entries(p.fehler||{}).forEach(([i,f])=>{if(f>=3&&st.schritte[i])schwer.push(`${st.titel}: „${st.schritte[i].titel}“`)})});
+    const lk=(s.lernzeit||{}).karten||{},lz=Object.keys(lk).filter(n=>lk[n].am).sort();
+    return`<section class="lb-seite"><header><div><h1>Lernbericht Informatik</h1><p>${esc(name)} · Klasse ${esc(k.klasse)} · Tier: ${t.emoji} ${esc(t.name)}</p></div><p class="lb-datum">Stand: ${heute}</p></header>
+      <div class="lb-kacheln"><div><b>${fertig.length}</b> von ${P.length}<br>Stationen fertig</div><div><b>${P.reduce((a,st)=>a+summe(s[st.id]),0)}</b><br>Punkte gesamt</div><div><b>${Math.round(P.reduce((a,st)=>a+(s[st.id]?.aktiv||0),0)/60000)}</b><br>Minuten gearbeitet</div><div><b>${lz.length}</b><br>Lernzeit-Karten</div></div>
+      <table><thead><tr><th>Nr.</th><th>Station</th><th>Stand</th><th class="c">Punkte</th><th class="c">Bewertung</th><th class="c">Fehlversuche</th><th class="c">Minuten</th></tr></thead><tbody>${zeilen}</tbody></table>
+      <div class="lb-text">${gut.length?`<p><b>Besonders gut:</b> ${gut.map(esc).join(", ")}</p>`:""}${schwer.length?`<p><b>Hier gab es Schwierigkeiten:</b> ${schwer.slice(0,6).map(esc).join("; ")}</p>`:""}
+        <p><b>Bemerkung der Lehrkraft:</b></p><div class="lb-linien"></div></div>
+      <footer>Bewertung: + / o / − nach Punkten im Verhältnis zur bearbeiteten Menge. ⭐ = Mühe-Stern, (L) = von der Lehrkraft festgelegt.</footer></section>`};
+  const w=window.open("","_blank");if(!w)return toast("Bitte Pop-ups für diese Seite erlauben.");
+  w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Lernberichte</title><style>
+    body{font:13px/1.45 system-ui,sans-serif;color:#1f2340;margin:0}.lb-seite{padding:18mm 16mm;page-break-after:always;box-sizing:border-box;max-width:210mm;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #f2643b;padding-bottom:8px;margin-bottom:12px}h1{font-size:22px;margin:0}header p{margin:2px 0 0}.lb-datum{color:#6b6880}
+    .lb-kacheln{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.lb-kacheln div{background:#f6f3ff;border-radius:10px;padding:8px;text-align:center;font-size:12px}.lb-kacheln b{font-size:20px}
+    table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e3e7ef;padding:4px 6px;text-align:left}th{background:#f1f3f8;font-size:12px}.c{text-align:center}tr.leer td{color:#9aa0b4}
+    .lb-text{margin-top:12px}.lb-linien{height:70px;background:repeating-linear-gradient(transparent 0 22px,#c9ceda 22px 23px)}footer{margin-top:12px;font-size:11px;color:#6b6880}
+    @media print{.knopf{display:none}}.knopf{position:fixed;right:16px;top:16px;padding:10px 16px;border:0;border-radius:10px;background:#f2643b;color:#fff;font:600 14px system-ui;cursor:pointer}
+    </style></head><body><button class="knopf" onclick="print()">Drucken / als PDF speichern</button>${liste.map(seite).join("")}</body></html>`);
+  w.document.close()}
+
 async function lAktion(f){try{await f();await lehrerLaden()}catch(e){toast("Hat nicht geklappt: "+(e.message||e))}}
 
 function lMehr(k){
   const t=tierInfo(k.tier);
-  const wahl=prompt(`${t.emoji} ${t.name}${namen[k.id]?" ("+namen[k.id]+")":""}\n\n1 = Stand einer Station löschen\n2 = Tier ganz löschen`);
+  const wahl=prompt(`${t.emoji} ${t.name}${namen[k.id]?" ("+namen[k.id]+")":""}\n\n1 = Stand einer Station löschen\n2 = Tier ganz löschen\n3 = Lernbericht drucken`);
+  if(wahl==="3")return lernbericht([k]);
   if(wahl==="1"){const P=PFAD(),st=P[parseInt(prompt(P.map((s,i)=>`${i+1} = ${s.titel}`).join("\n")),10)-1];
     if(st&&confirm(`Stand „${st.titel}“ von ${t.name} löschen?`))lAktion(()=>db.lStandLoeschen(k.id,st.id))}
   else if(wahl==="2"){if(confirm(`${t.name} mit allen Punkten löschen?`)){delete namen[k.id];namenMerken();lAktion(()=>db.lKindLoeschen(k.id))}}
