@@ -105,7 +105,7 @@ const wertMax=(st,prog)=>{const m=prog?.fertig&&prog.erg?.max?prog.erg.max:maxPu
 const prozent=(st,prog)=>{const m=wertMax(st,prog);return m?Math.min(100,Math.round(summe(prog)/m*100)):100};
 const ABZEICHEN={"+":"🥇","o":"🥈","−":"🥉"};
 const heuteTag=()=>new Date().toDateString(),tagVon=ms=>new Date(ms).toDateString();
-const PFAD=()=>STATIONEN.filter(s=>!s.spiel),SPIELE=()=>STATIONEN.filter(s=>s.spiel);
+const PFAD=()=>STATIONEN.filter(s=>!s.spiel),SPIELE=()=>STATIONEN.filter(s=>s.spiel&&!s.warm);
 const sterne=()=>PFAD().reduce((a,s)=>a+summe(meineStaende()[s.id]),0);
 const rang=n=>{let r=RAENGE[0];for(const x of RAENGE)if(n>=x[0])r=x;return r};
 const naechsterRang=n=>RAENGE.find(x=>x[0]>n);
@@ -515,6 +515,8 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
   if(r.fehler==="netz")nochmal();else if(r.fehler==="vergeben"||r.fehler==="besetzt")setTimeout(nochmal,2500);
 }
 
+/* Aufwärmen: kleines Spiel zu Stundenbeginn, immer offen, ohne Note */
+const aufwaermKarte=()=>{const r=spielRekord("aufwaermen");return STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="aufwaerm-karte" data-sp="aufwaermen"><span class="aw-flamme">🔥</span><span><b>Aufwärmen</b><small>90 Sekunden Blitz-Fragen${r!=null?` · Rekord ⭐ ${r}`:""}</small></span><em>Los ›</em></button>`:""};
 function seiteStart(){
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
   const n=sterne(),[,,rName]=rang(n),nr=naechsterRang(n);
@@ -544,6 +546,7 @@ function seiteStart(){
   $("#app").innerHTML=kopf()+`
   ${VS?`<div class="plate"><h1>Alle Stationen ansehen</h1><p>So sehen die Kinder ihren Lernpfad. In der Vorschau ist alles offen, und du kannst jeden Teil frei anklicken. Nichts wird gespeichert.</p><button class="btn ghost" id="vreset">Vorschau zurücksetzen</button></div>`
     :`<div class="gruss"><span>Hallo <b>${ich()}</b></span><span><b>${n}</b> Punkte, <b>${fertig}</b> von ${pfad.length} Stationen, Rang <b>${rName}</b></span></div>`}
+  ${aufwaermKarte()}
   ${heute}
   ${nachholBox}
   ${VS?"":spielplatz}
