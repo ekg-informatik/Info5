@@ -1216,3 +1216,6 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .os-schirm.blitzweiss::after{content:"";position:absolute;inset:0;background:#fff;z-index:9;animation:mb-blitz .3s ease-out forwards}
 @keyframes mb-blitz{to{opacity:0}}
 @media (max-width:640px){.fj,.fc,.kb6{flex-direction:column}.fj-liste{width:auto}.mm6-gitter{grid-template-columns:repeat(3,96px)}}
+/* Leichter Modus */
+.fj-st.hinweis{animation:fj-hinweis 1.2s ease-in-out 3;background:#fff4c2}
+@keyframes fj-hinweis{50%{box-shadow:0 0 0 4px #ffd54a}}

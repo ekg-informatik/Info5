@@ -41,7 +41,8 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
 }}}
 
 /* ===== 2. Daumen-Check: Passwort-Karte → 👎 schwach oder 👍 stark (auch mit ← →) ===== */
-function daumenCheck({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function daumenCheck({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const karten=weniger(KARTEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
   const fertig=()=>d.i>=karten.length;
   const zeichne=()=>{const k=karten[d.i];
@@ -121,7 +122,8 @@ function kontoLabor({titel,punkte=15,merke,auftrag,app=["PixelPlay","🎮","#7a5
 /* ===== 5. Satz-Trick-Maschine: Wörter antippen → erster Buchstabe fliegt ins Passwort ===== */
 const pwStuecke=s=>s.match(/[\p{L}]+|\d+|[^\s\p{L}\d]/gu);
 const pwAusSatz=s=>pwStuecke(s).map(w=>/^\d+$/.test(w)||!/\p{L}/u.test(w)?w:w[0]).join("");
-function satzMaschine({titel,punkte=10,merke,auftrag,saetze,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function satzMaschine({titel,punkte=10,merke,auftrag,saetze:SAETZE_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const saetze=weniger(SAETZE_,.5,1);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;d.p=d.p||0;
   const fertig=()=>d.s>=saetze.length;
   const zeichne=()=>{const st=fertig()?[]:pwStuecke(saetze[d.s]),pw=fertig()?"":pwAusSatz(saetze[d.s]);
@@ -143,7 +145,8 @@ function satzMaschine({titel,punkte=10,merke,auftrag,saetze,art="Passwort"}){ret
 }}}
 
 /* ===== 6. Satz-Trick tippen: Satz auf dem Zettel → im Anmelde-Fenster als Passwort eintippen ===== */
-function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe=false,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe:HILFE_=false,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const hilfe=HILFE_||leicht();
   const d=ctx.daten.lp||(ctx.daten.lp={}),pw=pwAusSatz(satz);
   const zettel=hilfe?pwStuecke(satz).map(w=>/^\d+$/.test(w)||!/\p{L}/u.test(w)?`<b>${esc(w)}</b>`:`<b>${esc(w[0])}</b>${esc(w.slice(1))}`).join(" ").replace(/ (<b>[^\p{L}\d]<\/b>)/gu,"$1"):esc(satz);
   el.innerHTML=laptop(`<div class="kb-feld st5"><div class="st5-zettel">${zettel}</div>
@@ -183,7 +186,8 @@ function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwo
 }}}
 
 /* ===== 8. Handy-Chat: Nachricht kommt, Antwort-Blase antippen ===== */
-function handyChat({titel,punkte=15,merke,auftrag,szenen,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const szenen=weniger(SZENEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;let warte=false;
   const fertig=()=>d.s>=szenen.length;
   const zeichne=()=>{const s=szenen[d.s]||{};
@@ -281,7 +285,8 @@ function passwortAendern({titel,punkte=10,merke,auftrag,alt="Blau#Hund7",art="Pa
 }}}
 
 /* ===== 12. Passwort-Duell: Welches hält länger? Dann greift der Roboter beide an ===== */
-function pwDuell({titel,punkte=10,merke,auftrag,paare,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function pwDuell({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const paare=weniger(PAARE_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=paare.length,paar=r=>r%2?[...paare[r]]:[...paare[r]].reverse();
   const zeichne=()=>{const p=fertig()?[]:paar(d.r);

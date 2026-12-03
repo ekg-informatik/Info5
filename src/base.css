@@ -986,3 +986,4 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .gr-pille:disabled{opacity:.5}
 .st-zeile.jetzt .st-t b{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.gr-pille,.gr-pille i{transition:none}}
+.link.lm{opacity:.3;filter:grayscale(1)}.link.lm.an{opacity:1;filter:none}.nw{white-space:nowrap}

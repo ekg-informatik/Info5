@@ -1006,6 +1006,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .gr-pille:disabled{opacity:.5}
 .st-zeile.jetzt .st-t b{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.gr-pille,.gr-pille i{transition:none}}
+.link.lm{opacity:.3;filter:grayscale(1)}.link.lm.an{opacity:1;filter:none}.nw{white-space:nowrap}
 /* Bausteine der Stationen */
 .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start;margin-top:8px}
 .px{display:grid;gap:2px;background:var(--line);border:2px solid var(--line);border-radius:10px;overflow:hidden;width:100%;max-width:340px;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2224,6 +2225,9 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .os-schirm.blitzweiss::after{content:"";position:absolute;inset:0;background:#fff;z-index:9;animation:mb-blitz .3s ease-out forwards}
 @keyframes mb-blitz{to{opacity:0}}
 @media (max-width:640px){.fj,.fc,.kb6{flex-direction:column}.fj-liste{width:auto}.mm6-gitter{grid-template-columns:repeat(3,96px)}}
+/* Leichter Modus */
+.fj-st.hinweis{animation:fj-hinweis 1.2s ease-in-out 3;background:#fff4c2}
+@keyframes fj-hinweis{50%{box-shadow:0 0 0 4px #ffd54a}}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2378,7 +2382,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="c18cca255b";
+const VERSION="a2b93bbca9";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -3627,7 +3631,7 @@ function lehrerZeigen(){
     return`<tr><td class="t"><span class="e">${t.emoji}</span>${esc(t.name)}</td>
       <td><input type="text" class="vn" data-id="${k.id}" value="${esc(namen[k.id]||"")}" placeholder="Wer ist das?" list="dl-${esc(kl)}"></td><td><select class="grw" data-id="${k.id}" title="${gv.erkannt?"Automatisch erkannt. Auswählen, um es festzulegen.":"Halbgruppe"}"><option value="">–</option><option value="1" ${gv.g===1?"selected":""}>1${gv.erkannt&&gv.g===1?" ?":""}</option><option value="2" ${gv.g===2?"selected":""}>2${gv.erkannt&&gv.g===2?" ?":""}</option></select></td><td>${status}</td>${zellen}
       <td class="small">${(()=>{const lk=(s.lernzeit||{}).karten||{},ab=Object.keys(lk).filter(n=>lk[n].am).sort();return ab.length?ab.map(n=>`<span class="lz-chip" title="abgegeben am ${new Date(lk[n].am).toLocaleDateString("de-DE")}">${n}</span>`).join(" "):`<span class="muted">–</span>`})()}</td>
-      <td><button class="link" data-a="mehr" data-id="${k.id}" aria-label="Mehr">⋯</button></td></tr>`};
+      <td class="nw"><button class="link lm${s.profil?.leicht?" an":""}" data-a="leicht" data-id="${k.id}" title="${s.profil?.leicht?"Leichter Modus ist AN (weniger Runden, mehr Zeit, mehr Hilfe). Klicken zum Ausschalten.":"Leichter Modus einschalten – das Kind merkt davon nichts"}">🌱</button> <button class="link" data-a="mehr" data-id="${k.id}" aria-label="Mehr">⋯</button></td></tr>`};
   $("#lb").innerHTML=`
   <div class="tabs noprint">${KLASSEN.map(k=>`<button class="${k===kl?"an":""}" data-kl="${esc(k)}">${esc(k)} <span class="muted small">${d.kinder.filter(x=>x.klasse===k).length}</span></button>`).join("")}<button class="btn-rand" id="kneu"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Neue Klasse</button></div>
   <div class="block frei-box ${offen?"offen":""}">
@@ -3691,7 +3695,8 @@ function lehrerZeigen(){
   document.querySelectorAll(".vn").forEach(i=>{i.oninput=()=>{const v=i.value.trim();if(v)namen[i.dataset.id]=v;else delete namen[i.dataset.id];namenMerken()};i.onchange=()=>lehrerZeigen()});
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=b.dataset.id,a=b.dataset.a;
     if(a==="freigeben")return lAktion(()=>db.lAbmeldenKind(id));
-    if(a==="mehr")return lMehr(d.kinder.find(k=>k.id===id))});
+    if(a==="mehr")return lMehr(d.kinder.find(k=>k.id===id));
+    if(a==="leicht"){const an=!(d.staende[id]?.profil?.leicht);return lAktion(async()=>{await db.lProg(id,"profil",p=>{p.leicht=an});toast(an?"🌱 Leichter Modus an – gilt ab der nächsten Anmeldung des Kindes.":"Leichter Modus aus.")})}});
   $("#druck").onclick=()=>kaertchenPdf(kl,kinder);
   $("#berichte").onclick=()=>lernbericht(kinder);
   statistikAktiv(kl);
@@ -3758,7 +3763,7 @@ function lernbericht(liste){const d=lDaten,P=PFAD(),heute=new Date().toLocaleDat
     const gut=fertig.filter(st=>bewertung(st,s[st.id]).z==="+").map(st=>st.titel);
     const schwer=[];P.forEach(st=>{const p=s[st.id];if(!p)return;Object.entries(p.fehler||{}).forEach(([i,f])=>{if(f>=3&&st.schritte[i])schwer.push(`${st.titel}: „${st.schritte[i].titel}“`)})});
     const lk=(s.lernzeit||{}).karten||{},lz=Object.keys(lk).filter(n=>lk[n].am).sort();
-    return`<section class="lb-seite"><header><div><h1>Lernbericht Informatik</h1><p>${esc(name)} · Klasse ${esc(k.klasse)} · Tier: ${t.emoji} ${esc(t.name)}</p></div><p class="lb-datum">Stand: ${heute}</p></header>
+    return`<section class="lb-seite"><header><div><h1>Lernbericht Informatik</h1><p>${esc(name)} · Klasse ${esc(k.klasse)} · Tier: ${t.emoji} ${esc(t.name)}${s.profil?.leicht?" · 🌱 leichter Modus":""}</p></div><p class="lb-datum">Stand: ${heute}</p></header>
       <div class="lb-kacheln"><div><b>${fertig.length}</b> von ${P.length}<br>Stationen fertig</div><div><b>${P.reduce((a,st)=>a+summe(s[st.id]),0)}</b><br>Punkte gesamt</div><div><b>${Math.round(P.reduce((a,st)=>a+(s[st.id]?.aktiv||0),0)/60000)}</b><br>Minuten gearbeitet</div><div><b>${lz.length}</b><br>Lernzeit-Karten</div></div>
       <table><thead><tr><th>Nr.</th><th>Station</th><th>Stand</th><th class="c">Punkte</th><th class="c">Bewertung</th><th class="c">Fehlversuche</th><th class="c">Minuten</th></tr></thead><tbody>${zeilen}</tbody></table>
       <div class="lb-text">${gut.length?`<p><b>Besonders gut:</b> ${gut.map(esc).join(", ")}</p>`:""}${schwer.length?`<p><b>Hier gab es Schwierigkeiten:</b> ${schwer.slice(0,6).map(esc).join("; ")}</p>`:""}
@@ -5595,6 +5600,10 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
    wortSpiel (Zug, Namensschilder, Tresor), chatTippen (Nachrichten mit Antwort), blitzWort (Wort merken), nachtTippen (blind mit Taschenlampe),
    sonderTasten (Rücktaste und Enter), tempoRennen (gegen Schnecke und eigene Bestzeit).
    Finger-Farben: kleiner Finger rosa, Ring orange, Mittel gelb, Zeige grün, Daumen lila – links und rechts gleich. */
+/* Leichter Modus: von der Lehrkraft pro Kind eingeschaltet (Stand „profil“), das Kind merkt davon nichts.
+   Weniger Runden, mehr Zeit, mehr Hilfe – die Punkte bleiben gleich. In der Vorschau: localStorage if5-vs-leicht. */
+const leicht=()=>{try{return!!(meineStaende().profil?.leicht)||(VS&&!!lsGet("if5-vs-leicht"))}catch(e){return false}};
+const weniger=(a,anteil=.6,min=2)=>leicht()?a.slice(0,Math.max(min,Math.ceil(a.length*anteil))):a;
 const TF_FARBE=["#ff9fb8","#ffbf7a","#ffe07a","#8fe0a8","#8fe0a8","#ffe07a","#ffbf7a","#ff9fb8","#c3a6ff"];
 const TF_NAME=[...FINGER_NAME,"Daumen"];
 const TF_SHIFT={"!":"1","?":"ß",":":".",";":",","\"":"2"};   // Zeichen, die man mit ⇧ + Taste bekommt
@@ -5666,13 +5675,14 @@ const AR_SKIN={
     bild:f=>`<svg viewBox="0 0 60 76"><path d="M30 3 C38 18 54 34 54 50 A24 24 0 0 1 6 50 C6 34 22 18 30 3Z" fill="#8fd0ff" stroke="#1f2340" stroke-width="2.5"/><path d="M16 46 Q16 36 24 30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/></svg>`},
   fisch:{ico:"🐟",leiste:"Fische angeln",jubel:["Hab dich!","Gefangen!","Zack!"],nein:k=>"Kein Fisch fängt mit "+k+" an!",
     bild:f=>`<svg viewBox="0 0 150 64"><path d="M26 32 L4 12 Q2 32 4 52Z" fill="${f}" stroke="#1f2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 10 Q76 -2 96 8" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><ellipse cx="80" cy="34" rx="58" ry="26" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><circle cx="122" cy="27" r="6" fill="#fff" stroke="#1f2340" stroke-width="2"/><circle cx="123.5" cy="27" r="2.6" fill="#1f2340"/><path d="M128 40 Q132 42 136 40" stroke="#1f2340" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`}};
-function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",dinge,ziel=20}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",dinge,ziel:ZIEL_=20}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
   const S=AR_SKIN[skin],W=dinge.some(x=>x.length>1),d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;d.f=d.f||0;
   el.innerHTML=laptop(`<div class="kb-feld ar ar-${skin}"><div class="ar-feld" id="arf">${skin==="regen"?'<div class="ar-wolken"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ar-boden"></div>':skin==="fisch"?'<div class="ar-wasser"><i></i><i></i><i></i></div><div class="ar-pflanze"></div>':""}
     <div class="ar-zahl" id="arz">${S.ico} <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div></div>${tfTastatur()}</div>`,{leiste:S.leiste});
   const F=el.querySelector("#arf"),fx=lpFx(el);let objs=[],lock=null,aus=false,raf=0,letzt=performance.now(),naechst=0,bahn=0;
   const BAHNEN=skin==="fisch"?3:4;
-  const w=()=>Math.min(1,d.n/ziel),dauer=()=>(W?13:7.5)-w()*(W?3.5:3),abstand=()=>(W?2800:1500)-w()*(W?600:550),maxN=W?2:3;
+  const w=()=>Math.min(1,d.n/ziel),dauer=()=>((W?13:7.5)-w()*(W?3.5:3))*(leicht()?1.4:1),abstand=()=>(W?2800:1500)-w()*(W?600:550),maxN=W?2:3;
   const leucht=()=>tfLeucht(el,lock?[lock.t[lock.i]]:objs.map(o=>o.t[0]));
   const setze=o=>{const B=F.clientWidth,H=F.clientHeight;let x,y;
     if(skin==="fisch"){x=-160+(B+160)*o.p;y=14+o.bahn*((H-80)/(BAHNEN-1))}
@@ -5708,7 +5718,8 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
 
 /* ===== 3. Maulwurf: Löcher liegen da, wo die Tasten sind. Maulwurf guckt raus → Taste drücken → Bonk! ===== */
 const MW_SVG=`<svg viewBox="0 0 60 64"><ellipse cx="30" cy="40" rx="25" ry="27" fill="#9a6a48" stroke="#1f2340" stroke-width="2.5"/><ellipse cx="30" cy="48" rx="15" ry="13" fill="#c8966f"/><circle cx="21" cy="31" r="3.4" fill="#1f2340"/><circle cx="39" cy="31" r="3.4" fill="#1f2340"/><circle cx="22" cy="30" r="1.1" fill="#fff"/><circle cx="40" cy="30" r="1.1" fill="#fff"/><ellipse cx="30" cy="40" rx="7" ry="5" fill="#ff8fa3" stroke="#1f2340" stroke-width="2"/><rect x="27" y="45" width="6" height="6" rx="1.5" fill="#fff" stroke="#1f2340" stroke-width="1.5"/><circle cx="13" cy="42" r="3.5" fill="#ff9fb8" opacity=".55"/><circle cx="47" cy="42" r="3.5" fill="#ff9fb8" opacity=".55"/></svg>`;
-function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel=20,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel:ZIEL_=20,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
   const B=[...buchstaben],d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;d.f=d.f||0;
   const reihen=TAST_REIHEN.map((r,ri)=>ri).filter(ri=>ri>0||B.some(c=>TAST_REIHEN[0].includes(c)));
   el.innerHTML=laptop(`<div class="kb-feld mw"><div class="ar-zahl" id="arz">🔨 <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div><div class="mw-brett">
@@ -5716,7 +5727,7 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel=20,art="Tippen"
       ?`<div class="mw-loch" data-c="${esc(c)}" style="--f:${TF_FARBE[FINGER[c]]}"><i class="mw-erde"></i><div class="mw-tief"><i class="mw-tier">${MW_SVG}</i></div><b>${c.toUpperCase()}</b></div>`
       :`<span class="mw-gras${c==="f"||c==="j"?" huegel":""}">${c==="ß"?"ß":c.toUpperCase()}</span>`).join("")}</div>`).join("")}</div></div>`,{leiste:"Maulwurf hauen"});
   const fx=lpFx(el);let aktiv=[],aus=false,tim=0,letzter="";
-  const zeit=()=>2300-Math.min(1,d.n/ziel)*1000;
+  const zeit=()=>2300-Math.min(1,d.n/ziel)*1000+(leicht()?900:0);
   const loch=c=>el.querySelector(`.mw-loch[data-c="${CSS.escape(c)}"]`);
   const runter=(a,wie)=>{aktiv=aktiv.filter(x=>x!==a);clearTimeout(a.t);const l=loch(a.c);l.classList.remove("oben");if(wie)l.classList.add(wie);setTimeout(()=>l.classList.remove(wie||"x"),500)};
   const hoch=()=>{if(aus)return;const frei=B.filter(c=>c!==letzter&&!aktiv.some(a=>a.c===c));const c=lpZuf(frei.length?frei:B);letzter=c;
@@ -5738,7 +5749,8 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel=20,art="Tippen"
 /* ===== 4. Wort-Spiele: ein Wort nach dem anderen – Zug (Wagen koppeln), Namensschilder, Tresor-Codes ===== */
 const ZG_LOK=`<svg viewBox="0 0 96 70"><rect x="8" y="26" width="58" height="28" rx="6" fill="#f2643b" stroke="#1f2340" stroke-width="2.5"/><rect x="50" y="8" width="34" height="46" rx="6" fill="#4a8fe6" stroke="#1f2340" stroke-width="2.5"/><rect x="57" y="15" width="20" height="14" rx="3" fill="#dff1ff" stroke="#1f2340" stroke-width="2"/><rect x="16" y="12" width="12" height="16" rx="2" fill="#1f2340"/><path d="M84 46 L94 54 L84 54Z" fill="#ffe07a" stroke="#1f2340" stroke-width="2"/><circle cx="24" cy="58" r="9" fill="#fff" stroke="#1f2340" stroke-width="2.5"/><circle cx="62" cy="58" r="9" fill="#fff" stroke="#1f2340" stroke-width="2.5"/><circle cx="24" cy="58" r="3" fill="#1f2340"/><circle cx="62" cy="58" r="3" fill="#1f2340"/></svg>`;
 const NM_KIND=["👧","👦","🧒","👩‍🦱","👦🏽","👧🏻"],NM_FARBE=["#ffd6e3","#d8ecff","#e3f6d8","#fff1c4","#ece2ff","#ffe1cc"];
-function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter:WOERTER_,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const woerter=weniger(WOERTER_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.w=d.w||0;d.p=d.p||0;d.f=d.f||0;let warte=false;
   const fertig=()=>d.w>=woerter.length;
   const buehne=(t,p,neu)=>{
@@ -5765,7 +5777,8 @@ function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter,art="Tippen
 }}}
 
 /* ===== 5. Chat: Nachricht abtippen → wird gesendet → Freund antwortet ===== */
-function chatTippen({titel,punkte=15,merke,auftrag,zeilen,antworten,freund=["Mia","👧"],start="",farbe="#19b48f",art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function chatTippen({titel,punkte=15,merke,auftrag,zeilen:ZEILEN_,antworten,freund=["Mia","👧"],start="",farbe="#19b48f",art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const zeilen=weniger(ZEILEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.z=d.z||0;d.p=d.p||0;d.f=d.f||0;let warte=false;
   const fertig=()=>d.z>=zeilen.length;
   const blasen=()=>{const b=[];if(start)b.push(["du",start]);for(let i=0;i<d.z;i++){b.push(["ich",zeilen[i]]);if(antworten[i])b.push(["du",antworten[i]])}
@@ -5788,7 +5801,9 @@ function chatTippen({titel,punkte=15,merke,auftrag,zeilen,antworten,freund=["Mia
 }}}
 
 /* ===== 6. Blitz-Wort: Wort kurz zeigen, dann aus dem Kopf tippen ===== */
-function blitzWort({titel,punkte=15,merke,auftrag,woerter,ms=1800,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function blitzWort({titel,punkte=15,merke,auftrag,woerter:WOERTER_,ms:MS_=1800,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ms=leicht()?Math.round(MS_*1.6):MS_;
+  const woerter=weniger(WOERTER_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.w=d.w||0;d.p=d.p||0;d.f=d.f||0;let zeigt=false,falsch=0,tim=0;
   const fertig=()=>d.w>=woerter.length;
   const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld bw"><div class="bw-karte" id="bwk"></div>${tfTastatur()}</div>`,{leiste:"Blitz-Wort",fort:[d.w,woerter.length]});
@@ -5810,7 +5825,8 @@ function blitzWort({titel,punkte=15,merke,auftrag,woerter,ms=1800,art="Tippen"})
 }}}
 
 /* ===== 7. Nacht-Tippen (blind): Licht aus, keine Tastatur, nur eine Taschenlampe auf dem Text ===== */
-function nachtTippen({titel,punkte=20,merke,auftrag,zeilen,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function nachtTippen({titel,punkte=20,merke,auftrag,zeilen:ZEILEN_,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const zeilen=weniger(ZEILEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.z=d.z||0;d.p=d.p||0;d.f=d.f||0;
   const fertig=()=>d.z>=zeilen.length;
   const zeichne=()=>{const t=zeilen[d.z]||"";
@@ -5925,7 +5941,8 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
 }}}
 
 /* ===== 2. Daumen-Check: Passwort-Karte → 👎 schwach oder 👍 stark (auch mit ← →) ===== */
-function daumenCheck({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function daumenCheck({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const karten=weniger(KARTEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
   const fertig=()=>d.i>=karten.length;
   const zeichne=()=>{const k=karten[d.i];
@@ -6005,7 +6022,8 @@ function kontoLabor({titel,punkte=15,merke,auftrag,app=["PixelPlay","🎮","#7a5
 /* ===== 5. Satz-Trick-Maschine: Wörter antippen → erster Buchstabe fliegt ins Passwort ===== */
 const pwStuecke=s=>s.match(/[\p{L}]+|\d+|[^\s\p{L}\d]/gu);
 const pwAusSatz=s=>pwStuecke(s).map(w=>/^\d+$/.test(w)||!/\p{L}/u.test(w)?w:w[0]).join("");
-function satzMaschine({titel,punkte=10,merke,auftrag,saetze,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function satzMaschine({titel,punkte=10,merke,auftrag,saetze:SAETZE_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const saetze=weniger(SAETZE_,.5,1);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;d.p=d.p||0;
   const fertig=()=>d.s>=saetze.length;
   const zeichne=()=>{const st=fertig()?[]:pwStuecke(saetze[d.s]),pw=fertig()?"":pwAusSatz(saetze[d.s]);
@@ -6027,7 +6045,8 @@ function satzMaschine({titel,punkte=10,merke,auftrag,saetze,art="Passwort"}){ret
 }}}
 
 /* ===== 6. Satz-Trick tippen: Satz auf dem Zettel → im Anmelde-Fenster als Passwort eintippen ===== */
-function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe=false,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe:HILFE_=false,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const hilfe=HILFE_||leicht();
   const d=ctx.daten.lp||(ctx.daten.lp={}),pw=pwAusSatz(satz);
   const zettel=hilfe?pwStuecke(satz).map(w=>/^\d+$/.test(w)||!/\p{L}/u.test(w)?`<b>${esc(w)}</b>`:`<b>${esc(w[0])}</b>${esc(w.slice(1))}`).join(" ").replace(/ (<b>[^\p{L}\d]<\/b>)/gu,"$1"):esc(satz);
   el.innerHTML=laptop(`<div class="kb-feld st5"><div class="st5-zettel">${zettel}</div>
@@ -6067,7 +6086,8 @@ function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwo
 }}}
 
 /* ===== 8. Handy-Chat: Nachricht kommt, Antwort-Blase antippen ===== */
-function handyChat({titel,punkte=15,merke,auftrag,szenen,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const szenen=weniger(SZENEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;let warte=false;
   const fertig=()=>d.s>=szenen.length;
   const zeichne=()=>{const s=szenen[d.s]||{};
@@ -6165,7 +6185,8 @@ function passwortAendern({titel,punkte=10,merke,auftrag,alt="Blau#Hund7",art="Pa
 }}}
 
 /* ===== 12. Passwort-Duell: Welches hält länger? Dann greift der Roboter beide an ===== */
-function pwDuell({titel,punkte=10,merke,auftrag,paare,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function pwDuell({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const paare=weniger(PAARE_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=paare.length,paar=r=>r%2?[...paare[r]]:[...paare[r]].reverse();
   const zeichne=()=>{const p=fertig()?[]:paar(d.r);
@@ -6272,7 +6293,8 @@ function zweiFaktor({titel,punkte=15,merke,auftrag,pw="Mond7!Eis#Bahn",art="Pass
 
 /* ===== 1. Trick-Stempel: Nachricht lesen, den passenden Trick-Stempel draufdrücken ===== */
 const FK_TRICKS=[["⏰","Zeitdruck","#ffb347"],["😱","Angst","#ff6b5e"],["🤑","Gier","#19b48f"],["🙈","Neugier","#7a5af5"],["🎭","Falscher Freund","#4a8fe6"]];
-function trickStempel({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(RUNDEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const [text,von,ico]=runden[d.r]||[];
@@ -6310,14 +6332,15 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
       if(teile[i][1]){d.an.push(i);ctx.speichern();s.classList.add("gefunden");fx.popAn(s,"🚩","#c23b2e",0,-16);
         el.querySelector("#fjz").textContent=`${d.an.length}/${ziel}`;const ul=el.querySelector(".fj-liste ul");ul.insertAdjacentHTML("beforeend",`<li class="neu">${teile[i][2]||""}</li>`);
         if(d.an.length>=ziel){setTimeout(()=>tfFertig(el,"Alles entlarvt! 🚩"),700);ctx.geschafft(punkte)}}
-      else{ctx.fehler();fx.nein(s,"Das ist normal");}})};
+      else{ctx.fehler();fx.nein(s,"Das ist normal");if(leicht()){const n=teile.findIndex((t,k)=>t[1]&&!d.an.includes(k)),h=el.querySelector(`.fj-st[data-i="${n}"]`);h?.classList.add("hinweis")}}})};
   zeichne();
   ctx.pruefer=()=>{if(d.an.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} verdächtigen Stellen.`);return false};
   ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
 /* ===== 3. Echt oder Fake: Benachrichtigung wischen 🚩 / ✅ ===== */
-function echtFake({titel,punkte=10,merke,auftrag,karten,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function echtFake({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const karten=weniger(KARTEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
   const fertig=()=>d.i>=karten.length;
   const zeichne=()=>{const [ico,von,text]=karten[d.i]||[];
@@ -6337,7 +6360,8 @@ function echtFake({titel,punkte=10,merke,auftrag,karten,art="Fake"}){return{tite
 }}}
 
 /* ===== 4. URL-Detektiv: in der Adresszeile die falsche Stelle anklicken – oder „Alles echt“ ===== */
-function urlDetektiv({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function urlDetektiv({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(RUNDEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const [url,von,bis,grund,logo]=runden[d.r]||[];
@@ -6358,7 +6382,8 @@ function urlDetektiv({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{t
 
 /* ===== 5. Pop-up-Alarm: Fenster mit ✕ schließen – nie auf den großen Knopf! ===== */
 const FK_POPS=[["⚠️ VIRUS GEFUNDEN!","Dein PC hat 37 Viren!","Jetzt reinigen"],["🎁 GEWONNEN!","Du bist der 1.000.000. Besucher!","Gewinn abholen"],["📱 iPhone gratis","Nur heute für dich!","Jetzt sichern"],["💎 10.000 Robux","Klick schnell!","Robux holen"],["🔊 Treiber fehlt","Video kann nicht starten.","Herunterladen"],["❤️ Jemand mag dich","Wer? Finde es heraus!","Anschauen"]];
-function popupAlarm({titel,punkte=15,merke,auftrag,ziel=10,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function popupAlarm({titel,punkte=15,merke,auftrag,ziel:ZIEL_=10,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
   const d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;let aus=false,tim=0,nr=0;
   el.innerHTML=laptop(`<div class="kb-feld pp"><div class="pp-feld" id="ppf"><div class="pp-seite">${lpFenster("Hausaufgaben-Hilfe","🌐",`<div class="pp-inhalt">📚 Mathe: 7 × 8 = ?<br>🧮 Tipp: Zähl in Achter-Schritten …</div>`,{cls:"auf pp-hinten",farbe:"#6b7390"})}</div>
     <div class="ar-zahl" id="ppz">✕ <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div></div></div>`,{leiste:"Pop-up-Alarm"});
@@ -6379,7 +6404,8 @@ function popupAlarm({titel,punkte=15,merke,auftrag,ziel=10,art="Fake"}){return{t
 }}}
 
 /* ===== 6. Fakten-Check: Meldung prüfen mit Werkzeugen (Wer schreibt? Berichten andere?), dann urteilen ===== */
-function faktenCheck({titel,punkte=15,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(RUNDEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let w1=false,w2=false,warte=false;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const r=runden[d.r]||{};w1=w2=false;
@@ -6401,7 +6427,8 @@ function faktenCheck({titel,punkte=15,merke,auftrag,runden,art="Fake"}){return{t
 }}}
 
 /* ===== 7. Memory: Wort und Bedeutung finden ===== */
-function memoryPaare({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function memoryPaare({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const paare=weniger(PAARE_,.8,3);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
   if(!d.mix){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;ctx.speichern()}
   const FARB=["#ff9fb8","#ffbf7a","#8fe0a8","#8fb8ff","#c3a6ff","#ffe07a"];let offen=[],sperr=false;

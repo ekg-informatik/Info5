@@ -5,6 +5,10 @@
    wortSpiel (Zug, Namensschilder, Tresor), chatTippen (Nachrichten mit Antwort), blitzWort (Wort merken), nachtTippen (blind mit Taschenlampe),
    sonderTasten (Rücktaste und Enter), tempoRennen (gegen Schnecke und eigene Bestzeit).
    Finger-Farben: kleiner Finger rosa, Ring orange, Mittel gelb, Zeige grün, Daumen lila – links und rechts gleich. */
+/* Leichter Modus: von der Lehrkraft pro Kind eingeschaltet (Stand „profil“), das Kind merkt davon nichts.
+   Weniger Runden, mehr Zeit, mehr Hilfe – die Punkte bleiben gleich. In der Vorschau: localStorage if5-vs-leicht. */
+const leicht=()=>{try{return!!(meineStaende().profil?.leicht)||(VS&&!!lsGet("if5-vs-leicht"))}catch(e){return false}};
+const weniger=(a,anteil=.6,min=2)=>leicht()?a.slice(0,Math.max(min,Math.ceil(a.length*anteil))):a;
 const TF_FARBE=["#ff9fb8","#ffbf7a","#ffe07a","#8fe0a8","#8fe0a8","#ffe07a","#ffbf7a","#ff9fb8","#c3a6ff"];
 const TF_NAME=[...FINGER_NAME,"Daumen"];
 const TF_SHIFT={"!":"1","?":"ß",":":".",";":",","\"":"2"};   // Zeichen, die man mit ⇧ + Taste bekommt
@@ -76,13 +80,14 @@ const AR_SKIN={
     bild:f=>`<svg viewBox="0 0 60 76"><path d="M30 3 C38 18 54 34 54 50 A24 24 0 0 1 6 50 C6 34 22 18 30 3Z" fill="#8fd0ff" stroke="#1f2340" stroke-width="2.5"/><path d="M16 46 Q16 36 24 30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/></svg>`},
   fisch:{ico:"🐟",leiste:"Fische angeln",jubel:["Hab dich!","Gefangen!","Zack!"],nein:k=>"Kein Fisch fängt mit "+k+" an!",
     bild:f=>`<svg viewBox="0 0 150 64"><path d="M26 32 L4 12 Q2 32 4 52Z" fill="${f}" stroke="#1f2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 10 Q76 -2 96 8" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><ellipse cx="80" cy="34" rx="58" ry="26" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><circle cx="122" cy="27" r="6" fill="#fff" stroke="#1f2340" stroke-width="2"/><circle cx="123.5" cy="27" r="2.6" fill="#1f2340"/><path d="M128 40 Q132 42 136 40" stroke="#1f2340" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`}};
-function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",dinge,ziel=20}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",dinge,ziel:ZIEL_=20}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
   const S=AR_SKIN[skin],W=dinge.some(x=>x.length>1),d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;d.f=d.f||0;
   el.innerHTML=laptop(`<div class="kb-feld ar ar-${skin}"><div class="ar-feld" id="arf">${skin==="regen"?'<div class="ar-wolken"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ar-boden"></div>':skin==="fisch"?'<div class="ar-wasser"><i></i><i></i><i></i></div><div class="ar-pflanze"></div>':""}
     <div class="ar-zahl" id="arz">${S.ico} <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div></div>${tfTastatur()}</div>`,{leiste:S.leiste});
   const F=el.querySelector("#arf"),fx=lpFx(el);let objs=[],lock=null,aus=false,raf=0,letzt=performance.now(),naechst=0,bahn=0;
   const BAHNEN=skin==="fisch"?3:4;
-  const w=()=>Math.min(1,d.n/ziel),dauer=()=>(W?13:7.5)-w()*(W?3.5:3),abstand=()=>(W?2800:1500)-w()*(W?600:550),maxN=W?2:3;
+  const w=()=>Math.min(1,d.n/ziel),dauer=()=>((W?13:7.5)-w()*(W?3.5:3))*(leicht()?1.4:1),abstand=()=>(W?2800:1500)-w()*(W?600:550),maxN=W?2:3;
   const leucht=()=>tfLeucht(el,lock?[lock.t[lock.i]]:objs.map(o=>o.t[0]));
   const setze=o=>{const B=F.clientWidth,H=F.clientHeight;let x,y;
     if(skin==="fisch"){x=-160+(B+160)*o.p;y=14+o.bahn*((H-80)/(BAHNEN-1))}
@@ -118,7 +123,8 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
 
 /* ===== 3. Maulwurf: Löcher liegen da, wo die Tasten sind. Maulwurf guckt raus → Taste drücken → Bonk! ===== */
 const MW_SVG=`<svg viewBox="0 0 60 64"><ellipse cx="30" cy="40" rx="25" ry="27" fill="#9a6a48" stroke="#1f2340" stroke-width="2.5"/><ellipse cx="30" cy="48" rx="15" ry="13" fill="#c8966f"/><circle cx="21" cy="31" r="3.4" fill="#1f2340"/><circle cx="39" cy="31" r="3.4" fill="#1f2340"/><circle cx="22" cy="30" r="1.1" fill="#fff"/><circle cx="40" cy="30" r="1.1" fill="#fff"/><ellipse cx="30" cy="40" rx="7" ry="5" fill="#ff8fa3" stroke="#1f2340" stroke-width="2"/><rect x="27" y="45" width="6" height="6" rx="1.5" fill="#fff" stroke="#1f2340" stroke-width="1.5"/><circle cx="13" cy="42" r="3.5" fill="#ff9fb8" opacity=".55"/><circle cx="47" cy="42" r="3.5" fill="#ff9fb8" opacity=".55"/></svg>`;
-function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel=20,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel:ZIEL_=20,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
   const B=[...buchstaben],d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;d.f=d.f||0;
   const reihen=TAST_REIHEN.map((r,ri)=>ri).filter(ri=>ri>0||B.some(c=>TAST_REIHEN[0].includes(c)));
   el.innerHTML=laptop(`<div class="kb-feld mw"><div class="ar-zahl" id="arz">🔨 <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div><div class="mw-brett">
@@ -126,7 +132,7 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel=20,art="Tippen"
       ?`<div class="mw-loch" data-c="${esc(c)}" style="--f:${TF_FARBE[FINGER[c]]}"><i class="mw-erde"></i><div class="mw-tief"><i class="mw-tier">${MW_SVG}</i></div><b>${c.toUpperCase()}</b></div>`
       :`<span class="mw-gras${c==="f"||c==="j"?" huegel":""}">${c==="ß"?"ß":c.toUpperCase()}</span>`).join("")}</div>`).join("")}</div></div>`,{leiste:"Maulwurf hauen"});
   const fx=lpFx(el);let aktiv=[],aus=false,tim=0,letzter="";
-  const zeit=()=>2300-Math.min(1,d.n/ziel)*1000;
+  const zeit=()=>2300-Math.min(1,d.n/ziel)*1000+(leicht()?900:0);
   const loch=c=>el.querySelector(`.mw-loch[data-c="${CSS.escape(c)}"]`);
   const runter=(a,wie)=>{aktiv=aktiv.filter(x=>x!==a);clearTimeout(a.t);const l=loch(a.c);l.classList.remove("oben");if(wie)l.classList.add(wie);setTimeout(()=>l.classList.remove(wie||"x"),500)};
   const hoch=()=>{if(aus)return;const frei=B.filter(c=>c!==letzter&&!aktiv.some(a=>a.c===c));const c=lpZuf(frei.length?frei:B);letzter=c;
@@ -148,7 +154,8 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel=20,art="Tippen"
 /* ===== 4. Wort-Spiele: ein Wort nach dem anderen – Zug (Wagen koppeln), Namensschilder, Tresor-Codes ===== */
 const ZG_LOK=`<svg viewBox="0 0 96 70"><rect x="8" y="26" width="58" height="28" rx="6" fill="#f2643b" stroke="#1f2340" stroke-width="2.5"/><rect x="50" y="8" width="34" height="46" rx="6" fill="#4a8fe6" stroke="#1f2340" stroke-width="2.5"/><rect x="57" y="15" width="20" height="14" rx="3" fill="#dff1ff" stroke="#1f2340" stroke-width="2"/><rect x="16" y="12" width="12" height="16" rx="2" fill="#1f2340"/><path d="M84 46 L94 54 L84 54Z" fill="#ffe07a" stroke="#1f2340" stroke-width="2"/><circle cx="24" cy="58" r="9" fill="#fff" stroke="#1f2340" stroke-width="2.5"/><circle cx="62" cy="58" r="9" fill="#fff" stroke="#1f2340" stroke-width="2.5"/><circle cx="24" cy="58" r="3" fill="#1f2340"/><circle cx="62" cy="58" r="3" fill="#1f2340"/></svg>`;
 const NM_KIND=["👧","👦","🧒","👩‍🦱","👦🏽","👧🏻"],NM_FARBE=["#ffd6e3","#d8ecff","#e3f6d8","#fff1c4","#ece2ff","#ffe1cc"];
-function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter:WOERTER_,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const woerter=weniger(WOERTER_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.w=d.w||0;d.p=d.p||0;d.f=d.f||0;let warte=false;
   const fertig=()=>d.w>=woerter.length;
   const buehne=(t,p,neu)=>{
@@ -175,7 +182,8 @@ function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter,art="Tippen
 }}}
 
 /* ===== 5. Chat: Nachricht abtippen → wird gesendet → Freund antwortet ===== */
-function chatTippen({titel,punkte=15,merke,auftrag,zeilen,antworten,freund=["Mia","👧"],start="",farbe="#19b48f",art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function chatTippen({titel,punkte=15,merke,auftrag,zeilen:ZEILEN_,antworten,freund=["Mia","👧"],start="",farbe="#19b48f",art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const zeilen=weniger(ZEILEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.z=d.z||0;d.p=d.p||0;d.f=d.f||0;let warte=false;
   const fertig=()=>d.z>=zeilen.length;
   const blasen=()=>{const b=[];if(start)b.push(["du",start]);for(let i=0;i<d.z;i++){b.push(["ich",zeilen[i]]);if(antworten[i])b.push(["du",antworten[i]])}
@@ -198,7 +206,9 @@ function chatTippen({titel,punkte=15,merke,auftrag,zeilen,antworten,freund=["Mia
 }}}
 
 /* ===== 6. Blitz-Wort: Wort kurz zeigen, dann aus dem Kopf tippen ===== */
-function blitzWort({titel,punkte=15,merke,auftrag,woerter,ms=1800,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function blitzWort({titel,punkte=15,merke,auftrag,woerter:WOERTER_,ms:MS_=1800,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ms=leicht()?Math.round(MS_*1.6):MS_;
+  const woerter=weniger(WOERTER_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.w=d.w||0;d.p=d.p||0;d.f=d.f||0;let zeigt=false,falsch=0,tim=0;
   const fertig=()=>d.w>=woerter.length;
   const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld bw"><div class="bw-karte" id="bwk"></div>${tfTastatur()}</div>`,{leiste:"Blitz-Wort",fort:[d.w,woerter.length]});
@@ -220,7 +230,8 @@ function blitzWort({titel,punkte=15,merke,auftrag,woerter,ms=1800,art="Tippen"})
 }}}
 
 /* ===== 7. Nacht-Tippen (blind): Licht aus, keine Tastatur, nur eine Taschenlampe auf dem Text ===== */
-function nachtTippen({titel,punkte=20,merke,auftrag,zeilen,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function nachtTippen({titel,punkte=20,merke,auftrag,zeilen:ZEILEN_,art="Tippen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const zeilen=weniger(ZEILEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.z=d.z||0;d.p=d.p||0;d.f=d.f||0;
   const fertig=()=>d.z>=zeilen.length;
   const zeichne=()=>{const t=zeilen[d.z]||"";

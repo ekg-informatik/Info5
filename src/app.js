@@ -1025,7 +1025,7 @@ function lehrerZeigen(){
     return`<tr><td class="t"><span class="e">${t.emoji}</span>${esc(t.name)}</td>
       <td><input type="text" class="vn" data-id="${k.id}" value="${esc(namen[k.id]||"")}" placeholder="Wer ist das?" list="dl-${esc(kl)}"></td><td><select class="grw" data-id="${k.id}" title="${gv.erkannt?"Automatisch erkannt. Auswählen, um es festzulegen.":"Halbgruppe"}"><option value="">–</option><option value="1" ${gv.g===1?"selected":""}>1${gv.erkannt&&gv.g===1?" ?":""}</option><option value="2" ${gv.g===2?"selected":""}>2${gv.erkannt&&gv.g===2?" ?":""}</option></select></td><td>${status}</td>${zellen}
       <td class="small">${(()=>{const lk=(s.lernzeit||{}).karten||{},ab=Object.keys(lk).filter(n=>lk[n].am).sort();return ab.length?ab.map(n=>`<span class="lz-chip" title="abgegeben am ${new Date(lk[n].am).toLocaleDateString("de-DE")}">${n}</span>`).join(" "):`<span class="muted">–</span>`})()}</td>
-      <td><button class="link" data-a="mehr" data-id="${k.id}" aria-label="Mehr">⋯</button></td></tr>`};
+      <td class="nw"><button class="link lm${s.profil?.leicht?" an":""}" data-a="leicht" data-id="${k.id}" title="${s.profil?.leicht?"Leichter Modus ist AN (weniger Runden, mehr Zeit, mehr Hilfe). Klicken zum Ausschalten.":"Leichter Modus einschalten – das Kind merkt davon nichts"}">🌱</button> <button class="link" data-a="mehr" data-id="${k.id}" aria-label="Mehr">⋯</button></td></tr>`};
   $("#lb").innerHTML=`
   <div class="tabs noprint">${KLASSEN.map(k=>`<button class="${k===kl?"an":""}" data-kl="${esc(k)}">${esc(k)} <span class="muted small">${d.kinder.filter(x=>x.klasse===k).length}</span></button>`).join("")}<button class="btn-rand" id="kneu"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Neue Klasse</button></div>
   <div class="block frei-box ${offen?"offen":""}">
@@ -1089,7 +1089,8 @@ function lehrerZeigen(){
   document.querySelectorAll(".vn").forEach(i=>{i.oninput=()=>{const v=i.value.trim();if(v)namen[i.dataset.id]=v;else delete namen[i.dataset.id];namenMerken()};i.onchange=()=>lehrerZeigen()});
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=b.dataset.id,a=b.dataset.a;
     if(a==="freigeben")return lAktion(()=>db.lAbmeldenKind(id));
-    if(a==="mehr")return lMehr(d.kinder.find(k=>k.id===id))});
+    if(a==="mehr")return lMehr(d.kinder.find(k=>k.id===id));
+    if(a==="leicht"){const an=!(d.staende[id]?.profil?.leicht);return lAktion(async()=>{await db.lProg(id,"profil",p=>{p.leicht=an});toast(an?"🌱 Leichter Modus an – gilt ab der nächsten Anmeldung des Kindes.":"Leichter Modus aus.")})}});
   $("#druck").onclick=()=>kaertchenPdf(kl,kinder);
   $("#berichte").onclick=()=>lernbericht(kinder);
   statistikAktiv(kl);
@@ -1156,7 +1157,7 @@ function lernbericht(liste){const d=lDaten,P=PFAD(),heute=new Date().toLocaleDat
     const gut=fertig.filter(st=>bewertung(st,s[st.id]).z==="+").map(st=>st.titel);
     const schwer=[];P.forEach(st=>{const p=s[st.id];if(!p)return;Object.entries(p.fehler||{}).forEach(([i,f])=>{if(f>=3&&st.schritte[i])schwer.push(`${st.titel}: „${st.schritte[i].titel}“`)})});
     const lk=(s.lernzeit||{}).karten||{},lz=Object.keys(lk).filter(n=>lk[n].am).sort();
-    return`<section class="lb-seite"><header><div><h1>Lernbericht Informatik</h1><p>${esc(name)} · Klasse ${esc(k.klasse)} · Tier: ${t.emoji} ${esc(t.name)}</p></div><p class="lb-datum">Stand: ${heute}</p></header>
+    return`<section class="lb-seite"><header><div><h1>Lernbericht Informatik</h1><p>${esc(name)} · Klasse ${esc(k.klasse)} · Tier: ${t.emoji} ${esc(t.name)}${s.profil?.leicht?" · 🌱 leichter Modus":""}</p></div><p class="lb-datum">Stand: ${heute}</p></header>
       <div class="lb-kacheln"><div><b>${fertig.length}</b> von ${P.length}<br>Stationen fertig</div><div><b>${P.reduce((a,st)=>a+summe(s[st.id]),0)}</b><br>Punkte gesamt</div><div><b>${Math.round(P.reduce((a,st)=>a+(s[st.id]?.aktiv||0),0)/60000)}</b><br>Minuten gearbeitet</div><div><b>${lz.length}</b><br>Lernzeit-Karten</div></div>
       <table><thead><tr><th>Nr.</th><th>Station</th><th>Stand</th><th class="c">Punkte</th><th class="c">Bewertung</th><th class="c">Fehlversuche</th><th class="c">Minuten</th></tr></thead><tbody>${zeilen}</tbody></table>
       <div class="lb-text">${gut.length?`<p><b>Besonders gut:</b> ${gut.map(esc).join(", ")}</p>`:""}${schwer.length?`<p><b>Hier gab es Schwierigkeiten:</b> ${schwer.slice(0,6).map(esc).join("; ")}</p>`:""}

@@ -4,7 +4,8 @@
 
 /* ===== 1. Trick-Stempel: Nachricht lesen, den passenden Trick-Stempel draufdrücken ===== */
 const FK_TRICKS=[["⏰","Zeitdruck","#ffb347"],["😱","Angst","#ff6b5e"],["🤑","Gier","#19b48f"],["🙈","Neugier","#7a5af5"],["🎭","Falscher Freund","#4a8fe6"]];
-function trickStempel({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(RUNDEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const [text,von,ico]=runden[d.r]||[];
@@ -42,14 +43,15 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
       if(teile[i][1]){d.an.push(i);ctx.speichern();s.classList.add("gefunden");fx.popAn(s,"🚩","#c23b2e",0,-16);
         el.querySelector("#fjz").textContent=`${d.an.length}/${ziel}`;const ul=el.querySelector(".fj-liste ul");ul.insertAdjacentHTML("beforeend",`<li class="neu">${teile[i][2]||""}</li>`);
         if(d.an.length>=ziel){setTimeout(()=>tfFertig(el,"Alles entlarvt! 🚩"),700);ctx.geschafft(punkte)}}
-      else{ctx.fehler();fx.nein(s,"Das ist normal");}})};
+      else{ctx.fehler();fx.nein(s,"Das ist normal");if(leicht()){const n=teile.findIndex((t,k)=>t[1]&&!d.an.includes(k)),h=el.querySelector(`.fj-st[data-i="${n}"]`);h?.classList.add("hinweis")}}})};
   zeichne();
   ctx.pruefer=()=>{if(d.an.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} verdächtigen Stellen.`);return false};
   ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
 /* ===== 3. Echt oder Fake: Benachrichtigung wischen 🚩 / ✅ ===== */
-function echtFake({titel,punkte=10,merke,auftrag,karten,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function echtFake({titel,punkte=10,merke,auftrag,karten:KARTEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const karten=weniger(KARTEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
   const fertig=()=>d.i>=karten.length;
   const zeichne=()=>{const [ico,von,text]=karten[d.i]||[];
@@ -69,7 +71,8 @@ function echtFake({titel,punkte=10,merke,auftrag,karten,art="Fake"}){return{tite
 }}}
 
 /* ===== 4. URL-Detektiv: in der Adresszeile die falsche Stelle anklicken – oder „Alles echt“ ===== */
-function urlDetektiv({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function urlDetektiv({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(RUNDEN_);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const [url,von,bis,grund,logo]=runden[d.r]||[];
@@ -90,7 +93,8 @@ function urlDetektiv({titel,punkte=10,merke,auftrag,runden,art="Fake"}){return{t
 
 /* ===== 5. Pop-up-Alarm: Fenster mit ✕ schließen – nie auf den großen Knopf! ===== */
 const FK_POPS=[["⚠️ VIRUS GEFUNDEN!","Dein PC hat 37 Viren!","Jetzt reinigen"],["🎁 GEWONNEN!","Du bist der 1.000.000. Besucher!","Gewinn abholen"],["📱 iPhone gratis","Nur heute für dich!","Jetzt sichern"],["💎 10.000 Robux","Klick schnell!","Robux holen"],["🔊 Treiber fehlt","Video kann nicht starten.","Herunterladen"],["❤️ Jemand mag dich","Wer? Finde es heraus!","Anschauen"]];
-function popupAlarm({titel,punkte=15,merke,auftrag,ziel=10,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function popupAlarm({titel,punkte=15,merke,auftrag,ziel:ZIEL_=10,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
   const d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;let aus=false,tim=0,nr=0;
   el.innerHTML=laptop(`<div class="kb-feld pp"><div class="pp-feld" id="ppf"><div class="pp-seite">${lpFenster("Hausaufgaben-Hilfe","🌐",`<div class="pp-inhalt">📚 Mathe: 7 × 8 = ?<br>🧮 Tipp: Zähl in Achter-Schritten …</div>`,{cls:"auf pp-hinten",farbe:"#6b7390"})}</div>
     <div class="ar-zahl" id="ppz">✕ <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div></div></div>`,{leiste:"Pop-up-Alarm"});
@@ -111,7 +115,8 @@ function popupAlarm({titel,punkte=15,merke,auftrag,ziel=10,art="Fake"}){return{t
 }}}
 
 /* ===== 6. Fakten-Check: Meldung prüfen mit Werkzeugen (Wer schreibt? Berichten andere?), dann urteilen ===== */
-function faktenCheck({titel,punkte=15,merke,auftrag,runden,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(RUNDEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let w1=false,w2=false,warte=false;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const r=runden[d.r]||{};w1=w2=false;
@@ -133,7 +138,8 @@ function faktenCheck({titel,punkte=15,merke,auftrag,runden,art="Fake"}){return{t
 }}}
 
 /* ===== 7. Memory: Wort und Bedeutung finden ===== */
-function memoryPaare({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function memoryPaare({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Memory"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const paare=weniger(PAARE_,.8,3);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];
   if(!d.mix){const k=paare.flatMap((p,i)=>[[i,0],[i,1]]);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]]}d.mix=k;ctx.speichern()}
   const FARB=["#ff9fb8","#ffbf7a","#8fe0a8","#8fb8ff","#c3a6ff","#ffe07a"];let offen=[],sperr=false;
