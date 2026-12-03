@@ -17,7 +17,7 @@ const AW_FRAGEN={
     ["www.g00gle.de ist …","Fake","echt","eine Schule"],["Ein Fremder schreibt komisch. Du …","meldest und blockierst","schickst Fotos","antwortest sofort"],["Gratis-Robux sind …","immer Betrug","echt","ein Geschenk"],["Wie prüfst du eine Meldung?","Wer schreibt? Berichten andere?","Sofort teilen","Gar nicht"]]};
 const AW_SEK=90;
 function awPool(){const s=meineStaende(),P=PFAD();let bis=P.findIndex(st=>!s[st.id]);if(bis<0)bis=P.length;
-  const ids=VS?Object.keys(AW_FRAGEN):P.slice(0,Math.max(1,bis+1)).map(st=>st.id).filter(id=>AW_FRAGEN[id]);
+  const ids=VS?Object.keys(AW_FRAGEN):P.slice(0,Math.max(1,bis+1)).map(st=>st.id.replace(/27$/,"")).filter(id=>AW_FRAGEN[id]);
   return(ids.length?ids:["maus"]).flatMap(id=>AW_FRAGEN[id].map(f=>({f,id})))}
 station({id:"aufwaermen",nr:85,spiel:true,warm:true,ico:"🔥",titel:"Aufwärmen",kurz:"90 Sekunden Blitz-Fragen aus deinen Stationen",
   schritte:[{titel:"Aufwärmen",punkte:0,auftrag:"Tipp die richtige Antwort – so schnell du kannst!",zeige(el,ctx){

@@ -105,7 +105,9 @@ const wertMax=(st,prog)=>{const m=prog?.fertig&&prog.erg?.max?prog.erg.max:maxPu
 const prozent=(st,prog)=>{const m=wertMax(st,prog);return m?Math.min(100,Math.round(summe(prog)/m*100)):100};
 const ABZEICHEN={"+":"🥇","o":"🥈","−":"🥉"};
 const heuteTag=()=>new Date().toDateString(),tagVon=ms=>new Date(ms).toDateString();
-const PFAD=()=>STATIONEN.filter(s=>!s.spiel),SPIELE=()=>STATIONEN.filter(s=>s.spiel&&!s.warm);
+/* Stationen mit ab/bis gelten nur in diesem Zeitraum (z. B. neue Fassung ab Schuljahr 2027/28) */
+const stationAktiv=s=>{const h=isoTag(new Date());return(!s.ab||h>=s.ab)&&(!s.bis||h<=s.bis)};
+const PFAD=()=>STATIONEN.filter(s=>!s.spiel&&stationAktiv(s)),SPIELE=()=>STATIONEN.filter(s=>s.spiel&&!s.warm);
 const sterne=()=>PFAD().reduce((a,s)=>a+summe(meineStaende()[s.id]),0);
 const rang=n=>{let r=RAENGE[0];for(const x of RAENGE)if(n>=x[0])r=x;return r};
 const naechsterRang=n=>RAENGE.find(x=>x[0]>n);
@@ -403,7 +405,7 @@ PIX.jagd=["0011100","0100010","1001001","1011101","1001001","0100010","0011100"]
 PIX.memory=["1110111","1010101","1110111","0000000","1110111","1010111","1110111"];
 PIX.ball=["0011100","0110110","1101011","1011101","1101011","0110110","0011100"];
 PIX.lampen=["0011100","0111110","0111110","0111110","0011100","0011100","0001000"];
-const pix=(id,px=28,kl="")=>{const m=PIX[id]||PIX.pixel;
+const pix=(id,px=28,kl="")=>{const m=PIX[id]||PIX[String(id).replace(/27$/,"")]||PIX.pixel;
   return`<svg class="pix ${kl}" width="${px}" height="${px}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges">${m.map((r,y)=>[...r].map((c,x)=>c==="1"?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="currentColor"/>`:"").join("")).join("")}</svg>`};
 const LOGO=pix("logo",26,"blau");
 const ich=()=>{if(VS)return"Lehrkraft";const t=tierInfo(sitzung.tier);return`${t.emoji} ${esc(t.name)}`};
@@ -516,6 +518,8 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
 }
 
 /* Aufwärmen: kleines Spiel zu Stundenbeginn, immer offen, ohne Note */
+/* Vorschau: neue Fassungen, die erst später gelten */
+const kommendeStationen=()=>{const k=STATIONEN.filter(s=>!s.spiel&&s.ab&&!stationAktiv(s));return k.length?`<h2 style="margin:28px 0 6px">Neu ab ${k[0].ab.slice(0,4)}/${+k[0].ab.slice(2,4)+1}</h2><p class="muted">Neue Fassungen als Spiele. Die Kinder sehen sie erst ab dem ${new Date(k[0].ab).toLocaleDateString("de-DE")}.</p><ol class="lernpfad">${k.map(x=>`<li><button class="pfad offen" data-id="${x.id}"><span class="nr">${x.nr}</span>${pix(x.id,28)}<span class="ptitel"><b>${esc(x.titel)}</b><small>${esc(x.kurz)}</small></span><span class="stand">neu</span></button></li>`).join("")}</ol>`:""};
 const aufwaermKarte=()=>{const r=spielRekord("aufwaermen");return STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="aufwaerm-karte" data-sp="aufwaermen"><span class="aw-flamme">🔥</span><span><b>Aufwärmen</b><small>90 Sekunden Blitz-Fragen${r!=null?` · Rekord ⭐ ${r}`:""}</small></span><em>Los ›</em></button>`:""};
 function seiteStart(){
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
@@ -553,6 +557,7 @@ function seiteStart(){
   ${lernBlock()}
   <h2 style="margin:8px 0 0">${VS?"Lernpfad":"Dein Lernpfad"}</h2>
   <ol class="lernpfad">${liste}</ol>
+  ${VS?kommendeStationen():""}
   ${VS?spielplatz:spOffen||!akt||plusHeute()||stoppZeit()?"":`<p class="spielplatz zu-hinweis">Der Spielplatz öffnet sich am Ende der Stunde, wenn du deine Station von heute mit einem + schaffst.</p>`}
   <p class="muted small" style="margin-top:22px">Version ${VERSION}</p>`;
   if(!VS&&!spOffen&&plusHeute()){const t=setInterval(()=>{if(spielplatzOffen()){clearInterval(t);toast("Der Spielplatz ist jetzt offen.");render()}},20000);aufraeumListe.push(()=>clearInterval(t))}
