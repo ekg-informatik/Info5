@@ -358,10 +358,12 @@ document.addEventListener("touchend",e=>{const t=Date.now();
   letzteBeruehrung=t},{passive:false});
 document.addEventListener("dblclick",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()},{passive:false});
 
-/* lehrer.html = dieselbe App, aber als eigene Startbildschirm-App für Lehrkräfte (eigenes Manifest): öffnet die Lehrer-Ansicht */
-const LEHRER_SEITE=/\/lehrer\.html$/.test(location.pathname);
+/* lehrer/ = dieselbe App, aber als eigene Startbildschirm-App für Lehrkräfte (eigenes Manifest): öffnet die Lehrer-Ansicht.
+   Dateien liegen eine Ebene höher (WURZEL). Alte Adressen …/#lehrer und …/lehrer.html leiten hierher um. */
+const LEHRER_SEITE=/\/lehrer\/(index\.html)?$/.test(location.pathname),WURZEL=LEHRER_SEITE?"../":"";
 if(LEHRER_SEITE&&!location.hash)history.replaceState(null,"",location.pathname+location.search+"#lehrer");
 function render(){
+  if(!LEHRER_SEITE&&location.hash.startsWith("#lehrer")){location.replace("lehrer/"+location.search+location.hash);return}
   aufraeumen();
   document.body.dataset.seite=location.hash.startsWith("#lehrer")?"lehrer":"kind";
   if(ONLINE.url&&/github\.io$/.test(location.hostname)&&!db.online){$("#app").innerHTML=`<div class="msg no">Die Verbindung zur Datenbank konnte nicht geladen werden. Lade die Seite neu. Wenn das nicht hilft, sag deiner Lehrkraft Bescheid.</div>`;return}
@@ -1256,7 +1258,7 @@ function lMehr(k){
 
 /* Kärtchen als echte PDF-Datei (A4 hoch, 10 Kärtchen pro Seite, Schnittlinien). Jede Gruppe beginnt auf einer neuen Seite.
    Wird direkt heruntergeladen; öffnen und ganz normal drucken (100 %, „Tatsächliche Größe“). */
-function jsPdfLaden(){return window.jspdf?Promise.resolve():new Promise((ok,nein)=>{const s=document.createElement("script");s.src="vendor/jspdf.js?v="+VERSION;s.onload=ok;s.onerror=()=>nein(new Error("PDF-Baustein lädt nicht"));document.head.append(s)})}
+function jsPdfLaden(){return window.jspdf?Promise.resolve():new Promise((ok,nein)=>{const s=document.createElement("script");s.src=WURZEL+"vendor/jspdf.js?v="+VERSION;s.onload=ok;s.onerror=()=>nein(new Error("PDF-Baustein lädt nicht"));document.head.append(s)})}
 function emojiBild(e){try{const c=document.createElement("canvas");c.width=c.height=160;const x=c.getContext("2d");
   x.textAlign="center";x.textBaseline="middle";x.font='120px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.fillText(e,80,88);
   const d=x.getImageData(0,0,160,160).data;let n=0;for(let i=3;i<d.length;i+=40)if(d[i])n++;return n>20?c.toDataURL("image/png"):null}catch(err){return null}}
@@ -1335,7 +1337,7 @@ planLaden();
 
 /* Neue Version holen (wie KT Schule): beim Start und beim Zurückkehren */
 async function versionPruefen(){if(!/github\.io$/.test(location.hostname))return;
-  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"});const v=(await r.text()).trim();
+  try{const r=await fetch(WURZEL+"version.txt?"+Date.now(),{cache:"no-store"});const v=(await r.text()).trim();
     if(!v||v===VERSION)return;
     /* höchstens ein Neuladen pro Version (sonst Schleife, solange GitHub noch die alte Seite ausliefert) */
     let schon=null;try{schon=sessionStorage.getItem("if5-neu")}catch(e){}
@@ -1348,4 +1350,4 @@ addEventListener("pagehide",()=>{if(!sitzung)return;clearTimeout(pushTimer);hoch
 setInterval(()=>{if(sitzung&&!document.hidden)db.lebt(sitzung.token).catch(()=>{})},60000);
 if(sitzung)db.lebt(sitzung.token).catch(()=>{});
 versionPruefen();
-if("serviceWorker"in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register(WURZEL+"sw.js").catch(()=>{});

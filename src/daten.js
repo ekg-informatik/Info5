@@ -1,6 +1,6 @@
 /* =====================================================================
    Datenschicht. Zwei Modi mit denselben Funktionen:
-   - ONLINE (talib47.github.io + Schlüssel eingetragen): Supabase, Kinder nur über RPC-Funktionen.
+   - ONLINE (github.io + Schlüssel eingetragen): Supabase, Kinder nur über RPC-Funktionen.
    - VORSCHAU (sonst): alles in diesem Browser – zum Ausprobieren und solange die Schule noch nicht zugestimmt hat.
    In beiden Modi: KEINE Namen in der Datenbank. Vornamen nur im Browser der Lehrkraft („if5-namen“).
    ===================================================================== */
