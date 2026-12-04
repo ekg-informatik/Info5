@@ -39,7 +39,7 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
             else{f.textContent="😵";f.classList.add("aufgabe");z.textContent="💤";b.innerHTML=`Das dauert <b>${t}</b>! Ich gebe auf …`;fx.banner("Sicher! 🛡️");d.ph=2;ctx.speichern();ctx.geschafft(punkte)}}},45)}}};
   ctx.beimVerlassen(()=>clearInterval(lauf));
   zeichne();
-  ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,"Lass zuerst den Hacker-Roboter arbeiten.");return false};
+  ctx.fertig=()=>!!(d.ph>=2);ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,"Lass zuerst den Hacker-Roboter arbeiten.");return false};
   ctx.loesung=()=>{d.ph=2;zeichne()};
 }}}
 
@@ -74,7 +74,7 @@ function wischSpiel(o){const {titel,punkte=10,merke,auftrag,art}=o;return{titel,
       if(Math.abs(dx)>80)wahl(dx>0?1:0);else{c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform=""}}};
   binde();kn.forEach(b=>b.onclick=()=>wahl(+b.dataset.w));
   const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier zuerst alle Karten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier zuerst alle Karten.");return false};
   ctx.loesung=()=>{d.i=karten.length;ctx.speichern()};
 }}}
 const daumenCheck=({titel,punkte=10,merke,auftrag,karten,art="Passwort"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Daumen-Check",fertigText:"Alle geprüft! 🔍",
@@ -110,7 +110,7 @@ function knackSortieren({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){r
   el.querySelectorAll(".ks-pw").forEach(b=>lpZiehbar(b,{ziele:()=>zonen,beimLoslassen:t=>rein(b,t),
     beiKlick:()=>{el.querySelectorAll(".ks-pw.gewaehlt").forEach(x=>x.classList.remove("gewaehlt"));gewaehlt=b;b.classList.add("gewaehlt");zonen.forEach(z=>z.classList.add("waehlbar"))}}));
   zonen.forEach(z=>z.addEventListener("click",()=>{if(!gewaehlt)return;const b=gewaehlt;gewaehlt=null;b.classList.remove("gewaehlt");zonen.forEach(x=>x.classList.remove("waehlbar"));rein(b,z)}));
-  ctx.pruefer=()=>{if(d.ok.length>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh jedes Passwort in eine Sanduhr.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=karten.length);ctx.pruefer=()=>{if(d.ok.length>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh jedes Passwort in eine Sanduhr.");return false};
   ctx.loesung=()=>{d.ok=[...karten];ctx.speichern()};
 }}}
 
@@ -157,7 +157,7 @@ function satzMaschine({titel,punkte=10,merke,auftrag,saetze:SAETZE_,art="Passwor
       setTimeout(()=>{fl.remove();slot.textContent=pw[i];slot.classList.add("ok");
         if(d.p>=pw.length){fx.banner(pw);setTimeout(()=>{d.s++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(punkte)},1500)}},420)})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe die Wörter der Reihe nach an.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe die Wörter der Reihe nach an.");return false};
   ctx.loesung=()=>{d.s=saetze.length;zeichne()};
 }}}
 
@@ -178,7 +178,7 @@ function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe:HILFE_=false,art="
     ctx.fehler();fx.wackel(el.querySelector(".st5-fenster"));const i=[...inp.value].findIndex((c,k)=>c!==pw[k]);
     agentSag(i>=0?`Das ${i+1}. Zeichen stimmt nicht.`:inp.value.length<pw.length?"Da fehlt noch was!":"Zu lang!","oops")};
   el.querySelector("#stok").onclick=los;inp.onkeydown=e=>{if(e.key==="Enter")los()};
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}los();return d.ok};
+  ctx.fertig=()=>!!(d.ok);ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}los();return d.ok};
   ctx.loesung=()=>{inp.value=pw;pruef()};
 }}}
 
@@ -198,7 +198,7 @@ function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwo
       el.querySelector("#hdz").textContent=`${d.ok.length}/${ziel}`;
       if(d.ok.length>=ziel){setTimeout(()=>tfFertig(el,"Alle durchschaut! 🕵️"),600);ctx.geschafft(punkte)}}
     else{ctx.fehler();b.classList.add("sicher");fx.popAn(b,"Sicher! ✓","#0f7a5f",0,-30);agentSag("Das steht nirgends im Profil.","oops")}});
-  ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Passwörter, die man aus dem Profil erraten kann.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=ziel);ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Passwörter, die man aus dem Profil erraten kann.");return false};
   ctx.loesung=()=>{d.ok=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);ctx.speichern()};
 }}}
 
@@ -220,7 +220,7 @@ function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){re
           w.querySelector(".hc-weiter").onclick=()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}},1500)}
       else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
   ctx.loesung=()=>{d.s=szenen.length;zeichne()};
 }}}
 
@@ -244,7 +244,7 @@ function wimmelZimmer({titel,punkte=10,merke,auftrag,art="Suchen"}){return{titel
       const z=el.querySelector("#wzz b");z.textContent=d.ok.length;fx.hopp(z.parentNode);
       if(d.ok.length>=ziel){setTimeout(()=>tfFertig(el,"Alle Verstecke gefunden! 🔍"),700);ctx.geschafft(punkte)}}
     else{b.classList.add("okay");fx.popAn(b,"Okay ✓","#0f7a5f",0,-20);agentSag(x.info,"gut")}});
-  ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} gefährlichen Stellen.`);return false};
+  ctx.fertig=()=>!!(d.ok.length>=ziel);ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} gefährlichen Stellen.`);return false};
   ctx.loesung=()=>{d.ok=DINGE.filter(x=>x.gefahr).map(x=>x.id);ctx.speichern()};
 }}}
 
@@ -270,7 +270,7 @@ function schluesselBund({titel,punkte=10,merke,auftrag,art="Passwort"}){return{t
           if(Object.keys(d.zu).length>=APPS.length){d.ph=2;ctx.speichern();zeichne();fx.banner("Jedes Konto eigenes Passwort! 🛡️");ctx.geschafft(punkte)}else zeichne()});return true}})})}
     if(d.ph===2)tfFertig(el,"Jedes Konto eigener Schlüssel! 🔑")};
   zeichne();
-  ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,d.ph===0?"Lass zuerst den Hacker los.":"Gib jedem Konto einen eigenen Schlüssel.");return false};
+  ctx.fertig=()=>!!(d.ph>=2);ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,d.ph===0?"Lass zuerst den Hacker los.":"Gib jedem Konto einen eigenen Schlüssel.");return false};
   ctx.loesung=()=>{d.ph=2;APPS.forEach(([id],i)=>d.zu[id]=KEYS[i][0]);zeichne()};
 }}}
 
@@ -298,7 +298,7 @@ function passwortAendern({titel,punkte=10,merke,auftrag,alt="Blau#Hund7",art="Pa
         d.s=3;ctx.speichern();zeichne();fx.banner("Gespeichert! 🔐");ctx.geschafft(punkte)}}
     if(s>=3)tfFertig(el,"Passwort geändert! 🔐")};
   zeichne();
-  ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Ändere zuerst das Passwort.");return false};
+  ctx.fertig=()=>!!(d.s>=3);ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Ändere zuerst das Passwort.");return false};
   ctx.loesung=()=>{d.s=3;zeichne()};
 }}}
 
@@ -320,7 +320,7 @@ function pwDuell({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Passwort"}){re
       if(i===stark){fx.jubel(s,"Richtig getippt!");agentSag("Genau! Länger und gemischter gewinnt.","gut")}else{ctx.fehler();agentSag("Das andere war stärker – schau auf die Länge!","oops")}},2300);
     setTimeout(()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},4300)};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe immer das stärkere Passwort an.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe immer das stärkere Passwort an.");return false};
   ctx.loesung=()=>{d.r=paare.length;zeichne()};
 }}}
 
@@ -351,7 +351,7 @@ function pwMixer({titel,punkte=10,merke,auftrag,art="Passwort"}){return{titel,pu
   el.querySelectorAll(".mx-z").forEach(b=>b.onclick=()=>add(b.dataset.id));
   el.querySelector("#mxn").onclick=()=>{if(d.fertig)return;d.pw="";d.arten=[];ctx.speichern();zeige()};
   zeige();if(d.fertig)tfFertig(el,"Ewig sicher! 🥤");
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}meldung(el,false,"Mix alle 4 Zutaten, bis das Passwort „ewig“ hält.");return false};
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}meldung(el,false,"Mix alle 4 Zutaten, bis das Passwort „ewig“ hält.");return false};
   ctx.loesung=()=>{d.pw="Pinguin7!rakeTe";d.arten=Z.map(z=>z[0]);d.fertig=true;zeige()};
 }}}
 
@@ -412,6 +412,6 @@ function zweiFaktor({titel,punkte=15,merke,auftrag,pw="Mond7!Eis#Bahn",art="Pass
       el.querySelector("#zfnein").onclick=()=>{d.s=3;ctx.speichern();zeichne();lpFx(el).banner("Hacker ausgesperrt! 🛡️");ctx.geschafft(punkte)}}
     if(s>=3)fx.hopp(el.querySelector(".zf-stopp"))};
   zeichne();
-  ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Mach zuerst alle Schritte an der Tür.");return false};
+  ctx.fertig=()=>!!(d.s>=3);ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Mach zuerst alle Schritte an der Tür.");return false};
   ctx.loesung=()=>{d.s=3;zeichne()};
 }}}

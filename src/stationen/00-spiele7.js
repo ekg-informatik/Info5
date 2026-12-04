@@ -22,7 +22,7 @@ function fliessband({titel,punkte=10,merke,auftrag,toepfe,karten:K_,art="Sortier
     <div class="ar-zahl" id="fbz">📦 <b>${d.ok.length}</b> / ${karten.length}</div></div>`,{leiste});
   const B=el.querySelector("#fbb"),fx=lpFx(el),z=el.querySelector("#fbz"),kisten=[...el.querySelectorAll(".fb-kiste")];
   const zaehl=()=>kisten.forEach(k=>k.querySelector(".fb-zahl").textContent=d.ok.filter(i=>karten[i][2]===k.dataset.k).length);zaehl();
-  if(fertig()){tfFertig(el,"Alles sortiert! ✅");ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(fertig()){tfFertig(el,"Alles sortiert! ✅");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const naechste=()=>{const offen=d.reihe.filter(i=>!d.ok.includes(i));if(!offen.length)return;const i=offen[0];
     const c=document.createElement("button");c.className="fb-karte";c.innerHTML=`<span>${karten[i][1]}</span><b>${karten[i][0]}</b>`;B.append(c);x=-170;akt={i,el:c};
     const zb=lpZiehbar(c,{ziele:()=>kisten,beimLoslassen:t=>{wirf(t);return"halten"}});akt.zb=zb};
@@ -41,7 +41,7 @@ function fliessband({titel,punkte=10,merke,auftrag,toepfe,karten:K_,art="Sortier
     raf=requestAnimationFrame(schleife)};
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
   lpLos(el,()=>{live=true;naechste();raf=requestAnimationFrame(schleife)},()=>aus);
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Sortiere zuerst alle Karten vom Band.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Sortiere zuerst alle Karten vom Band.");return false};
   ctx.loesung=()=>{d.ok=karten.map((k,i)=>i);ctx.speichern();aus=true;zaehl();tfFertig(el,"Alles sortiert! ✅")};
 }}}
 
@@ -51,7 +51,7 @@ function geraeteRegen({titel,punkte=10,merke,auftrag,dinge,wellen:W_,art="Klick"
   let w=-1,treffer=0,bs=[],raf=0,letzt=0,live=false,aus=false,naechst=0,combo=0;const tims=[];
   el.innerHTML=laptop(`<div class="kb-feld gr"><div class="gr-feld" id="grf"></div><div class="gr-regel" id="grr"></div><div class="ar-zahl" id="grz">🎯 bereit</div></div>`,{leiste:"Geräte-Regen"});
   const F=el.querySelector("#grf"),fx=lpFx(el),z=el.querySelector("#grz"),R=el.querySelector("#grr");
-  if(d.fertig){tfFertig(el,"Regen-Profi! ☔");ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(d.fertig){tfFertig(el,"Regen-Profi! ☔");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const neu=()=>{const W0=W[w],passend=dinge.filter(x=>x[2]===W0.k),rest=dinge.filter(x=>x[2]!==W0.k&&(!W0.nur||W0.nur.includes(x[2])));
     const nimm=Math.random()<.5?lpZuf(passend):lpZuf(rest),b=document.createElement("button");b.className="gr-ding";b.innerHTML=`<span>${nimm[1]}</span><b>${nimm[0]}</b>`;
     const o={el:b,dg:nimm,x:20+Math.random()*(F.clientWidth-130),y:-70,v:(L?40:52)+w*10+Math.random()*12};
@@ -72,7 +72,7 @@ function geraeteRegen({titel,punkte=10,merke,auftrag,dinge,wellen:W_,art="Klick"
     raf=requestAnimationFrame(schleife)};
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf);tims.forEach(clearTimeout)});
   lpLos(el,()=>{raf=requestAnimationFrame(schleife);weiter()},()=>aus);
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Spiel zuerst alle Wellen.");return false};
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Spiel zuerst alle Wellen.");return false};
   ctx.loesung=()=>{d.fertig=true;ctx.speichern()};
 }}}
 
@@ -95,7 +95,7 @@ function evaMaschine({titel,punkte=15,merke,auftrag,runden:R_,art="EVA"}){return
         const s2=el.querySelectorAll(".em-slot")[d.s-1];if(s2){fx.jubel(s2,lpZuf(["Passt!","Genau!","Rein damit!"]))}
         if(d.s>=3)lpSchrei(el,"MASCHINE LÄUFT!","","#19b48f",true)});b.style.visibility="hidden"})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Bau zuerst alle Maschinen fertig.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Bau zuerst alle Maschinen fertig.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -118,7 +118,7 @@ function geheimMaschine({titel,punkte=15,merke,auftrag,runden:R_,wort=false,art=
         const r=el.querySelector("#gmr");fx.popAn(r,String(out),"#2f6fd6",30,0);zeichne()},700)})});
     el.querySelectorAll(".gm-regel").forEach(b=>b.onclick=()=>{if(b.dataset.r==="1"){geloest=true;lpSchrei(el,"DURCHSCHAUT!","","#19b48f",true);zeichne()}else{d.f++;ctx.speichern();b.classList.add("falsch");b.disabled=true;fx.nein(b,"Probier noch was aus!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst heraus, was alle Maschinen machen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst heraus, was alle Maschinen machen.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -152,7 +152,7 @@ function gehaeuse({titel,punkte=15,merke,auftrag,fragen:F_,art="Entdecken"}){ret
         setTimeout(()=>{zeichne();if(fertig()){lpSchrei(el,"PC-PROFI!","Du kennst das Innere!","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}},700)}
       else{d.f++;ctx.speichern();fx.nein(p,`Das ist ${PC_TEILE[p.dataset.t].name.replace(/ \(.*\)/,"")==="Netzteil"?"das":"der"} ${PC_TEILE[p.dataset.t].name.replace(/ \(.*\)/,"")}`)}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,offen()?"Finde zuerst alle Teile.":"Dreh zuerst die Schrauben raus.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,offen()?"Finde zuerst alle Teile.":"Dreh zuerst die Schrauben raus.");return false};
   ctx.loesung=()=>{d.schr=4;d.i=fragen.length;zeichne()};
 }}}
 
@@ -174,7 +174,7 @@ function pcBauen({titel,punkte=15,merke,auftrag,art="Ziehen"}){return{titel,punk
     plaetze.forEach(p=>p.addEventListener("click",()=>{if(gewaehlt){const g=gewaehlt;gewaehlt=null;setze(g,p)}}));
     el.querySelector("#pbp")?.addEventListener("click",()=>{d.an=true;ctx.speichern();zeichne();lpSchrei(el,"ER LÄUFT!","Alle Teile arbeiten zusammen.","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))})};
   zeichne();
-  ctx.pruefer=()=>{if(d.an){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,voll()?"Schalte den PC ein!":"Bau zuerst alle Teile ein.");return false};
+  ctx.fertig=()=>!!(d.an);ctx.pruefer=()=>{if(d.an){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,voll()?"Schalte den PC ein!":"Bau zuerst alle Teile ein.");return false};
   ctx.loesung=()=>{d.drin=TEILE.slice();d.an=true;zeichne()};
 }}}
 
@@ -207,7 +207,7 @@ function blackout({titel,punkte=20,merke,auftrag,missionen,art="Ausprobieren"}){
     el.querySelector("#boein")?.addEventListener("click",()=>tu("ein"));el.querySelector("#bost")?.addEventListener("click",()=>tu("aus"));
     el.querySelectorAll(".bo-frage .aw-blase").forEach(b=>b.onclick=()=>{if(b.dataset.r==="1"){b.classList.add("richtig");fx.jubel(b,"Richtig!");setTimeout(naechste,700)}else{d.f++;ctx.speichern();b.classList.add("falsch");b.disabled=true}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Erledige zuerst alle Aufträge.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Erledige zuerst alle Aufträge.");return false};
   ctx.loesung=()=>{d.m=missionen.length;zeichne()};
 }}}
 
@@ -228,7 +228,7 @@ function roentgen({titel,punkte=15,merke,auftrag,dinge:D_,art="Suchen"}){return{
     if(!chip){d.f++;ctx.speichern();fx.nein(b,"Kein Chip drin!");return}
     d.ok.push(i);ctx.speichern();b.classList.add("ok");X.querySelector(`[data-i="${i}"]`).classList.add("ok");const m=fx.rel(b);lpFunken(el,m.x,m.y,10,"#19d4a0");fx.pop(m.x,m.y-40,info||"Chip gefunden!","#0f7a5f");
     z.innerHTML=`🔲 <b>${d.ok.length}</b> / ${ziel}`;if(fertig()){lpSchrei(el,"ALLE GEFUNDEN!","Computer stecken überall!","#19b48f");setTimeout(()=>tfFertig(el,"Alle Chips gefunden! 🔲"),1200);ctx.geschafft(tfStrafe(punkte,d.f))}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst alle Dinge mit Chip.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst alle Dinge mit Chip.");return false};
   ctx.loesung=()=>{d.ok=dinge.map((x,i)=>x[2]?i:-1).filter(i=>i>=0);ctx.speichern();tfFertig(el,"Alle Chips gefunden! 🔲")};
 }}}
 
@@ -248,7 +248,7 @@ function pcDoktor({titel,punkte=15,merke,auftrag,szenen:S_,art="Helfen"}){return
       if(ok){geheilt=true;zeichne();const p=el.querySelector(".dk-monitor"),m=fx.rel(p);lpFunken(el,m.x,m.y,12,"#ff7aa8");lpSchrei(el,"GEHEILT!","","#19b48f",true)}
       else{d.f++;falsch.push(+b.dataset.j);ctx.speichern();zeichne();fx.wackel(el.querySelector(".dk-patient"))}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Heile zuerst alle Patienten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Heile zuerst alle Patienten.");return false};
   ctx.loesung=()=>{d.i=szenen.length;zeichne()};
 }}}
 
@@ -283,7 +283,7 @@ function pcSchicht({titel,punkte=15,merke,auftrag,art="Ausprobieren"}){return{ti
   tkHoeren(ctx,e=>{if(k()==="sp"&&strgT(e,"s")){e.preventDefault?.();d.gesp=true;lpFx(el).banner("Strg + S – gespeichert!");d.s++;ctx.speichern();zeichne()}});
   ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim)});
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach die Schicht zu Ende – bis der PC aus ist.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach die Schicht zu Ende – bis der PC aus ist.");return false};
   ctx.loesung=()=>{d.s=S.length;zeichne()};
 }}}
 
@@ -302,7 +302,7 @@ function programmWahl({titel,punkte=10,merke,auftrag,apps,runden:R_,art="Program
       el.querySelector(".pw7").append(w);fx.jubel(b,lpZuf(["Passt!","Genau die!","Richtig!"]));d.i++;ctx.speichern();
       setTimeout(()=>{warte=false;zeichne();if(fertig()){lpSchrei(el,"APP-PROFI!","","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}},1400)})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Hilf zuerst allen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Hilf zuerst allen.");return false};
   ctx.loesung=()=>{d.i=runden.length;zeichne()};
 }}}
 
@@ -326,7 +326,7 @@ function signalWeg({titel,punkte=10,merke,auftrag,knoten,art="Reihenfolge"}){ret
   const puls=(a,b)=>{if(a<0)return;const s=el.querySelector("#sws"),[x1,y1]=mitte(a),[x2,y2]=mitte(b),c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","9");c.setAttribute("class","sw7-puls");s.append(c);
     c.animate([{transform:`translate(${x1}px,${y1}px)`},{transform:`translate(${x2}px,${y2}px)`}],{duration:450,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>c.remove()};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Klick alle Stationen in der richtigen Reihenfolge an.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Klick alle Stationen in der richtigen Reihenfolge an.");return false};
   ctx.loesung=()=>{d.n=N;zeichne()};
 }}}
 
@@ -347,6 +347,6 @@ function upgrade({titel,punkte=15,merke,auftrag,szenen:S_,art="Werkstatt"}){retu
       if(z){z.einsaugen(pc,los)}else lpFlug(el,b,pc,{},los);return true};
     el.querySelectorAll(".up-teil").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[pc],beimLoslassen:()=>probier(b.dataset.t,b,z),beiKlick:()=>probier(b.dataset.t,b)})})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Repariere zuerst alle PCs.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Repariere zuerst alle PCs.");return false};
   ctx.loesung=()=>{d.i=szenen.length;zeichne()};
 }}}

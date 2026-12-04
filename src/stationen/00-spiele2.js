@@ -13,12 +13,13 @@ function laptop(innen,{leiste="",cls="",fort=null}={}){return`<div class="lp-sze
   ${LP_HIMMEL}${lpAuftrag()}${innen}
   <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr">${leiste}</span>${fort?lpDots(fort[0],fort[1]):""}<b class="os-uhr">${LP_UHR()}</b></div></div></div>${LP_TISCH}</div>${MLD}`}
 /* Runden-Auftrag in die Leiste oben schreiben (ersetzt die zweite Zeile im Bildschirm) */
-const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){p.innerHTML=html;return true}return false};
+const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){p.innerHTML=lpDateiChips(html);return true}return false};
 /* Effekte auf dem Bildschirm */
 function lpFx(el){const s=el.querySelector("#oss");
   const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
   const fx={schirm:s,rel,
-    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);setTimeout(()=>p.remove(),900)},
+    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);
+      const h=p.offsetWidth/2+8;p.style.left=Math.max(h,Math.min(s.clientWidth-h,x))+"px";setTimeout(()=>p.remove(),900)},   // nicht über den Rand (04.12.2026)
     popAn(e,t,farbe,dx=0,dy=-34){const p=rel(e);fx.pop(p.x+dx,p.y+dy,t,farbe)},
     jubel(e,t){fx.popAn(e,t||lpZuf(["Zack!","Top!","Sauber!","Bäm!","Genau!"]),"#0f7a5f")},
     nein(e,t="Nein!"){fx.popAn(e,t,"#c23b2e");fx.blitz();if(e)fx.wackel(e)},
@@ -44,18 +45,29 @@ const lpPfad=(teile,{klick=false,zurueck=false}={})=>`<div class="lw-pfad">${zur
 
 /* Ziehen mit Feder, Neigung und Ziel-Erkennung. beimLoslassen(ziel) gibt true zurück, wenn das Element verschwindet. */
 function lpZiehbar(f,{ziele,beimLoslassen,beiKlick}){
-  let z=null,ueber=null,dx=0,dy=0,neig=0,raf=0;
+  /* Seit 04.12.2026 (Talib: Ziehen „nicht eindeutig genug“): Beim Anfassen leuchten alle Ziele gestrichelt auf.
+     Als Treffer zählt auch, wenn nur die Datei (nicht die Maus) über dem Ziel ist. Lässt man daneben los, kommt ein Hinweis. */
+  let z=null,ueber=null,dx=0,dy=0,neig=0,raf=0,an=[];
   const setze=()=>{f.style.transform=`translate3d(${dx}px,${dy}px,0) rotate(${neig}deg) scale(${z?1.08:1})`};
   const tick=()=>{neig*=.82;setze();if(z||Math.abs(neig)>.2)raf=requestAnimationFrame(tick)};
-  const drin=(o,e)=>{const r=o.getBoundingClientRect();return e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12};
+  const drin=(o,e)=>{const r=o.getBoundingClientRect();return e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-24&&e.clientY<r.bottom+24};
+  const deckung=o=>{const a=f.getBoundingClientRect(),r=o.getBoundingClientRect(),w=Math.min(a.right,r.right)-Math.max(a.left,r.left),h=Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top);
+    return w>0&&h>0?w*h/Math.max(1,a.width*a.height):0};
+  const treffer=e=>{const zs=ziele().filter(o=>o!==f&&!o.contains(f));const d=zs.find(o=>drin(o,e));if(d)return d;
+    let best=null,b=.3;zs.forEach(o=>{const q=deckung(o);if(q>b){b=q;best=o}});return best};
+  const leuchtAus=()=>{an.forEach(o=>o.classList.remove("lp-ziel","offen"));an=[];f.closest(".os-schirm")?.classList.remove("lp-zieht")};
   f.style.touchAction="none";
   f.addEventListener("pointerdown",e=>{if(f.dataset.aus||e.button>0)return;e.preventDefault();z={x:e.clientX-dx,y:e.clientY-dy,lx:e.clientX,sx:e.clientX,sy:e.clientY};
     f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.closest(".lw")?.classList.add("lw-frei");cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)});
   f.addEventListener("pointermove",e=>{if(!z)return;dx=e.clientX-z.x;dy=e.clientY-z.y;neig=Math.max(-12,Math.min(12,neig+(e.clientX-z.lx)*.5));z.lx=e.clientX;
-    const t=ziele().find(o=>o!==f&&drin(o,e));if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}});
+    if(!an.length&&Math.hypot(e.clientX-z.sx,e.clientY-z.sy)>6){an=ziele().filter(o=>o!==f&&!o.contains(f));an.forEach(o=>o.classList.add("lp-ziel"));f.closest(".os-schirm")?.classList.add("lp-zieht")}
+    const t=treffer(e);if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}});
   const zurueck=()=>{const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();f.animate([{transform:`translate3d(${vx}px,${vy}px,0)`},{transform:"translate3d(0,0,0)"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"})};
-  const los=e=>{if(!z)return;const weit=Math.hypot(e.clientX-z.sx,e.clientY-z.sy);z=null;f.classList.remove("zieht");setTimeout(()=>f.closest(".lw")?.classList.remove("lw-frei"),450);const t=ueber;ueber=null;t?.classList.remove("offen");
+  const daneben=()=>{const s=f.closest(".os-schirm");if(!s)return;const a=s.getBoundingClientRect(),r=f.getBoundingClientRect();
+    const p=document.createElement("b");p.className="os-pop lp-daneben";p.textContent="Zieh bis auf das Ziel!";p.style.left=(r.left-a.left+r.width/2)+"px";p.style.top=(r.top-a.top-20)+"px";s.append(p);setTimeout(()=>p.remove(),1600)};
+  const los=e=>{if(!z)return;const weit=Math.hypot(e.clientX-z.sx,e.clientY-z.sy);z=null;f.classList.remove("zieht");setTimeout(()=>f.closest(".lw")?.classList.remove("lw-frei"),450);const t=ueber||(weit>=6?treffer(e):null);ueber=null;leuchtAus();
     if(weit<6&&beiKlick){zurueck();beiKlick(e);return}
+    if(!t&&weit>=40)daneben();
     const r=t?beimLoslassen(t):false;if(r!==true&&r!=="halten")zurueck()};
   f.addEventListener("pointerup",los);f.addEventListener("pointercancel",los);
   return{zurueck,einsaugen(t,cb){f.dataset.aus=1;const a=f.getBoundingClientRect(),b=t.getBoundingClientRect(),st=f.style.transform||"";
@@ -111,7 +123,7 @@ function endungDoktor({titel,punkte=15,merke,auftrag,dateien,art="Ausprobieren"}
     el.querySelectorAll(".ed-end").forEach(c=>{const z=lpZiehbar(c,{ziele:()=>[pat],beimLoslassen:()=>{versuch(c.dataset.e,c);return c.dataset.e===D.echt},beiKlick:()=>versuch(c.dataset.e,c)})});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ed>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh eine Endung auf die kaputte Datei.");return false};
+  ctx.fertig=()=>!!(d.ed>=dateien.length);ctx.pruefer=()=>{if(d.ed>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh eine Endung auf die kaputte Datei.");return false};
   ctx.loesung=()=>{d.ed=dateien.length;zeichne()};
 }}}
 
@@ -129,7 +141,7 @@ function endungMemory({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return
     if(a>>1===c>>1){d.ok.push(a>>1);ctx.speichern();offen.forEach(x=>{x.classList.add("fertig");fx.hopp(x)});fx.jubel(offen[1],"Paar!");offen=[];const dots=el.querySelector(".lp-dots");if(dots)dots.outerHTML=lpDots(d.ok.length,paare.length);
       if(d.ok.length>=paare.length)setTimeout(()=>ctx.geschafft(punkte),500)}
     else{sperre=true;offen.forEach(x=>fx.wackel(x));setTimeout(()=>{offen.forEach(x=>x.classList.remove("auf"));offen=[];sperre=false},900)}});
-  ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde zuerst alle Paare.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=paare.length);ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde zuerst alle Paare.");return false};
   ctx.loesung=()=>{d.ok=paare.map((_,i)=>i);ctx.speichern();el.querySelectorAll(".mm-k").forEach(b=>b.classList.add("auf","fertig"))};
 }}}
 
@@ -151,7 +163,7 @@ function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){retur
       else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`)}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
+  ctx.fertig=()=>!!(d.ei>=runden.length);ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
   ctx.loesung=()=>{d.ei=runden.length;zeichne()};
 }}}
 
@@ -167,6 +179,7 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
     const naechster=hilfe&&!d.fertig&&ziel.slice(0,d.rp.length).every((n,k)=>n===d.rp[k])?ziel[d.rp.length]:null;
     const inhalt=namen.length?`<div class="lw-grid">${namen.map(n=>typeof hier[n]==="string"||hier[n]===null?lpDatei(n,`data-f="${esc(n)}"`):lpOrdner(n,lpOrdnerArt(d.rp.length?d.rp:[n]),`data-n="${esc(n)}"${n===naechster?' data-tipp="1"':""}`)).join("")}</div>`:`<p class="lw-leer">Dieser Ordner ist leer.</p>`;
     const fuss=modus==="speichern"?`<div class="lw-fuss"><span class="lw-mitnahme">${dateiBild(datei).replace("<svg",'<svg width="24"')} ${esc(datei)}</span><button class="btn" id="speich" ${d.fertig?"disabled":""}>Hier speichern</button></div>`
+      :modus==="finden"?`<div class="lw-fuss lw-dk"><span class="lw-maus" aria-hidden="true">🖱️</span><span><b>Doppelklick</b> = Ordner oder Datei öffnen</span></div>`
       :modus==="raetsel"?`<div class="lw-fuss"><span class="lw-schloss">🔒 Codewort</span><input type="text" id="cw" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(d.v||"")}" placeholder="…"><button class="btn" id="cwok">Öffnen</button></div>`:"";
     el.innerHTML=laptop(`<div class="rs-feld">${lpFenster(d.rp.length?d.rp[d.rp.length-1]:"Dieser PC",LP_PC,inhalt,{pfad:lpPfad(d.rp,{zurueck:true}),cls:"auf gross"+(rein?" rein":""),fuss,farbe:d.rp.length?ORDNER_FARBE[lpOrdnerArt(d.rp)][0]:"#6fb1ff"})}<div class="ed-prog" id="txt"></div></div>`,
       {leiste:modus==="speichern"?`Speichere: ${datei}`:modus==="finden"?`Suche: ${datei}`:"Folge den Hinweisen"});
@@ -174,13 +187,17 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
     el.querySelector("#lwzur").onclick=()=>{if(!d.rp.length)return;d.rp.pop();ctx.speichern();zeichne(true)};
     el.querySelectorAll("[data-n]").forEach(b=>{
       b.ondblclick=()=>{d.rp.push(b.dataset.n);ctx.speichern();zeichne(true)};
-      b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+      /* Seit 04.12.2026 (Talib: Doppelklick nicht klar): zweiter einzelner Klick auf das schon markierte Symbol öffnet auch; erster Klick zeigt sofort „Doppelklick!“ */
+      b.onclick=e=>{const schon=b.classList.contains("an");el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
         if(e.pointerType!=="mouse"&&e.detail===1&&matchMedia("(pointer:coarse)").matches){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
-        if(++klickHinweis===2)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
+        if(schon&&e.detail===1){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
+        if(e.detail===1&&klickHinweis++<3)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
     el.querySelectorAll("[data-f]").forEach(b=>{const n=b.dataset.f;
       const oeffne=()=>{if(modus==="finden"){if(d.rp.join("/")===ziel.join("/")&&n===datei){if(!d.fertig){d.fertig=true;ctx.speichern();fx.jubel(b,"Gefunden!");ctx.geschafft(punkte)}}else{ctx.fehler();fx.nein(b,"Falsche Datei")}}
         else if(modus==="raetsel"&&typeof hier[n]==="string"){el.querySelector("#txt").innerHTML=lpFenster(n,"📝",`<p class="pg-notiz">${hier[n]}</p>`,{cls:"auf"})}};
-      b.ondblclick=oeffne;b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");if(matchMedia("(pointer:coarse)").matches)oeffne()}});
+      b.ondblclick=oeffne;b.onclick=e=>{const schon=b.classList.contains("an");el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+        if(matchMedia("(pointer:coarse)").matches||(schon&&e.detail===1))return oeffne();
+        if(e.detail===1&&modus!=="speichern")fx.popAn(b,"Doppelklick zum Öffnen!","#2f6fd6")}});
     const sp=el.querySelector("#speich");if(sp)sp.onclick=()=>{if(d.fertig)return;
       if(d.rp.join("/")===ziel.join("/")){d.fertig=true;ctx.speichern();sp.disabled=true;
         const grid=el.querySelector(".lw-grid")||el.querySelector(".lw-inhalt");grid.insertAdjacentHTML(grid.classList.contains("lw-grid")?"beforeend":"afterbegin",lpDatei(datei,'data-neu="1"'));
@@ -191,7 +208,7 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
       el.querySelector("#cwok").onclick=pruef;cw.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pruef()}}}
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}
     meldung(el,false,modus==="speichern"?"Öffne den richtigen Ordner und tippe auf „Hier speichern“.":modus==="finden"?"Öffne die Ordner bis zur Datei. Dann Doppelklick auf die Datei.":"Folge den Hinweisen. Das Codewort steht in der letzten Datei.");return false};
   ctx.loesung=()=>{d.rp=modus==="raetsel"?[]:ziel.slice();if(modus==="raetsel")d.v=code;zeichne()};
 }}}
@@ -204,7 +221,7 @@ function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}
   const farbe=k=>ORDNER_FARBE[lpOrdnerArt(pfad)]?.[0]||"#6fb1ff";
   const zeichne=()=>{const k=d.pz,ok=k===pfad.length;
     const inhalt=k==null?`<p class="pk-leer">👆 Tippe oben auf einen Ordner.</p>`:(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o).filter(x=>x!==datei);
-        return`<div class="lw-grid">${n.map(x=>typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}${ok?`<span id="pkplatz"></span>`:""}</div>${ok?"":`<p class="pk-nicht">Hier ist <b>${esc(datei)}</b> nicht.</p>`}`})();
+        return`<div class="lw-grid">${n.map(x=>typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}${ok?lpDatei(datei,'id="pkneu"'):""}</div>${ok?"":`<p class="pk-nicht">Hier ist <b>${esc(datei)}</b> nicht.</p>`}`})();
     el.innerHTML=laptop(`<div class="pk-feld">
       <div class="pk-kette">${[["💻","Dieser PC"],...pfad.map(n=>["📁",n])].map(([ico,n],i)=>`<button class="pk-glied${d.pz===i?" an":""}${ok&&i===pfad.length?" richtig":""}" data-c="${i}">${i?ordnerBild(lpOrdnerArt(pfad)):LP_PC.replace(/width="18" height="18"/,'width="40" height="40"')}<span>${esc(n)}</span></button><i class="pk-pfeil">›</i>`).join("")}
         <span class="pk-datei${ok?" weg":""}" id="pkd">${dateiBild(datei)}<span>${esc(datei)}</span></span></div>
@@ -212,13 +229,13 @@ function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}
     const fx=lpFx(el);
     el.querySelectorAll(".pk-glied").forEach(c=>c.onclick=()=>{if(d.pz===pfad.length)return;const i=+c.dataset.c;d.pz=i;ctx.speichern();
       if(i===pfad.length){const quelle=el.querySelector("#pkd").getBoundingClientRect();zeichne();
-        const platz=el.querySelector("#pkplatz");platz.outerHTML=lpDatei(datei,'id="pkneu"');const neu=el.querySelector("#pkneu"),ziel=neu.getBoundingClientRect();
+        const neu=el.querySelector("#pkneu"),ziel=neu.getBoundingClientRect();
         neu.animate([{transform:`translate(${quelle.left-ziel.left}px,${quelle.top-ziel.top}px) scale(1.2)`},{transform:"none"}],{duration:600,easing:"cubic-bezier(.3,1.2,.5,1)"});
         fx.jubel(el.querySelector(".pk-glied.richtig"),"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),700)}
       else{zeichne();ctx.fehler();fx.nein(el.querySelectorAll(".pk-glied")[i],"Hier nicht!")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben den Ordner an, in dem die Datei liegt.");return false};
+  ctx.fertig=()=>!!(d.pz===pfad.length);ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben den Ordner an, in dem die Datei liegt.");return false};
   ctx.loesung=()=>{d.pz=pfad.length;zeichne()};
 }}}
 
@@ -237,7 +254,7 @@ function ordnerTiefe({titel,punkte=10,merke,auftrag,pfad,datei,antwort,art="Zäh
     if(+b.dataset.z===antwort){d.ok=true;ctx.speichern();b.classList.add("richtig");fx.jubel(b,"Genau!");
       el.querySelectorAll(".tf-name").forEach((n,k)=>setTimeout(()=>{n.dataset.n=k+1;n.classList.add("gezaehlt")},k*250));setTimeout(()=>ctx.geschafft(punkte),pfad.length*250+300)}
     else{ctx.fehler();fx.nein(b);fx.sag(false,"Zähl nur die farbigen Ordner. „Dieser PC“ und die Datei zählen nicht.")}});
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe auf die richtige Zahl.");return false};
+  ctx.fertig=()=>!!(d.ok);ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe auf die richtige Zahl.");return false};
   ctx.loesung=()=>{el.querySelector(`[data-z="${antwort}"]`).click()};
 }}}
 
@@ -263,7 +280,7 @@ function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){
     el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(String(b.dataset.z)===String(F.antwort[0]))weiter(b);else{ctx.fehler();fx.nein(b);fx.sag(false,F.tipp||"Zähl die Treffer noch einmal.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.sb>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Benutze das Suchfeld und beantworte die Frage.");return false};
+  ctx.fertig=()=>!!(d.sb>=fragen.length);ctx.pruefer=()=>{if(d.sb>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Benutze das Suchfeld und beantworte die Frage.");return false};
   ctx.loesung=()=>{d.sb=fragen.length;zeichne()};
 }}}
 
@@ -291,7 +308,7 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
       else{ctx.fehler();fehlR++;fx.nein(z);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};
+  ctx.fertig=()=>!!(d.sd>=fragen.length);ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};
   ctx.loesung=()=>{d.sd=fragen.length;zeichne()};
 }}}
 
@@ -315,7 +332,7 @@ function namenCheck({titel,punkte=10,merke,auftrag,karten,art="Entscheiden"}){re
     abl.forEach(b=>b.onclick=()=>urteil(b.dataset.g==="1",b));
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
+  ctx.fertig=()=>!!(d.nk>=karten.length);ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
   ctx.loesung=()=>{d.nk=karten.length;zeichne()};
 }}}
 
@@ -346,7 +363,7 @@ function umbenennen({titel,punkte=15,merke,auftrag,runden,art="Umbenennen"}){ret
           else{ctx.fehler();fx.nein(inp,"Noch nicht");fx.sag(false,fehler)}}})});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ub>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf die Datei → „Umbenennen“ → Namen tippen → Enter.");return false};
+  ctx.fertig=()=>!!(d.ub>=runden.length);ctx.pruefer=()=>{if(d.ub>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf die Datei → „Umbenennen“ → Namen tippen → Enter.");return false};
   ctx.loesung=()=>{d.ub=runden.length;zeichne()};
 }}}
 
@@ -369,7 +386,7 @@ function neuerOrdner({titel,punkte=10,merke,auftrag,name,art="Anlegen"}){return{
     feld.querySelectorAll(".lp-icon").forEach(b=>b.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();fx.nein(b,"Freie Stelle!")}));
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf eine freie Stelle → Neu → Ordner.");return false};
+  ctx.fertig=()=>!!(d.ok);ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf eine freie Stelle → Neu → Ordner.");return false};
   ctx.loesung=()=>{d.ok=true;zeichne()};
 }}}
 
@@ -382,7 +399,7 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
     el.innerHTML=laptop(`<div class="sm-feld">
       <div class="sm-auftrag">${fertig?"Alle Aufträge erledigt!":M.auftrag}</div>
       <div class="sm-desk" id="smd"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.o.laptop.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="laptop"`)).join("")}</div></div>
-      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="18" height="18"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer">Der Stick ist leer.</p>'}</div>`,{cls:"sm-stick",id:"smst",farbe:"#4a8fe6"})}
+      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="18" height="18"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer sm-hier">⬇ Zieh eine Datei hierher</p>'}</div>`,{cls:"sm-stick",id:"smst",farbe:"#4a8fe6"})}
       <button class="sm-korb" id="smk"><span>${LP_KORB(d.o.korb.length)}</span><b>Papierkorb</b></button>
       ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf",farbe:"#8a93ad"}):""}
     </div>`,{leiste:fertig?"Fertig":"Zieh die Dateien",fort:[d.sm,missionen.length]});
@@ -394,6 +411,10 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
     const pruefe=()=>{if(M.test((o,n)=>d.o[o].includes(n))){fx.banner("Auftrag erledigt!");d.sm++;d.korbAuf=false;ctx.speichern();setTimeout(()=>{zeichne();if(d.sm>=missionen.length)ctx.geschafft(punkte)},1100)}};
     const raus=(von,n)=>{d.o[von]=d.o[von].filter(x=>x!==n)},rein=(o,n)=>{if(!d.o[o].includes(n))d.o[o].push(n)};
     const ziel=t=>t===stick?"stick":t===korb?"korb":"laptop";
+    /* Seit 04.12.2026: Was zu tun ist, leuchtet (Datei mit Ring, Ziel orange). zeig:{datei,von,ziel} in der Mission */
+    const Z=M.zeig;if(Z){const korbZu=Z.von==="korb"&&!d.korbAuf;
+      const dz=korbZu?null:el.querySelector(`.sm-feld .lp-icon.datei[data-von="${Z.von||"laptop"}"][data-n="${Z.datei}"]`);if(dz)dz.dataset.tipp="1";
+      const zz=korbZu?korb:{stick,korb,laptop:desk}[Z.ziel];zz?.classList.add("sm-tipp")}
     const wahlWeg=()=>fx.schirm.querySelectorAll(".sm-wahl").forEach(w=>w.remove());
     el.querySelectorAll(".sm-feld .lp-icon.datei").forEach(f=>{const von=f.dataset.von,n=f.dataset.n;
       const z=lpZiehbar(f,{ziele:()=>[desk,stick,korb].filter(x=>x),beimLoslassen:t=>{const zz=ziel(t);if(zz===von)return false;
@@ -410,7 +431,7 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
         f.classList.add("haelt");return "halten"}})});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.sm>=missionen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst den Auftrag oben.");return false};
+  ctx.fertig=()=>!!(d.sm>=missionen.length);ctx.pruefer=()=>{if(d.sm>=missionen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst den Auftrag oben.");return false};
   ctx.loesung=()=>{d.sm=missionen.length;zeichne()};
 }}}
 
@@ -437,7 +458,7 @@ function korbRettung({titel,punkte=10,merke,auftrag,karten,art="Retten"}){return
       lpRechtsklick(b,(x,y)=>lpMenue(fx,x,y,[{id:"wieder",t:"Wiederherstellen",ico:"♻️"},{id:"loesch",t:"Endgültig löschen",ico:LP_MI.loesch}],id=>{if(id==="wieder")retten(b,z);else{fx.nein(b,"Lieber nicht!")}}))});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien vom Zettel aus dem Papierkorb auf den Laptop.");return false};
+  ctx.fertig=()=>!!(d.kr.length>=n);ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien vom Zettel aus dem Papierkorb auf den Laptop.");return false};
   ctx.loesung=()=>{d.kr=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
@@ -457,7 +478,7 @@ function anruf({titel,punkte=15,merke,auftrag,szenen,art="Helfen"}){return{titel
       else{ctx.fehler();fx.nein(b);fx.sag(false,o[3]||"Das hilft dem Trainer nicht.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.an>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle den besten Tipp für den Trainer.");return false};
+  ctx.fertig=()=>!!(d.an>=szenen.length);ctx.pruefer=()=>{if(d.an>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle den besten Tipp für den Trainer.");return false};
   ctx.loesung=()=>{d.an=szenen.length;zeichne()};
 }}}
 
@@ -494,12 +515,12 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
             ctx.fehler();fx.nein(b,"Nicht die");fx.sag(false,`Der Trainer braucht <b>${esc(S.datei)}</b>.`);return false},
           beiKlick:()=>fx.popAn(b,"Zieh sie raus!","#2f6fd6")})})};
       k.ondblclick=auf;k.onclick=()=>{fx.hopp(k);if(matchMedia("(pointer:coarse)").matches)auf();else fx.popAn(k,"Doppelklick!","#2f6fd6")}}
-    if(S.typ==="stick"){const st=el.querySelector("#ezs");
+    if(S.typ==="stick"){const st=el.querySelector("#ezs");st.classList.add("sm-tipp");
       el.querySelectorAll("#ezd .lp-icon").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[st],beimLoslassen:()=>{
           if(b.dataset.n===S.datei){const kopie=b.cloneNode(true);kopie.style.cssText="";b.after(kopie);kopie.classList.add("plopp");z.einsaugen(st,()=>{b.remove();fx.hopp(st);geschafft(st,"Kopiert!")});return true}
           ctx.fehler();fx.nein(b,"Falsche Datei");fx.sag(false,`Gesucht ist <b>${esc(S.datei)}</b>.`);return false}})})}
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ez>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Hilf dem Trainer: Lies seine Nachricht.");return false};
+  ctx.fertig=()=>!!(d.ez>=szenen.length);ctx.pruefer=()=>{if(d.ez>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Hilf dem Trainer: Lies seine Nachricht.");return false};
   ctx.loesung=()=>{d.ez=szenen.length;zeichne()};
 }}}

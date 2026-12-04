@@ -702,10 +702,35 @@ function seiteStation(st){
   window._ctx=ctx;   // für automatische Tests
   /* Auftrag steht bei Laptop-Spielen IM Bildschirm (Talib: das Tier links und die Überschrift gehen unter) */
   window.LP_AUFTRAG=AG&&sch.auftrag?{text:sch.auftrag,tier:tierInfo(agentTier()).emoji}:null;
-  sch.zeige($("#body"),ctx);
-  rundenBeobachten($("#body"));
+  /* Auftrags-Karte vor jedem Laptop-Spiel (seit 04.12.2026, Talib: Kinder wissen nicht, was dran ist): Erst steht der Auftrag groß
+     in der Mitte, mit „Los geht's“. Das Spiel startet erst danach (Timer laufen noch nicht). Einmal pro Teil, nicht in der Lehrer-Vorschau. */
+  const starte=()=>{sch.zeige($("#body"),ctx);rundenBeobachten($("#body"));nachZeige()};
+  if(AG&&sch.auftrag&&!geloest&&!VS&&!prog.daten[i].intro){
+    $("#body").innerHTML=`<div class="ag-intro" role="dialog" aria-label="Dein Auftrag"><p class="ai-kopf">${agentArtIcon(sch.art)}<span>Teil ${i+1} von ${st.schritte.length}</span></p>
+      <div class="ai-tier" aria-hidden="true">${tierInfo(agentTier()).emoji}</div><h2>${esc(sch.titel)}</h2><p class="ai-auftrag">${lpDateiChips(sch.auftrag)}</p>
+      <button class="btn ai-los" id="ailos">Los geht's <span aria-hidden="true">➜</span></button><small class="ai-taste">oder <b>Enter</b> drücken</small></div>`;
+    const los=()=>{document.removeEventListener("keydown",taste,true);prog.daten[i].intro=1;speichern();starte()};
+    const taste=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();los()}};
+    document.addEventListener("keydown",taste,true);aufraeumListe.push(()=>document.removeEventListener("keydown",taste,true));
+    $("#ailos").onclick=los;setTimeout(()=>$("#ailos")?.focus({preventScroll:true}),50)}
+  else starte();
+  function nachZeige(){
+  /* Nachholen (seit 04.12.2026): Ist ein Spiel schon im Ziel (ctx.fertig), aber noch nicht als gelöst gezählt – z. B. weil die Seite
+     zwischen Lösen und „Geschafft“ neu gezeichnet wurde –, zählt es jetzt. Vorher blieb so ein Teil „hängen“ (Foto 04.12.: Pfad lesen, leeres Fenster). */
+  {const nachholen=()=>{if(sperre||erledigt(i)||!ctx.fertig)return;let ok=false;try{ok=ctx.fertig()}catch(e){}if(ok&&ctx.pruefer)ctx.pruefer()};
+    const t0=setTimeout(nachholen,500);let t1=0;const b=$("#body"),spaeter=()=>{clearTimeout(t1);t1=setTimeout(nachholen,2500)};
+    b.addEventListener("pointerup",spaeter);b.addEventListener("keyup",spaeter);aufraeumListe.push(()=>{clearTimeout(t0);clearTimeout(t1)})}
+  /* Schubs (seit 04.12.2026, Talib: Kinder merken oft nicht, dass eine Aktion gefragt ist): Tut ein Kind 20 Sekunden nichts,
+     wackelt der Auftrag oben und das Tier sagt, was zu tun ist. Höchstens 3-mal pro Teil. */
+  if(AG&&!frei&&!geloest){let n=0,t=0;const b=$("#body");
+    const schubs=()=>{if(erledigt(i)||ctx.geloest||n>=3)return;n++;const a=b.querySelector(".lp-auftrag");
+      if(a){a.classList.remove("schubs");void a.offsetWidth;a.classList.add("schubs")}
+      agentSag("Lies hier: Was sollst du tun?","oops");t=setTimeout(schubs,25000)};
+    const neu=()=>{clearTimeout(t);t=setTimeout(schubs,20000)};neu();
+    b.addEventListener("pointerdown",neu);b.addEventListener("keydown",neu);aufraeumListe.push(()=>clearTimeout(t))}
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
+  }
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
   const endeVerb=()=>{delete prog.verb;prog.verbessert=Date.now();prog.erg={...prog.erg,p:summe(prog),z:zeichenAus(prozent(st,prog))};speichern(true);seiteErgebnis(st,prog);scrollTo(0,0)};
   document.querySelectorAll("[data-sp]").forEach(x=>x.onclick=()=>geheZu(+x.dataset.sp));
@@ -713,7 +738,11 @@ function seiteStation(st){
   const naechster=()=>{const n=st.schritte.length;for(let k=i+1;k<n;k++)if(!erledigt(k))return k;for(let k=0;k<i;k++)if(!erledigt(k))return k;return -1};
   const vor=()=>{
     if(vb){const k=naechster();return k<0?endeVerb():geheZu(k)}
-    if(!frei){const k=naechster();if(k>=0)return geheZu(k)}
+    if(!frei){const k=naechster();if(k>=0){
+      /* Pause-Spiel (seit 04.12.2026): Nach jedem PAUSE_ALLE. gelösten Teil kommt ein kurzes Spiel ohne Note (st.pause), dann geht es weiter. */
+      const n=Object.keys(prog.punkte).length;prog.pausen=prog.pausen||[];
+      if(AG&&st.pause&&n>0&&n%PAUSE_ALLE===0&&!prog.pausen.includes(n)&&!stoppZeit()){prog.pausen.push(n);speichern();return pauseSpiel(st,()=>geheZu(k))}
+      return geheZu(k)}}
     if(frei?i===st.schritte.length-1:true){
       if(st.spiel){delete staende[st.id];staendeLokal();laufend=null;toast("Gut gespielt.");location.hash=home();return}
       prog.fertig=Date.now();prog.erg={p:summe(prog),max:maxPunkte(st),z:zeichenAus(prozent(st,prog)),f:Object.values(prog.fehler||{}).reduce((a,b)=>a+b,0)};speichern(true);seiteErgebnis(st,prog)}
@@ -721,15 +750,16 @@ function seiteStation(st){
     scrollTo(0,0)};
   /* „Weiter“ prüft automatisch: richtig → kurz Erfolg zeigen, dann weiter; falsch → bleiben, Rückmeldung steht da */
   let sperre=false,pause=0,letzterFehler=0,serie=0,pauseTimer=null;
-  /* Automatisch weiter (seit 26.11.2026): Ist ein Teil gelöst, zählt „Weiter“ 5 Sekunden herunter und geht dann von selbst weiter.
-     Tippt oder klickt das Kind in der Aufgabe, stoppt der Countdown – der Knopf pulsiert aber weiter. */
-  function autoWeiter(){const w=$("#weiter");if(!w||sperre)return;const text=w.disabled?(w.dataset.text||"Weiter"):w.textContent;let n=5,t=null;
-    const stop=()=>{clearInterval(t);if(w.isConnected){w.textContent=text}};
+  /* Automatisch weiter (seit 26.11.2026): Ist ein Teil gelöst, geht es nach ein paar Sekunden von selbst weiter.
+     Seit 04.12.2026 (Talib: Kinder merken nicht, dass sie fertig sind): Es erscheint IMMER die große Karte „Geschafft!“ mit
+     Knopf „Weiter“ und einem Balken, der abläuft. Klicken in der Aufgabe hält den Countdown NICHT mehr an (früher schon – dann blieb das Kind hängen). */
+  function autoWeiter(){const w=$("#weiter");if(!w||sperre)return;const text=w.disabled?(w.dataset.text||"Weiter"):w.textContent;
+    let n=AG&&sch.auftrag&&sch.merke?7:5,t=null;
     w.classList.add("puls");if(!w.disabled)w.textContent=`${text} (${n})`;
-    t=setInterval(()=>{if(!w.isConnected)return clearInterval(t);if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
-      n--;if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
-    const b=$("#body");const halt=()=>{stop();b?.removeEventListener("pointerdown",halt);b?.removeEventListener("keydown",halt)};
-    b?.addEventListener("pointerdown",halt);b?.addEventListener("keydown",halt);aufraeumListe.push(()=>clearInterval(t))}
+    const k=weiterKarte(n,()=>{clearInterval(t);if(w.isConnected){w.textContent=text;w.click()}});aufraeumListe.push(()=>k.remove());
+    t=setInterval(()=>{if(!w.isConnected){k.remove();return clearInterval(t)}if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
+      n--;k.zahl(n);if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
+    aufraeumListe.push(()=>clearInterval(t))}
   function lesePause(sek){const w=$("#weiter");if(!w)return;pause=Date.now()+sek*1000;const text=w.textContent.replace(/ \(\d+\)$/,"");w.dataset.text=text;w.disabled=true;
     const tick=()=>{const r=Math.ceil((pause-Date.now())/1000);if(r<=0||!w.isConnected){clearInterval(pauseTimer);if(w.isConnected){w.disabled=false;w.textContent=text}return}
       w.textContent=`Erst lesen (${r})`};
@@ -740,6 +770,37 @@ function seiteStation(st){
     if(ctx.pruefer){if(ctx.pruefer()){sperre=true;setTimeout(vor,900)}else aufgabeZeigen();return}
     toast("Löse zuerst diesen Teil.");aufgabeZeigen()};
 }
+
+/* Große „Geschafft!“-Karte mit Weiter-Knopf und ablaufendem Balken (seit 04.12.2026, für alle Stationen gleich).
+   Bei Laptop-Stationen wird die vorhandene Erfolgs-Karte (agentRuf, mit Punkten und Merksatz) genommen und bleibt stehen. */
+/* Pause-Spiel zwischendurch (seit 04.12.2026, Talib: Minispiele, die Spaß machen). Ohne Note, nichts wird gespeichert, man kann es überspringen. */
+const PAUSE_ALLE=7;
+function pauseSpiel(st,weiter){aufraeumen();const sp=st.pause();
+  document.body.classList.add("agent","ag-spiel");aufraeumListe.push(()=>document.body.classList.remove("ag-spiel"));
+  $("#app").innerHTML=`<div class="leiste noprint"><div class="wo">${pix(st.id,22)}<span>${esc(st.titel)}</span></div><span class="pts">🎮 Pause-Spiel · ohne Note</span></div>
+    <h1>${esc(sp.titel)}</h1><div id="body"></div><div class="nav noprint"><span></span><button class="btn ghost" id="pweiter">Überspringen</button></div>`;
+  window.LP_AUFTRAG=sp.auftrag?{text:sp.auftrag,tier:tierInfo(agentTier()).emoji}:null;
+  let fertig=false;const ende=()=>{if(fertig)return;fertig=true;aufraeumen();document.body.classList.remove("agent","ag-spiel");weiter()};
+  const ctx={daten:{},geloest:false,speichern(){},fehler(){},beimVerlassen:f=>aufraeumListe.push(f),pruefer:null,loesung:null,
+    geschafft(){if(ctx.geloest)return;ctx.geloest=true;agentKonfetti(90);agentRuf("Super gespielt!","Weiter geht's mit der Station.");
+      const k=weiterKarte(4,ende);let n=4;const t=setInterval(()=>{n--;k.zahl(n);if(n<=0){clearInterval(t);ende()}},1000);aufraeumListe.push(()=>{clearInterval(t);k.remove()})}};
+  $("#pweiter").onclick=ende;
+  /* Auftrags-Karte wie bei den Teilen */
+  $("#body").innerHTML=`<div class="ag-intro"><p class="ai-kopf"><span>🎮 Pause! Kurz spielen, dann geht es weiter.</span></p><div class="ai-tier" aria-hidden="true">${tierInfo(agentTier()).emoji}</div>
+    <h2>${esc(sp.titel)}</h2><p class="ai-auftrag">${sp.auftrag||""}</p><button class="btn ai-los" id="ailos">Los geht's <span aria-hidden="true">➜</span></button><small class="ai-taste">ohne Note · oder <b>Enter</b> drücken</small></div>`;
+  const los=()=>{document.removeEventListener("keydown",taste,true);sp.zeige($("#body"),ctx)};
+  const taste=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();los()}};
+  document.addEventListener("keydown",taste,true);aufraeumListe.push(()=>document.removeEventListener("keydown",taste,true));
+  $("#ailos").onclick=los;scrollTo(0,0)}
+
+function weiterKarte(sek,los){let k=document.querySelector(".ag-ruf");
+  if(!k){k=document.createElement("div");k.className="ag-ruf";k.innerHTML="<b>Geschafft!</b>";document.body.append(k)}
+  k.classList.add("bleibt");k.removeAttribute("aria-hidden");k.setAttribute("role","status");
+  k.insertAdjacentHTML("beforeend",`<button class="btn wk-los" type="button">Weiter <span aria-hidden="true">➜</span> <em>${sek}</em></button><i class="wk-balken" aria-hidden="true"><u style="animation-duration:${sek}s"></u></i>`);
+  k.querySelector(".wk-los").onclick=()=>{k.remove();los()};
+  k.zahl=n=>{const e=k.querySelector(".wk-los em");if(e)e.textContent=n>0?n:"";if(n<=0)k.remove()};
+  setTimeout(()=>k.querySelector(".wk-los")?.focus({preventScroll:true}),50);
+  return k}
 
 /* Runden-Wechsel deutlich machen (seit 26.11.2026): Viele Teile haben mehrere Runden („Auftrag 2 von 4“).
    Springt die Zahl hoch, erscheint kurz „✓ Geschafft – jetzt Auftrag 2 von 4“, die neue Aufgabe gleitet herein und leuchtet kurz blau.
