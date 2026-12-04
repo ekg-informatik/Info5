@@ -8,6 +8,10 @@
 /* Nach dem Okay der Schule hier eintragen (Supabase → Project Settings → API). Nur der anon-Schlüssel! */
 const ONLINE={url:"https://dqopymysowroicfdwwhv.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxb3B5bXlzb3dyb2ljZmR3d2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNTk5NzMsImV4cCI6MjEwOTgzNTk3M30.-0X9oc6t_ezyPQLW-t6u6EWM02ETB8crrlHkb1RpJqs"};
 
+/* Info5 und Info7 teilen sich eine Datenbank: Klassen, die mit „WP“ anfangen, gehören zu Info7 */
+const IF5_KLASSE=k=>!/^WP/i.test(String(k||""));
+const nurIF5Plan=p=>p&&Array.isArray(p.klassen)?{...p,klassen:p.klassen.filter(x=>IF5_KLASSE(x.klasse)),plan:(p.plan||[]).filter(x=>IF5_KLASSE(x.klasse))}:p;
+
 const CLOUD=!!(ONLINE.url&&ONLINE.key&&/github\.io$/.test(location.hostname)&&window.supabase);
 const sb=CLOUD?window.supabase.createClient(ONLINE.url,ONLINE.key):null;
 
@@ -98,7 +102,7 @@ const db={
   },
   /* Klassen (mit Regel „Stationen öffnen“) und Stundenplan aller Klassen – ohne Namen, für die Anmeldeseite der Kinder */
   async plan(){
-    if(CLOUD){const {data,error}=await sb.rpc("plan_alle");if(error)throw error;return data}
+    if(CLOUD){const {data,error}=await sb.rpc("plan_alle");if(error)throw error;return nurIF5Plan(data)}
     const d=vdb.lesen();return{klassen:Object.entries(d.klassen).map(([klasse,r])=>({klasse,...r})),plan:d.plan};
   },
   /* Lebenszeichen (jede Minute, solange die Seite offen ist): hält das Tier besetzt */
@@ -158,7 +162,12 @@ const db={
       const sp=await sb.from("stundenplan").select("klasse,tag,von,min,gruppe");
       if(rg.error)throw rg.error;if(sp.error)throw sp.error;
       const regeln={};rg.data.forEach(r=>regeln[r.klasse]={modus:r.modus,start:r.start,stationen:r.stationen||{}});
-      const plan={klassen:rg.data,plan:sp.data};
+      /* Die Datenbank teilt sich Info5 mit Info7: Kurse „WP…“ gehören zu Info7 und bleiben hier unsichtbar */
+      for(const kl of Object.keys(regeln))if(!IF5_KLASSE(kl))delete regeln[kl];
+      const plan=nurIF5Plan({klassen:rg.data,plan:sp.data});
+      k.data=(k.data||[]).filter(r=>IF5_KLASSE(r.klasse));const ids=new Set(k.data.map(r=>r.id));
+      s.data=(s.data||[]).filter(r=>ids.has(r.kind_id));f.data=(f.data||[]).filter(r=>IF5_KLASSE(r.klasse));
+      if(a.data)a.data=a.data.filter(r=>r.klasse?IF5_KLASSE(r.klasse):ids.has(r.kind_id));
       for(const r of [k,s,f])if(r.error)throw r.error;
       const staende={};s.data.forEach(r=>{(staende[r.kind_id]=staende[r.kind_id]||{})[r.station]=r.prog});
       const freigaben={};f.data.forEach(r=>freigaben[r.klasse]={offen_bis:r.offen_bis?new Date(r.offen_bis).getTime():0,zu_bis:r.zu_bis?new Date(r.zu_bis).getTime():0});
