@@ -2708,6 +2708,21 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .up-teil{width:82px;height:66px;border-radius:12px;border:2px solid #1f2340;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .up-teil span{font-size:1.5rem}.up-teil b{font:600 .66rem/1.1 var(--sans);text-align:center}
 @media (max-width:640px){.gh,.dk,.ps,.bo{flex-direction:column}.pb-brett{width:100%}.fb-kiste{width:140px}}
+/* Ziehen deutlicher (04.12.2026): Beim Anfassen leuchten alle Ziele gestrichelt, über dem Ziel wird es grün und größer */
+.lp-ziel{outline:3px dashed #2f6fd6;outline-offset:3px;animation:lp-ziel-puls 1s ease-in-out infinite;transition:transform .15s,background .15s}
+.lp-ziel.offen{outline:4px solid #19b48f;outline-offset:4px;animation:none;transform:scale(1.06);background-color:rgba(25,180,143,.18)}
+@keyframes lp-ziel-puls{50%{outline-color:rgba(47,111,214,.35)}}
+.os-schirm:has(.os-datei.zieht) .os-o:not(.offen){outline:3px dashed #2f6fd6;outline-offset:2px;border-radius:14px;animation:lp-ziel-puls 1s ease-in-out infinite}
+.lp-daneben{font-size:1.15rem;color:#c23b2e;animation-duration:1.6s}
+.sm-tipp{outline:4px solid #f2643b;outline-offset:3px;animation:lp-ziel-puls2 1.1s ease-in-out infinite}
+@keyframes lp-ziel-puls2{50%{outline-color:rgba(242,100,59,.25)}}
+@media (prefers-reduced-motion:reduce){.lp-ziel,.sm-tipp,.os-schirm:has(.os-datei.zieht) .os-o{animation:none}}
+/* Datei im Auftrag als Bild (04.12.2026) */
+.lp-chip{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin:0 2px;padding:3px 10px 3px 6px;border-radius:10px;background:#fff4d6;border:2px solid #f2643b;color:#1f2340;font-weight:700;white-space:nowrap;animation:lp-chip 1.6s ease-in-out 2}
+.lp-chip svg{width:26px;height:auto;display:block}
+.lp-auftrag p b .lp-chip{color:#1f2340}
+@keyframes lp-chip{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.lp-chip{animation:none}}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2848,6 +2863,16 @@ body.agent .stempel{border:3px solid var(--coral);color:var(--coral);border-radi
 body.agent .stempel .z{font-family:var(--serif);font-weight:400}
 
 @media (prefers-reduced-motion:reduce){body.agent *,.ag-ruf{animation:none!important;transition:none!important}}
+/* Geschafft-Karte bleibt stehen, bis es weitergeht (seit 04.12.2026): Knopf „Weiter“ + Balken, der abläuft */
+.ag-ruf.bleibt{pointer-events:auto;animation:ag-ruf-ein .35s cubic-bezier(.2,1.3,.5,1) forwards;z-index:60;border:3px solid var(--mint,#19b48f);min-width:min(90vw,320px)}
+@keyframes ag-ruf-ein{from{opacity:0;transform:translate(-50%,-44%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.wk-los{margin-top:14px;min-height:54px;padding:10px 34px;font-size:1.25rem;background:var(--mint,#19b48f);border-color:var(--mint,#19b48f);color:#fff;animation:wk-glow 1.6s ease-in-out infinite}
+@keyframes wk-glow{50%{box-shadow:0 0 0 8px rgba(25,180,143,.25)}}
+.wk-los em{font-style:normal;opacity:.75;font-size:1rem;margin-left:4px}
+.wk-balken{display:block;width:100%;height:6px;border-radius:3px;background:rgba(25,180,143,.18);overflow:hidden;margin-top:12px}
+.wk-balken u{display:block;height:100%;background:var(--mint,#19b48f);transform-origin:left;animation:wk-ab linear forwards}
+@keyframes wk-ab{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.ag-ruf.bleibt,.wk-los{animation:none!important}.wk-balken{display:none}}
 </style>
 </head>
 <body>
@@ -2862,7 +2887,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="52f3f05906";
+const VERSION="529ee5c819";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -3790,6 +3815,11 @@ function seiteStation(st){
   window.LP_AUFTRAG=AG&&sch.auftrag?{text:sch.auftrag,tier:tierInfo(agentTier()).emoji}:null;
   sch.zeige($("#body"),ctx);
   rundenBeobachten($("#body"));
+  /* Nachholen (seit 04.12.2026): Ist ein Spiel schon im Ziel (ctx.fertig), aber noch nicht als gelöst gezählt – z. B. weil die Seite
+     zwischen Lösen und „Geschafft“ neu gezeichnet wurde –, zählt es jetzt. Vorher blieb so ein Teil „hängen“ (Foto 04.12.: Pfad lesen, leeres Fenster). */
+  {const nachholen=()=>{if(sperre||erledigt(i)||!ctx.fertig)return;let ok=false;try{ok=ctx.fertig()}catch(e){}if(ok&&ctx.pruefer)ctx.pruefer()};
+    const t0=setTimeout(nachholen,500);let t1=0;const b=$("#body"),spaeter=()=>{clearTimeout(t1);t1=setTimeout(nachholen,2500)};
+    b.addEventListener("pointerup",spaeter);b.addEventListener("keyup",spaeter);aufraeumListe.push(()=>{clearTimeout(t0);clearTimeout(t1)})}
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
@@ -3807,15 +3837,16 @@ function seiteStation(st){
     scrollTo(0,0)};
   /* „Weiter“ prüft automatisch: richtig → kurz Erfolg zeigen, dann weiter; falsch → bleiben, Rückmeldung steht da */
   let sperre=false,pause=0,letzterFehler=0,serie=0,pauseTimer=null;
-  /* Automatisch weiter (seit 26.11.2026): Ist ein Teil gelöst, zählt „Weiter“ 5 Sekunden herunter und geht dann von selbst weiter.
-     Tippt oder klickt das Kind in der Aufgabe, stoppt der Countdown – der Knopf pulsiert aber weiter. */
-  function autoWeiter(){const w=$("#weiter");if(!w||sperre)return;const text=w.disabled?(w.dataset.text||"Weiter"):w.textContent;let n=5,t=null;
-    const stop=()=>{clearInterval(t);if(w.isConnected){w.textContent=text}};
+  /* Automatisch weiter (seit 26.11.2026): Ist ein Teil gelöst, geht es nach ein paar Sekunden von selbst weiter.
+     Seit 04.12.2026 (Talib: Kinder merken nicht, dass sie fertig sind): Es erscheint IMMER die große Karte „Geschafft!“ mit
+     Knopf „Weiter“ und einem Balken, der abläuft. Klicken in der Aufgabe hält den Countdown NICHT mehr an (früher schon – dann blieb das Kind hängen). */
+  function autoWeiter(){const w=$("#weiter");if(!w||sperre)return;const text=w.disabled?(w.dataset.text||"Weiter"):w.textContent;
+    let n=AG&&sch.auftrag&&sch.merke?7:5,t=null;
     w.classList.add("puls");if(!w.disabled)w.textContent=`${text} (${n})`;
-    t=setInterval(()=>{if(!w.isConnected)return clearInterval(t);if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
-      n--;if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
-    const b=$("#body");const halt=()=>{stop();b?.removeEventListener("pointerdown",halt);b?.removeEventListener("keydown",halt)};
-    b?.addEventListener("pointerdown",halt);b?.addEventListener("keydown",halt);aufraeumListe.push(()=>clearInterval(t))}
+    const k=weiterKarte(n,()=>{clearInterval(t);if(w.isConnected){w.textContent=text;w.click()}});aufraeumListe.push(()=>k.remove());
+    t=setInterval(()=>{if(!w.isConnected){k.remove();return clearInterval(t)}if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
+      n--;k.zahl(n);if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
+    aufraeumListe.push(()=>clearInterval(t))}
   function lesePause(sek){const w=$("#weiter");if(!w)return;pause=Date.now()+sek*1000;const text=w.textContent.replace(/ \(\d+\)$/,"");w.dataset.text=text;w.disabled=true;
     const tick=()=>{const r=Math.ceil((pause-Date.now())/1000);if(r<=0||!w.isConnected){clearInterval(pauseTimer);if(w.isConnected){w.disabled=false;w.textContent=text}return}
       w.textContent=`Erst lesen (${r})`};
@@ -3826,6 +3857,17 @@ function seiteStation(st){
     if(ctx.pruefer){if(ctx.pruefer()){sperre=true;setTimeout(vor,900)}else aufgabeZeigen();return}
     toast("Löse zuerst diesen Teil.");aufgabeZeigen()};
 }
+
+/* Große „Geschafft!“-Karte mit Weiter-Knopf und ablaufendem Balken (seit 04.12.2026, für alle Stationen gleich).
+   Bei Laptop-Stationen wird die vorhandene Erfolgs-Karte (agentRuf, mit Punkten und Merksatz) genommen und bleibt stehen. */
+function weiterKarte(sek,los){let k=document.querySelector(".ag-ruf");
+  if(!k){k=document.createElement("div");k.className="ag-ruf";k.innerHTML="<b>Geschafft!</b>";document.body.append(k)}
+  k.classList.add("bleibt");k.removeAttribute("aria-hidden");k.setAttribute("role","status");
+  k.insertAdjacentHTML("beforeend",`<button class="btn wk-los" type="button">Weiter <span aria-hidden="true">➜</span> <em>${sek}</em></button><i class="wk-balken" aria-hidden="true"><u style="animation-duration:${sek}s"></u></i>`);
+  k.querySelector(".wk-los").onclick=()=>{k.remove();los()};
+  k.zahl=n=>{const e=k.querySelector(".wk-los em");if(e)e.textContent=n>0?n:"";if(n<=0)k.remove()};
+  setTimeout(()=>k.querySelector(".wk-los")?.focus({preventScroll:true}),50);
+  return k}
 
 /* Runden-Wechsel deutlich machen (seit 26.11.2026): Viele Teile haben mehrere Runden („Auftrag 2 von 4“).
    Springt die Zahl hoch, erscheint kurz „✓ Geschafft – jetzt Auftrag 2 von 4“, die neue Aufgabe gleitet herein und leuchtet kurz blau.
@@ -5487,7 +5529,11 @@ function dateiBild(name,{gesicht=true}={}){const e=name.split(".").pop().toLower
     <circle cx="18" cy="37" r="3" fill="${f}" opacity=".28"/><circle cx="46" cy="37" r="3" fill="${f}" opacity=".28"/><path d="M27 36.5 Q32 41 37 36.5" fill="none" stroke="#1f2340" stroke-width="2" stroke-linecap="round"/>`:""}
     <rect x="6" y="47" width="52" height="17" rx="2" fill="${f}"/><text x="32" y="59.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Fredoka,system-ui,sans-serif" fill="#fff">.${e}</text></svg>`}
 /* Auftragsleiste oben im Bildschirm: das Tier des Kindes + ein Satz. Gesetzt von seiteStation (window.LP_AUFTRAG). */
-const lpAuftrag=()=>{const a=window.LP_AUFTRAG;return a?`<div class="lp-auftrag"><span class="lp-tier">${a.tier}</span><p>${a.text}</p><span class="lp-reakt"></span></div>`:""};
+/* Seit 04.12.2026 (Talib: Kinder sehen nicht, welche Datei gemeint ist): Dateinamen im Auftrag erscheinen als Datei-Bild mit Namen,
+   genau so, wie die Datei im Spiel aussieht. Nur außerhalb von HTML-Tags ersetzen. */
+const LP_NAME_RE=/([A-Za-z0-9äöüÄÖÜß_-]+(?:\.[A-Za-z0-9äöüß_-]+)*\.(?:mp4|mp3|jpg|png|docx|pdf|exe|txt))(?![\w.])/g;
+const lpDateiChips=html=>String(html||"").split(/(<[^>]*>)/).map(t=>t.startsWith("<")?t:t.replace(LP_NAME_RE,n=>`<span class="lp-chip">${dateiBild(n)}<span>${n}</span></span>`)).join("");
+const lpAuftrag=()=>{const a=window.LP_AUFTRAG;return a?`<div class="lp-auftrag"><span class="lp-tier">${a.tier}</span><p>${lpDateiChips(a.text)}</p><span class="lp-reakt"></span></div>`:""};
 const lpMitAuftrag=()=>window.LP_AUFTRAG?" mit-auftrag":"";
 /* Deko für den Bildschirm-Hintergrund und den Schreibtisch unter dem Laptop */
 const LP_HIMMEL=`<div class="os-himmel" aria-hidden="true"><div class="os-sonne"></div><div class="os-wolke w1"></div><div class="os-wolke w2"></div><i class="os-vogel v1"></i><i class="os-vogel v2"></i></div>`;
@@ -5569,7 +5615,7 @@ function ordnerSpiel({titel,punkte=10,merke,text,auftrag,ordner,dateien,art="Sor
         if(!W.tempo)f.classList.add("schwebt")}};
   }
   naechste();
-  ctx.pruefer=()=>{if(S.fertig>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Räum zuerst alle Dateien ein.");return false};
+  ctx.fertig=()=>!!(S.fertig>=dateien.length);ctx.pruefer=()=>{if(S.fertig>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Räum zuerst alle Dateien ein.");return false};
   ctx.loesung=()=>{S.fertig=dateien.length;naechste()};
   if(ctx.geloest)schonGeloest(el);
 }}}
@@ -5590,7 +5636,7 @@ function laptop(innen,{leiste="",cls="",fort=null}={}){return`<div class="lp-sze
   ${LP_HIMMEL}${lpAuftrag()}${innen}
   <div class="os-leiste"><i class="os-start"></i><i class="os-app a1"></i><i class="os-app a2"></i><span class="os-rest" id="osr">${leiste}</span>${fort?lpDots(fort[0],fort[1]):""}<b class="os-uhr">${LP_UHR()}</b></div></div></div>${LP_TISCH}</div>${MLD}`}
 /* Runden-Auftrag in die Leiste oben schreiben (ersetzt die zweite Zeile im Bildschirm) */
-const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){p.innerHTML=html;return true}return false};
+const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){p.innerHTML=lpDateiChips(html);return true}return false};
 /* Effekte auf dem Bildschirm */
 function lpFx(el){const s=el.querySelector("#oss");
   const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
@@ -5621,18 +5667,29 @@ const lpPfad=(teile,{klick=false,zurueck=false}={})=>`<div class="lw-pfad">${zur
 
 /* Ziehen mit Feder, Neigung und Ziel-Erkennung. beimLoslassen(ziel) gibt true zurück, wenn das Element verschwindet. */
 function lpZiehbar(f,{ziele,beimLoslassen,beiKlick}){
-  let z=null,ueber=null,dx=0,dy=0,neig=0,raf=0;
+  /* Seit 04.12.2026 (Talib: Ziehen „nicht eindeutig genug“): Beim Anfassen leuchten alle Ziele gestrichelt auf.
+     Als Treffer zählt auch, wenn nur die Datei (nicht die Maus) über dem Ziel ist. Lässt man daneben los, kommt ein Hinweis. */
+  let z=null,ueber=null,dx=0,dy=0,neig=0,raf=0,an=[];
   const setze=()=>{f.style.transform=`translate3d(${dx}px,${dy}px,0) rotate(${neig}deg) scale(${z?1.08:1})`};
   const tick=()=>{neig*=.82;setze();if(z||Math.abs(neig)>.2)raf=requestAnimationFrame(tick)};
-  const drin=(o,e)=>{const r=o.getBoundingClientRect();return e.clientX>r.left-12&&e.clientX<r.right+12&&e.clientY>r.top-12&&e.clientY<r.bottom+12};
+  const drin=(o,e)=>{const r=o.getBoundingClientRect();return e.clientX>r.left-24&&e.clientX<r.right+24&&e.clientY>r.top-24&&e.clientY<r.bottom+24};
+  const deckung=o=>{const a=f.getBoundingClientRect(),r=o.getBoundingClientRect(),w=Math.min(a.right,r.right)-Math.max(a.left,r.left),h=Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top);
+    return w>0&&h>0?w*h/Math.max(1,a.width*a.height):0};
+  const treffer=e=>{const zs=ziele().filter(o=>o!==f&&!o.contains(f));const d=zs.find(o=>drin(o,e));if(d)return d;
+    let best=null,b=.3;zs.forEach(o=>{const q=deckung(o);if(q>b){b=q;best=o}});return best};
+  const leuchtAus=()=>{an.forEach(o=>o.classList.remove("lp-ziel","offen"));an=[];f.closest(".os-schirm")?.classList.remove("lp-zieht")};
   f.style.touchAction="none";
   f.addEventListener("pointerdown",e=>{if(f.dataset.aus||e.button>0)return;e.preventDefault();z={x:e.clientX-dx,y:e.clientY-dy,lx:e.clientX,sx:e.clientX,sy:e.clientY};
     f.setPointerCapture(e.pointerId);f.classList.add("zieht");f.closest(".lw")?.classList.add("lw-frei");cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)});
   f.addEventListener("pointermove",e=>{if(!z)return;dx=e.clientX-z.x;dy=e.clientY-z.y;neig=Math.max(-12,Math.min(12,neig+(e.clientX-z.lx)*.5));z.lx=e.clientX;
-    const t=ziele().find(o=>o!==f&&drin(o,e));if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}});
+    if(!an.length&&Math.hypot(e.clientX-z.sx,e.clientY-z.sy)>6){an=ziele().filter(o=>o!==f&&!o.contains(f));an.forEach(o=>o.classList.add("lp-ziel"));f.closest(".os-schirm")?.classList.add("lp-zieht")}
+    const t=treffer(e);if(t!==ueber){ueber?.classList.remove("offen");ueber=t;t?.classList.add("offen")}});
   const zurueck=()=>{const vx=dx,vy=dy;dx=0;dy=0;neig=0;setze();f.animate([{transform:`translate3d(${vx}px,${vy}px,0)`},{transform:"translate3d(0,0,0)"}],{duration:420,easing:"cubic-bezier(.3,1.5,.5,1)"})};
-  const los=e=>{if(!z)return;const weit=Math.hypot(e.clientX-z.sx,e.clientY-z.sy);z=null;f.classList.remove("zieht");setTimeout(()=>f.closest(".lw")?.classList.remove("lw-frei"),450);const t=ueber;ueber=null;t?.classList.remove("offen");
+  const daneben=()=>{const s=f.closest(".os-schirm");if(!s)return;const a=s.getBoundingClientRect(),r=f.getBoundingClientRect();
+    const p=document.createElement("b");p.className="os-pop lp-daneben";p.textContent="Zieh bis auf das Ziel!";p.style.left=(r.left-a.left+r.width/2)+"px";p.style.top=(r.top-a.top-20)+"px";s.append(p);setTimeout(()=>p.remove(),1600)};
+  const los=e=>{if(!z)return;const weit=Math.hypot(e.clientX-z.sx,e.clientY-z.sy);z=null;f.classList.remove("zieht");setTimeout(()=>f.closest(".lw")?.classList.remove("lw-frei"),450);const t=ueber||(weit>=6?treffer(e):null);ueber=null;leuchtAus();
     if(weit<6&&beiKlick){zurueck();beiKlick(e);return}
+    if(!t&&weit>=40)daneben();
     const r=t?beimLoslassen(t):false;if(r!==true&&r!=="halten")zurueck()};
   f.addEventListener("pointerup",los);f.addEventListener("pointercancel",los);
   return{zurueck,einsaugen(t,cb){f.dataset.aus=1;const a=f.getBoundingClientRect(),b=t.getBoundingClientRect(),st=f.style.transform||"";
@@ -5688,7 +5745,7 @@ function endungDoktor({titel,punkte=15,merke,auftrag,dateien,art="Ausprobieren"}
     el.querySelectorAll(".ed-end").forEach(c=>{const z=lpZiehbar(c,{ziele:()=>[pat],beimLoslassen:()=>{versuch(c.dataset.e,c);return c.dataset.e===D.echt},beiKlick:()=>versuch(c.dataset.e,c)})});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ed>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh eine Endung auf die kaputte Datei.");return false};
+  ctx.fertig=()=>!!(d.ed>=dateien.length);ctx.pruefer=()=>{if(d.ed>=dateien.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh eine Endung auf die kaputte Datei.");return false};
   ctx.loesung=()=>{d.ed=dateien.length;zeichne()};
 }}}
 
@@ -5706,7 +5763,7 @@ function endungMemory({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return
     if(a>>1===c>>1){d.ok.push(a>>1);ctx.speichern();offen.forEach(x=>{x.classList.add("fertig");fx.hopp(x)});fx.jubel(offen[1],"Paar!");offen=[];const dots=el.querySelector(".lp-dots");if(dots)dots.outerHTML=lpDots(d.ok.length,paare.length);
       if(d.ok.length>=paare.length)setTimeout(()=>ctx.geschafft(punkte),500)}
     else{sperre=true;offen.forEach(x=>fx.wackel(x));setTimeout(()=>{offen.forEach(x=>x.classList.remove("auf"));offen=[];sperre=false},900)}});
-  ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde zuerst alle Paare.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=paare.length);ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde zuerst alle Paare.");return false};
   ctx.loesung=()=>{d.ok=paare.map((_,i)=>i);ctx.speichern();el.querySelectorAll(".mm-k").forEach(b=>b.classList.add("auf","fertig"))};
 }}}
 
@@ -5728,7 +5785,7 @@ function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){retur
       else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`)}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
+  ctx.fertig=()=>!!(d.ei>=runden.length);ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
   ctx.loesung=()=>{d.ei=runden.length;zeichne()};
 }}}
 
@@ -5768,7 +5825,7 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
       el.querySelector("#cwok").onclick=pruef;cw.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();pruef()}}}
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}
     meldung(el,false,modus==="speichern"?"Öffne den richtigen Ordner und tippe auf „Hier speichern“.":modus==="finden"?"Öffne die Ordner bis zur Datei. Dann Doppelklick auf die Datei.":"Folge den Hinweisen. Das Codewort steht in der letzten Datei.");return false};
   ctx.loesung=()=>{d.rp=modus==="raetsel"?[]:ziel.slice();if(modus==="raetsel")d.v=code;zeichne()};
 }}}
@@ -5781,7 +5838,7 @@ function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}
   const farbe=k=>ORDNER_FARBE[lpOrdnerArt(pfad)]?.[0]||"#6fb1ff";
   const zeichne=()=>{const k=d.pz,ok=k===pfad.length;
     const inhalt=k==null?`<p class="pk-leer">👆 Tippe oben auf einen Ordner.</p>`:(()=>{const o=pfad.slice(0,k).reduce((a,n)=>a&&a[n],baum)||{},n=Object.keys(o).filter(x=>x!==datei);
-        return`<div class="lw-grid">${n.map(x=>typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}${ok?`<span id="pkplatz"></span>`:""}</div>${ok?"":`<p class="pk-nicht">Hier ist <b>${esc(datei)}</b> nicht.</p>`}`})();
+        return`<div class="lw-grid">${n.map(x=>typeof o[x]==="string"?lpDatei(x):lpOrdner(x,lpOrdnerArt(pfad))).join("")}${ok?lpDatei(datei,'id="pkneu"'):""}</div>${ok?"":`<p class="pk-nicht">Hier ist <b>${esc(datei)}</b> nicht.</p>`}`})();
     el.innerHTML=laptop(`<div class="pk-feld">
       <div class="pk-kette">${[["💻","Dieser PC"],...pfad.map(n=>["📁",n])].map(([ico,n],i)=>`<button class="pk-glied${d.pz===i?" an":""}${ok&&i===pfad.length?" richtig":""}" data-c="${i}">${i?ordnerBild(lpOrdnerArt(pfad)):LP_PC.replace(/width="18" height="18"/,'width="40" height="40"')}<span>${esc(n)}</span></button><i class="pk-pfeil">›</i>`).join("")}
         <span class="pk-datei${ok?" weg":""}" id="pkd">${dateiBild(datei)}<span>${esc(datei)}</span></span></div>
@@ -5789,13 +5846,13 @@ function pfadDetektiv({titel,punkte=10,merke,auftrag,pfad,datei,baum,art="Pfad"}
     const fx=lpFx(el);
     el.querySelectorAll(".pk-glied").forEach(c=>c.onclick=()=>{if(d.pz===pfad.length)return;const i=+c.dataset.c;d.pz=i;ctx.speichern();
       if(i===pfad.length){const quelle=el.querySelector("#pkd").getBoundingClientRect();zeichne();
-        const platz=el.querySelector("#pkplatz");platz.outerHTML=lpDatei(datei,'id="pkneu"');const neu=el.querySelector("#pkneu"),ziel=neu.getBoundingClientRect();
+        const neu=el.querySelector("#pkneu"),ziel=neu.getBoundingClientRect();
         neu.animate([{transform:`translate(${quelle.left-ziel.left}px,${quelle.top-ziel.top}px) scale(1.2)`},{transform:"none"}],{duration:600,easing:"cubic-bezier(.3,1.2,.5,1)"});
         fx.jubel(el.querySelector(".pk-glied.richtig"),"Da liegt sie!");setTimeout(()=>ctx.geschafft(punkte),700)}
       else{zeichne();ctx.fehler();fx.nein(el.querySelectorAll(".pk-glied")[i],"Hier nicht!")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben den Ordner an, in dem die Datei liegt.");return false};
+  ctx.fertig=()=>!!(d.pz===pfad.length);ctx.pruefer=()=>{if(d.pz===pfad.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe oben den Ordner an, in dem die Datei liegt.");return false};
   ctx.loesung=()=>{d.pz=pfad.length;zeichne()};
 }}}
 
@@ -5814,7 +5871,7 @@ function ordnerTiefe({titel,punkte=10,merke,auftrag,pfad,datei,antwort,art="Zäh
     if(+b.dataset.z===antwort){d.ok=true;ctx.speichern();b.classList.add("richtig");fx.jubel(b,"Genau!");
       el.querySelectorAll(".tf-name").forEach((n,k)=>setTimeout(()=>{n.dataset.n=k+1;n.classList.add("gezaehlt")},k*250));setTimeout(()=>ctx.geschafft(punkte),pfad.length*250+300)}
     else{ctx.fehler();fx.nein(b);fx.sag(false,"Zähl nur die farbigen Ordner. „Dieser PC“ und die Datei zählen nicht.")}});
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe auf die richtige Zahl.");return false};
+  ctx.fertig=()=>!!(d.ok);ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe auf die richtige Zahl.");return false};
   ctx.loesung=()=>{el.querySelector(`[data-z="${antwort}"]`).click()};
 }}}
 
@@ -5840,7 +5897,7 @@ function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){
     el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{if(String(b.dataset.z)===String(F.antwort[0]))weiter(b);else{ctx.fehler();fx.nein(b);fx.sag(false,F.tipp||"Zähl die Treffer noch einmal.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.sb>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Benutze das Suchfeld und beantworte die Frage.");return false};
+  ctx.fertig=()=>!!(d.sb>=fragen.length);ctx.pruefer=()=>{if(d.sb>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Benutze das Suchfeld und beantworte die Frage.");return false};
   ctx.loesung=()=>{d.sb=fragen.length;zeichne()};
 }}}
 
@@ -5868,7 +5925,7 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
       else{ctx.fehler();fehlR++;fx.nein(z);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};
+  ctx.fertig=()=>!!(d.sd>=fragen.length);ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};
   ctx.loesung=()=>{d.sd=fragen.length;zeichne()};
 }}}
 
@@ -5892,7 +5949,7 @@ function namenCheck({titel,punkte=10,merke,auftrag,karten,art="Entscheiden"}){re
     abl.forEach(b=>b.onclick=()=>urteil(b.dataset.g==="1",b));
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
+  ctx.fertig=()=>!!(d.nk>=karten.length);ctx.pruefer=()=>{if(d.nk>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortiere jede Datei: guter oder schlechter Name?");return false};
   ctx.loesung=()=>{d.nk=karten.length;zeichne()};
 }}}
 
@@ -5923,7 +5980,7 @@ function umbenennen({titel,punkte=15,merke,auftrag,runden,art="Umbenennen"}){ret
           else{ctx.fehler();fx.nein(inp,"Noch nicht");fx.sag(false,fehler)}}})});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ub>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf die Datei → „Umbenennen“ → Namen tippen → Enter.");return false};
+  ctx.fertig=()=>!!(d.ub>=runden.length);ctx.pruefer=()=>{if(d.ub>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf die Datei → „Umbenennen“ → Namen tippen → Enter.");return false};
   ctx.loesung=()=>{d.ub=runden.length;zeichne()};
 }}}
 
@@ -5946,7 +6003,7 @@ function neuerOrdner({titel,punkte=10,merke,auftrag,name,art="Anlegen"}){return{
     feld.querySelectorAll(".lp-icon").forEach(b=>b.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();fx.nein(b,"Freie Stelle!")}));
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf eine freie Stelle → Neu → Ordner.");return false};
+  ctx.fertig=()=>!!(d.ok);ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}meldung(el,false,"Rechtsklick auf eine freie Stelle → Neu → Ordner.");return false};
   ctx.loesung=()=>{d.ok=true;zeichne()};
 }}}
 
@@ -5959,7 +6016,7 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
     el.innerHTML=laptop(`<div class="sm-feld">
       <div class="sm-auftrag">${fertig?"Alle Aufträge erledigt!":M.auftrag}</div>
       <div class="sm-desk" id="smd"><span class="sm-t">💻 Laptop</span><div class="sm-dat">${d.o.laptop.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="laptop"`)).join("")}</div></div>
-      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="18" height="18"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer">Der Stick ist leer.</p>'}</div>`,{cls:"sm-stick",id:"smst",farbe:"#4a8fe6"})}
+      ${lpFenster("USB-Stick (E:)",LP_STICK.replace("<svg",'<svg width="18" height="18"'),`<div class="sm-dat">${d.o.stick.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="stick"`)).join("")||'<p class="lw-leer sm-hier">⬇ Zieh eine Datei hierher</p>'}</div>`,{cls:"sm-stick",id:"smst",farbe:"#4a8fe6"})}
       <button class="sm-korb" id="smk"><span>${LP_KORB(d.o.korb.length)}</span><b>Papierkorb</b></button>
       ${d.korbAuf?lpFenster("Papierkorb","🗑️",`<div class="sm-dat">${d.o.korb.map(n=>lpDatei(n,`data-n="${esc(n)}" data-von="korb"`)).join("")||'<p class="lw-leer">leer</p>'}</div>`,{cls:"auf sm-korbf",id:"smkf",farbe:"#8a93ad"}):""}
     </div>`,{leiste:fertig?"Fertig":"Zieh die Dateien",fort:[d.sm,missionen.length]});
@@ -5971,6 +6028,10 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
     const pruefe=()=>{if(M.test((o,n)=>d.o[o].includes(n))){fx.banner("Auftrag erledigt!");d.sm++;d.korbAuf=false;ctx.speichern();setTimeout(()=>{zeichne();if(d.sm>=missionen.length)ctx.geschafft(punkte)},1100)}};
     const raus=(von,n)=>{d.o[von]=d.o[von].filter(x=>x!==n)},rein=(o,n)=>{if(!d.o[o].includes(n))d.o[o].push(n)};
     const ziel=t=>t===stick?"stick":t===korb?"korb":"laptop";
+    /* Seit 04.12.2026: Was zu tun ist, leuchtet (Datei mit Ring, Ziel orange). zeig:{datei,von,ziel} in der Mission */
+    const Z=M.zeig;if(Z){const korbZu=Z.von==="korb"&&!d.korbAuf;
+      const dz=korbZu?null:el.querySelector(`.sm-feld .lp-icon.datei[data-von="${Z.von||"laptop"}"][data-n="${Z.datei}"]`);if(dz)dz.dataset.tipp="1";
+      const zz=korbZu?korb:{stick,korb,laptop:desk}[Z.ziel];zz?.classList.add("sm-tipp")}
     const wahlWeg=()=>fx.schirm.querySelectorAll(".sm-wahl").forEach(w=>w.remove());
     el.querySelectorAll(".sm-feld .lp-icon.datei").forEach(f=>{const von=f.dataset.von,n=f.dataset.n;
       const z=lpZiehbar(f,{ziele:()=>[desk,stick,korb].filter(x=>x),beimLoslassen:t=>{const zz=ziel(t);if(zz===von)return false;
@@ -5987,7 +6048,7 @@ function stickMission({titel,punkte=20,merke,auftrag,start,missionen,art="Auspro
         f.classList.add("haelt");return "halten"}})});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.sm>=missionen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst den Auftrag oben.");return false};
+  ctx.fertig=()=>!!(d.sm>=missionen.length);ctx.pruefer=()=>{if(d.sm>=missionen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst den Auftrag oben.");return false};
   ctx.loesung=()=>{d.sm=missionen.length;zeichne()};
 }}}
 
@@ -6014,7 +6075,7 @@ function korbRettung({titel,punkte=10,merke,auftrag,karten,art="Retten"}){return
       lpRechtsklick(b,(x,y)=>lpMenue(fx,x,y,[{id:"wieder",t:"Wiederherstellen",ico:"♻️"},{id:"loesch",t:"Endgültig löschen",ico:LP_MI.loesch}],id=>{if(id==="wieder")retten(b,z);else{fx.nein(b,"Lieber nicht!")}}))});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien vom Zettel aus dem Papierkorb auf den Laptop.");return false};
+  ctx.fertig=()=>!!(d.kr.length>=n);ctx.pruefer=()=>{if(d.kr.length>=n){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh die Dateien vom Zettel aus dem Papierkorb auf den Laptop.");return false};
   ctx.loesung=()=>{d.kr=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
@@ -6034,7 +6095,7 @@ function anruf({titel,punkte=15,merke,auftrag,szenen,art="Helfen"}){return{titel
       else{ctx.fehler();fx.nein(b);fx.sag(false,o[3]||"Das hilft dem Trainer nicht.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.an>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle den besten Tipp für den Trainer.");return false};
+  ctx.fertig=()=>!!(d.an>=szenen.length);ctx.pruefer=()=>{if(d.an>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle den besten Tipp für den Trainer.");return false};
   ctx.loesung=()=>{d.an=szenen.length;zeichne()};
 }}}
 
@@ -6071,13 +6132,13 @@ function einsatz({titel,punkte=15,merke,auftrag,szenen,art="Einsatz"}){return{ti
             ctx.fehler();fx.nein(b,"Nicht die");fx.sag(false,`Der Trainer braucht <b>${esc(S.datei)}</b>.`);return false},
           beiKlick:()=>fx.popAn(b,"Zieh sie raus!","#2f6fd6")})})};
       k.ondblclick=auf;k.onclick=()=>{fx.hopp(k);if(matchMedia("(pointer:coarse)").matches)auf();else fx.popAn(k,"Doppelklick!","#2f6fd6")}}
-    if(S.typ==="stick"){const st=el.querySelector("#ezs");
+    if(S.typ==="stick"){const st=el.querySelector("#ezs");st.classList.add("sm-tipp");
       el.querySelectorAll("#ezd .lp-icon").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[st],beimLoslassen:()=>{
           if(b.dataset.n===S.datei){const kopie=b.cloneNode(true);kopie.style.cssText="";b.after(kopie);kopie.classList.add("plopp");z.einsaugen(st,()=>{b.remove();fx.hopp(st);geschafft(st,"Kopiert!")});return true}
           ctx.fehler();fx.nein(b,"Falsche Datei");fx.sag(false,`Gesucht ist <b>${esc(S.datei)}</b>.`);return false}})})}
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.ez>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Hilf dem Trainer: Lies seine Nachricht.");return false};
+  ctx.fertig=()=>!!(d.ez>=szenen.length);ctx.pruefer=()=>{if(d.ez>=szenen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Hilf dem Trainer: Lies seine Nachricht.");return false};
   ctx.loesung=()=>{d.ez=szenen.length;zeichne()};
 }}}
 
@@ -6151,7 +6212,7 @@ function tastenMalen({titel,punkte=10,merke,auftrag,art="Finger"}){return{titel,
       else{ctx.fehler();fx.nein(b,"Anderer Finger!")}}));
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=R.length){ctx.geschafft(punkte);return true}meldung(el,false,"Mal zuerst alle Tasten an.");return false};
+  ctx.fertig=()=>!!(d.r>=R.length);ctx.pruefer=()=>{if(d.r>=R.length){ctx.geschafft(punkte);return true}meldung(el,false,"Mal zuerst alle Tasten an.");return false};
   ctx.loesung=()=>{d.r=R.length;d.ok=[...TAST_REIHEN.slice(1).join("")," "];zeichne()};
 }}}
 
@@ -6200,7 +6261,7 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
     lock=c;c.i=1;c.e.classList.add("lock");c.e.querySelector(".ar-t span").classList.add("ok");leucht()});
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
   if(d.n>=ziel)ende();else{naechst=performance.now()+200;raf=requestAnimationFrame(schleife)}
-  ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe die Buchstaben, bis der Zähler voll ist.");return false};
+  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe die Buchstaben, bis der Zähler voll ist.");return false};
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
@@ -6230,7 +6291,7 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel:ZIEL_=20,art="T
       if(d.n>=ziel){ende();ctx.geschafft(tfStrafe(punkte,d.f))}}
     else{d.f++;ctx.speichern();const l=loch(k.toLowerCase());if(l)fx.wackel(l);fx.blitz();agentSag(tfGrossHinweis(e,aktiv[0]?.c)||(l?"Da war keiner!":"Die Taste "+(k===" "?"Leertaste":k.toUpperCase())+" hat kein Loch."),"oops")}});
   if(d.n>=ziel)ende();else tim=setTimeout(takt,600);
-  ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Drück die Taste, wo der Maulwurf rausguckt.");return false};
+  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Drück die Taste, wo der Maulwurf rausguckt.");return false};
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
@@ -6260,7 +6321,7 @@ function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter:WOERTER_,ar
         setTimeout(()=>{d.w++;d.p=0;ctx.speichern();warte=false;zeichne(true);if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))},skin==="zug"?1100:1300)}
       else{el.querySelector(".nt-hinweis").innerHTML=tfHilfe(t[d.p]);tfLeucht(el,[t[d.p]])}}
     else{d.f++;ctx.speichern();tfRot(el,e.key);const b=el.querySelector(".ws-buehne>div");if(b)lpFx(el).wackel(b);agentSag(tfGrossHinweis(e,soll)||(soll===" "?"Leertaste – mit dem Daumen!":"Gesucht: "+soll),"oops")}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Wörter.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Wörter.");return false};
   ctx.loesung=()=>{d.w=woerter.length;zeichne()};
 }}}
 
@@ -6284,7 +6345,7 @@ function chatTippen({titel,punkte=15,merke,auftrag,zeilen:ZEILEN_,antworten,freu
         setTimeout(()=>{d.z++;d.p=0;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))},1500)}
       else{el.querySelector(".nt-hinweis").innerHTML=tfHilfe(t[d.p]);tfLeucht(el,[t[d.p]])}}
     else{d.f++;ctx.speichern();tfRot(el,e.key);lpFx(el).wackel(el.querySelector(".ch-eingabe"));agentSag(tfGrossHinweis(e,soll)||(soll===" "?"Leertaste – mit dem Daumen!":"Gesucht: "+soll),"oops")}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Schick zuerst alle Nachrichten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Schick zuerst alle Nachrichten.");return false};
   ctx.loesung=()=>{d.z=zeilen.length;zeichne()};
 }}}
 
@@ -6308,7 +6369,7 @@ function blitzWort({titel,punkte=15,merke,auftrag,woerter:WOERTER_,ms:MS_=1800,a
         setTimeout(()=>{d.w++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))},900)}}
     else{d.f++;falsch++;ctx.speichern();tfRot(el,e.key);lpFx(el).wackel(karte());
       if(falsch>=2){falsch=0;agentSag("Noch mal gucken! 👀","oops");zeige(1100)}else agentSag(tfGrossHinweis(e,soll)||"Hm, das passt nicht.","oops")}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Merk dir das Wort und tippe es.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Merk dir das Wort und tippe es.");return false};
   ctx.loesung=()=>{d.w=woerter.length;zeichne()};
 }}}
 
@@ -6329,7 +6390,7 @@ function nachtTippen({titel,punkte=20,merke,auftrag,zeilen:ZEILEN_,art="Tippen"}
       if(d.p>=t.length){d.z++;d.p=0;ctx.speichern();zeichne();if(!fertig())lpFx(el).banner(lpZuf(["Zeile geschafft!","Super!","Weiter so!"]));else ctx.geschafft(tfStrafe(punkte,d.f))}
       else{const s=el.querySelectorAll(".na-zeile span");s[d.p-1].className="ok";s[d.p].classList.add("jetzt")}}
     else{d.f++;ctx.speichern();lpFx(el).wackel(el.querySelector(".na-zeile"));agentSag(tfGrossHinweis(e,soll)||(soll===" "?"Leertaste!":"Gesucht: "+soll),"oops")}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Zeilen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Zeilen.");return false};
   ctx.loesung=()=>{d.z=zeilen.length;zeichne()};
 }}}
 
@@ -6352,7 +6413,7 @@ function sonderTasten({titel,punkte=15,merke,auftrag,start,schritte,art="Tasten"
       if(d.p>=n){d.s++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(tfStrafe(punkte,d.f));else lpFx(el).jubel(el.querySelector(".sw-info"))}
       else{ctx.speichern();zeichne()}}
     else{d.f++;ctx.speichern();tfRot(el,k);lpFx(el).wackel(el.querySelector(".sw-info"));agentSag(so==="Backspace"?"Die Rücktaste ⌫ ist oben rechts!":so==="Enter"?"Enter ↵ ist rechts, groß!":tfGrossHinweis(e,so)||"Gesucht: "+so,"oops")}},{sonder:true});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach zuerst alle Schritte.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach zuerst alle Schritte.");return false};
   ctx.loesung=()=>{d.s=schritte.length;zeichne()};
 }}}
 
@@ -6382,7 +6443,7 @@ function tempoRennen({titel,punkte=10,merke,auftrag,satz,art="Tempo"}){return{ti
         d.platz=platz===1?"🥇 Du hast gewonnen!":d.zeit<SCHNECKE?"🥈 Schneller als die Schnecke!":"🐌 Die Schnecke war schneller – noch mal!";
         neuRek=rekord(id,d.zeit,true);start=0;ctx.speichern();zeichne();lpFx(el).banner("Ziel! 🏁");ctx.geschafft(tfStrafe(punkte,f))}}
     else{f++;const z=el.querySelector(".tr-satz");if(z)lpFx(el).wackel(z);agentSag(tfGrossHinweis(e,satz[p])||"Gesucht: "+(satz[p]===" "?"Leertaste":satz[p]),"oops")}});
-  ctx.pruefer=()=>{if(d.zeit){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe den Satz – die Rakete fliegt mit!");return false};
+  ctx.fertig=()=>!!(d.zeit);ctx.pruefer=()=>{if(d.zeit){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe den Satz – die Rakete fliegt mit!");return false};
   ctx.loesung=()=>{d.zeit=d.zeit||15000;zeichne()};
 }}}
 
@@ -6427,7 +6488,7 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
             else{f.textContent="😵";f.classList.add("aufgabe");z.textContent="💤";b.innerHTML=`Das dauert <b>${t}</b>! Ich gebe auf …`;fx.banner("Sicher! 🛡️");d.ph=2;ctx.speichern();ctx.geschafft(punkte)}}},45)}}};
   ctx.beimVerlassen(()=>clearInterval(lauf));
   zeichne();
-  ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,"Lass zuerst den Hacker-Roboter arbeiten.");return false};
+  ctx.fertig=()=>!!(d.ph>=2);ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,"Lass zuerst den Hacker-Roboter arbeiten.");return false};
   ctx.loesung=()=>{d.ph=2;zeichne()};
 }}}
 
@@ -6462,7 +6523,7 @@ function wischSpiel(o){const {titel,punkte=10,merke,auftrag,art}=o;return{titel,
       if(Math.abs(dx)>80)wahl(dx>0?1:0);else{c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform=""}}};
   binde();kn.forEach(b=>b.onclick=()=>wahl(+b.dataset.w));
   const t=e=>{if(e.key==="ArrowLeft")wahl(0);if(e.key==="ArrowRight")wahl(1)};document.addEventListener("keydown",t);ctx.beimVerlassen(()=>document.removeEventListener("keydown",t));
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier zuerst alle Karten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier zuerst alle Karten.");return false};
   ctx.loesung=()=>{d.i=karten.length;ctx.speichern()};
 }}}
 const daumenCheck=({titel,punkte=10,merke,auftrag,karten,art="Passwort"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Daumen-Check",fertigText:"Alle geprüft! 🔍",
@@ -6498,7 +6559,7 @@ function knackSortieren({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){r
   el.querySelectorAll(".ks-pw").forEach(b=>lpZiehbar(b,{ziele:()=>zonen,beimLoslassen:t=>rein(b,t),
     beiKlick:()=>{el.querySelectorAll(".ks-pw.gewaehlt").forEach(x=>x.classList.remove("gewaehlt"));gewaehlt=b;b.classList.add("gewaehlt");zonen.forEach(z=>z.classList.add("waehlbar"))}}));
   zonen.forEach(z=>z.addEventListener("click",()=>{if(!gewaehlt)return;const b=gewaehlt;gewaehlt=null;b.classList.remove("gewaehlt");zonen.forEach(x=>x.classList.remove("waehlbar"));rein(b,z)}));
-  ctx.pruefer=()=>{if(d.ok.length>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh jedes Passwort in eine Sanduhr.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=karten.length);ctx.pruefer=()=>{if(d.ok.length>=karten.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh jedes Passwort in eine Sanduhr.");return false};
   ctx.loesung=()=>{d.ok=[...karten];ctx.speichern()};
 }}}
 
@@ -6545,7 +6606,7 @@ function satzMaschine({titel,punkte=10,merke,auftrag,saetze:SAETZE_,art="Passwor
       setTimeout(()=>{fl.remove();slot.textContent=pw[i];slot.classList.add("ok");
         if(d.p>=pw.length){fx.banner(pw);setTimeout(()=>{d.s++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(punkte)},1500)}},420)})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe die Wörter der Reihe nach an.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe die Wörter der Reihe nach an.");return false};
   ctx.loesung=()=>{d.s=saetze.length;zeichne()};
 }}}
 
@@ -6566,7 +6627,7 @@ function satzTippen({titel,punkte=10,merke,auftrag,satz,hilfe:HILFE_=false,art="
     ctx.fehler();fx.wackel(el.querySelector(".st5-fenster"));const i=[...inp.value].findIndex((c,k)=>c!==pw[k]);
     agentSag(i>=0?`Das ${i+1}. Zeichen stimmt nicht.`:inp.value.length<pw.length?"Da fehlt noch was!":"Zu lang!","oops")};
   el.querySelector("#stok").onclick=los;inp.onkeydown=e=>{if(e.key==="Enter")los()};
-  ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}los();return d.ok};
+  ctx.fertig=()=>!!(d.ok);ctx.pruefer=()=>{if(d.ok){ctx.geschafft(punkte);return true}los();return d.ok};
   ctx.loesung=()=>{inp.value=pw;pruef()};
 }}}
 
@@ -6586,7 +6647,7 @@ function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwo
       el.querySelector("#hdz").textContent=`${d.ok.length}/${ziel}`;
       if(d.ok.length>=ziel){setTimeout(()=>tfFertig(el,"Alle durchschaut! 🕵️"),600);ctx.geschafft(punkte)}}
     else{ctx.fehler();b.classList.add("sicher");fx.popAn(b,"Sicher! ✓","#0f7a5f",0,-30);agentSag("Das steht nirgends im Profil.","oops")}});
-  ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Passwörter, die man aus dem Profil erraten kann.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=ziel);ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Passwörter, die man aus dem Profil erraten kann.");return false};
   ctx.loesung=()=>{d.ok=karten.map((k,i)=>k[1]?i:-1).filter(i=>i>=0);ctx.speichern()};
 }}}
 
@@ -6608,7 +6669,7 @@ function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){re
           w.querySelector(".hc-weiter").onclick=()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}},1500)}
       else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
   ctx.loesung=()=>{d.s=szenen.length;zeichne()};
 }}}
 
@@ -6632,7 +6693,7 @@ function wimmelZimmer({titel,punkte=10,merke,auftrag,art="Suchen"}){return{titel
       const z=el.querySelector("#wzz b");z.textContent=d.ok.length;fx.hopp(z.parentNode);
       if(d.ok.length>=ziel){setTimeout(()=>tfFertig(el,"Alle Verstecke gefunden! 🔍"),700);ctx.geschafft(punkte)}}
     else{b.classList.add("okay");fx.popAn(b,"Okay ✓","#0f7a5f",0,-20);agentSag(x.info,"gut")}});
-  ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} gefährlichen Stellen.`);return false};
+  ctx.fertig=()=>!!(d.ok.length>=ziel);ctx.pruefer=()=>{if(d.ok.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} gefährlichen Stellen.`);return false};
   ctx.loesung=()=>{d.ok=DINGE.filter(x=>x.gefahr).map(x=>x.id);ctx.speichern()};
 }}}
 
@@ -6658,7 +6719,7 @@ function schluesselBund({titel,punkte=10,merke,auftrag,art="Passwort"}){return{t
           if(Object.keys(d.zu).length>=APPS.length){d.ph=2;ctx.speichern();zeichne();fx.banner("Jedes Konto eigenes Passwort! 🛡️");ctx.geschafft(punkte)}else zeichne()});return true}})})}
     if(d.ph===2)tfFertig(el,"Jedes Konto eigener Schlüssel! 🔑")};
   zeichne();
-  ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,d.ph===0?"Lass zuerst den Hacker los.":"Gib jedem Konto einen eigenen Schlüssel.");return false};
+  ctx.fertig=()=>!!(d.ph>=2);ctx.pruefer=()=>{if(d.ph>=2){ctx.geschafft(punkte);return true}meldung(el,false,d.ph===0?"Lass zuerst den Hacker los.":"Gib jedem Konto einen eigenen Schlüssel.");return false};
   ctx.loesung=()=>{d.ph=2;APPS.forEach(([id],i)=>d.zu[id]=KEYS[i][0]);zeichne()};
 }}}
 
@@ -6686,7 +6747,7 @@ function passwortAendern({titel,punkte=10,merke,auftrag,alt="Blau#Hund7",art="Pa
         d.s=3;ctx.speichern();zeichne();fx.banner("Gespeichert! 🔐");ctx.geschafft(punkte)}}
     if(s>=3)tfFertig(el,"Passwort geändert! 🔐")};
   zeichne();
-  ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Ändere zuerst das Passwort.");return false};
+  ctx.fertig=()=>!!(d.s>=3);ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Ändere zuerst das Passwort.");return false};
   ctx.loesung=()=>{d.s=3;zeichne()};
 }}}
 
@@ -6708,7 +6769,7 @@ function pwDuell({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Passwort"}){re
       if(i===stark){fx.jubel(s,"Richtig getippt!");agentSag("Genau! Länger und gemischter gewinnt.","gut")}else{ctx.fehler();agentSag("Das andere war stärker – schau auf die Länge!","oops")}},2300);
     setTimeout(()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)},4300)};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe immer das stärkere Passwort an.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe immer das stärkere Passwort an.");return false};
   ctx.loesung=()=>{d.r=paare.length;zeichne()};
 }}}
 
@@ -6739,7 +6800,7 @@ function pwMixer({titel,punkte=10,merke,auftrag,art="Passwort"}){return{titel,pu
   el.querySelectorAll(".mx-z").forEach(b=>b.onclick=()=>add(b.dataset.id));
   el.querySelector("#mxn").onclick=()=>{if(d.fertig)return;d.pw="";d.arten=[];ctx.speichern();zeige()};
   zeige();if(d.fertig)tfFertig(el,"Ewig sicher! 🥤");
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}meldung(el,false,"Mix alle 4 Zutaten, bis das Passwort „ewig“ hält.");return false};
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}meldung(el,false,"Mix alle 4 Zutaten, bis das Passwort „ewig“ hält.");return false};
   ctx.loesung=()=>{d.pw="Pinguin7!rakeTe";d.arten=Z.map(z=>z[0]);d.fertig=true;zeige()};
 }}}
 
@@ -6800,7 +6861,7 @@ function zweiFaktor({titel,punkte=15,merke,auftrag,pw="Mond7!Eis#Bahn",art="Pass
       el.querySelector("#zfnein").onclick=()=>{d.s=3;ctx.speichern();zeichne();lpFx(el).banner("Hacker ausgesperrt! 🛡️");ctx.geschafft(punkte)}}
     if(s>=3)fx.hopp(el.querySelector(".zf-stopp"))};
   zeichne();
-  ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Mach zuerst alle Schritte an der Tür.");return false};
+  ctx.fertig=()=>!!(d.s>=3);ctx.pruefer=()=>{if(d.s>=3){ctx.geschafft(punkte);return true}meldung(el,false,"Mach zuerst alle Schritte an der Tür.");return false};
   ctx.loesung=()=>{d.s=3;zeichne()};
 }}}
 
@@ -6832,7 +6893,7 @@ function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,
         st.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
       else{ctx.fehler();fx.nein(b,"Anderer Trick!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Drück auf jede Nachricht den passenden Stempel.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Drück auf jede Nachricht den passenden Stempel.");return false};
   ctx.loesung=()=>{d.gelesen=true;d.r=runden.length;zeichne()};
 }}}
 
@@ -6859,7 +6920,7 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
         if(d.an.length>=ziel){setTimeout(()=>tfFertig(el,"Alles entlarvt! 🚩"),700);ctx.geschafft(punkte)}}
       else{ctx.fehler();fx.nein(s,"Das ist normal");if(leicht()){const n=teile.findIndex((t,k)=>t[1]&&!d.an.includes(k)),h=el.querySelector(`.fj-st[data-i="${n}"]`);h?.classList.add("hinweis")}}})};
   zeichne();
-  ctx.pruefer=()=>{if(d.an.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} verdächtigen Stellen.`);return false};
+  ctx.fertig=()=>!!(d.an.length>=ziel);ctx.pruefer=()=>{if(d.an.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} verdächtigen Stellen.`);return false};
   ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
 }}}
 
@@ -6885,7 +6946,7 @@ function urlDetektiv({titel,punkte=10,merke,auftrag,runden:RUNDEN_,art="Fake"}){
     el.querySelector("#ude").onclick=()=>{if(warte)return;if(von==null){warte=true;el.querySelector(".ud-url").classList.add("echt");el.querySelector("#udg").innerHTML="✅ "+grund;fx.jubel(el.querySelector(".ud-url"),"Echt!");weiter()}
       else{ctx.fehler();fx.nein(el.querySelector("#ude"),"Da stimmt was nicht!")}}};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Adressen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf zuerst alle Adressen.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -6908,7 +6969,7 @@ function popupAlarm({titel,punkte=15,merke,auftrag,ziel:ZIEL_=10,art="Fake"}){re
   const ende=()=>{aus=true;clearTimeout(tim);F.querySelectorAll(".pp-pop").forEach(p=>p.remove());tfFertig(el,"Alles zu! 🧹")};
   ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim)});
   if(d.n>=ziel)ende();else tim=setTimeout(takt,500);
-  ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Schließ die Pop-ups mit ✕.");return false};
+  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,"Schließ die Pop-ups mit ✕.");return false};
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
@@ -6935,7 +6996,7 @@ function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){
         el.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
       else{ctx.fehler();fx.nein(b,"Schau, was die Werkzeuge sagen!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung Schritt für Schritt.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung Schritt für Schritt.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -6955,7 +7016,7 @@ function memoryPaare({titel,punkte=10,merke,auftrag,paare:PAARE_,art="Memory"}){
       if(a[0]===c[0]){setTimeout(()=>{d.ok.push(a[0]);ctx.speichern();offen.forEach(x=>karte(x).classList.add("weg"));fx.jubel(b,"Paar!");offen=[];sperr=false;
         const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.ok.length,paare.length);if(d.ok.length>=paare.length){setTimeout(()=>tfFertig(el,"Alle Paare! 🧠"),600);ctx.geschafft(punkte)}},450)}
       else setTimeout(()=>{offen.forEach(x=>{const e=karte(x);fx.wackel(e);setTimeout(()=>dreh(e,false),250)});offen=[];setTimeout(()=>sperr=false,450)},1300)}});
-  ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Paare.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=paare.length);ctx.pruefer=()=>{if(d.ok.length>=paare.length){ctx.geschafft(punkte);return true}meldung(el,false,"Finde alle Paare.");return false};
   ctx.loesung=()=>{d.ok=paare.map((p,i)=>i);ctx.speichern()};
 }}}
 
@@ -6974,7 +7035,7 @@ function kettenbrief({titel,punkte=10,merke,auftrag,art="Fake"}){return{titel,pu
     el.querySelectorAll(".kb6-a").forEach(a=>a.onclick=()=>{if(a.dataset.w==="1"){d.st=6;ctx.speichern();zeichne();lpFx(el).banner("Kette gestoppt! ✂️");ctx.geschafft(punkte)}
       else{ctx.fehler();fx.nein(a,"Dann geht es weiter!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(d.st>=6){ctx.geschafft(punkte);return true}meldung(el,false,"Schau dir an, was passiert – und stopp die Kette.");return false};
+  ctx.fertig=()=>!!(d.st>=6);ctx.pruefer=()=>{if(d.st>=6){ctx.geschafft(punkte);return true}meldung(el,false,"Schau dir an, was passiert – und stopp die Kette.");return false};
   ctx.loesung=()=>{d.st=6;zeichne()};
 }}}
 
@@ -6999,7 +7060,7 @@ function meldenBlockieren({titel,punkte=10,merke,auftrag,art="Chat"}){return{tit
       else falsch(b,"Nicht das!")});
     if(s>=5)tfFertig(el,"Gemeldet & blockiert! ⛔")};
   zeichne();
-  ctx.pruefer=()=>{if(d.s>=5){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte: Screenshot, Melden, Blockieren.");return false};
+  ctx.fertig=()=>!!(d.s>=5);ctx.pruefer=()=>{if(d.s>=5){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte: Screenshot, Melden, Blockieren.");return false};
   ctx.loesung=()=>{d.s=5;d.foto=true;zeichne()};
 }}}
 
@@ -7038,7 +7099,7 @@ function drohnenJagd({titel,punkte=10,merke,auftrag,art="Klick"}){return{titel,p
   const d=ctx.daten.lp||(ctx.daten.lp={});let w=-1,treffer=0,ds=[],raf=0,letzt=performance.now(),live=false,aus=false,combo=0,letzterT=0;const tims=[];
   el.innerHTML=laptop(`<div class="kb-feld dj"><div class="dj-feld" id="djf"><div class="dj-hp" id="djhp"><span>MEGA-DROHNE</span><i></i></div></div><div class="ar-zahl" id="djz">🎯 bereit</div></div>`,{leiste:"Drohnen-Jagd"});
   const F=el.querySelector("#djf"),fx=lpFx(el),hp=el.querySelector("#djhp"),z=el.querySelector("#djz");
-  if(d.fertig){tfFertig(el,"Drohnen-Chef! 🏆");ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(d.fertig){tfFertig(el,"Drohnen-Chef! 🏆");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const ROT="#ff4d4d",BUNT=["#2f9bff","#22c493","#ffb020","#a066ff"];
   const neu=(typ,farbe,bei)=>{const gr=typ==="boss"?150:typ==="mini"?52:typ==="vogel"?84:Math.max(60,86-treffer*2),b=document.createElement("button");
     b.dataset.t=typ;b.className="dj-d"+(typ==="vogel"?" vogel":typ==="boss"?" boss":"");b.style.width=gr+"px";b.style.height=gr*.7+"px";b.innerHTML=typ==="vogel"?VOGEL:DROHNE(typ==="mini"?"#ff9a3d":farbe,typ==="boss");
@@ -7083,7 +7144,7 @@ function drohnenJagd({titel,punkte=10,merke,auftrag,art="Klick"}){return{titel,p
   F.addEventListener("pointerdown",e=>{if(live&&e.target===F){combo=0;agentSag("Knapp daneben!","oops")}});
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf);tims.forEach(clearTimeout)});
   lpLos(el,()=>{raf=requestAnimationFrame(schleife);weiter()},()=>aus);
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}meldung(el,false,"Fang zuerst alle Drohnen.");return false};
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(punkte);return true}meldung(el,false,"Fang zuerst alle Drohnen.");return false};
   ctx.loesung=()=>{d.fertig=true;ctx.speichern()};
 }}}
 
@@ -7103,7 +7164,7 @@ function tresorDoppel({titel,punkte=10,merke,auftrag,art="Doppelklick"}){return{
       ()=>{if(b.classList.contains("auf"))return;b.classList.remove("zu");void b.offsetWidth;b.classList.add("zu");fx.popAn(b,"Doppelt!","#f2643b",0,-50);agentSag("Zweimal ganz schnell klicken!","oops")}))};
   ctx.beimVerlassen(()=>{aus=true;tims.forEach(clearTimeout)});
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=RUNDEN.length){ctx.geschafft(punkte);return true}meldung(el,false,"Öffne alle Tresore mit Doppelklick.");return false};
+  ctx.fertig=()=>!!(d.r>=RUNDEN.length);ctx.pruefer=()=>{if(d.r>=RUNDEN.length){ctx.geschafft(punkte);return true}meldung(el,false,"Öffne alle Tresore mit Doppelklick.");return false};
   ctx.loesung=()=>{d.r=RUNDEN.length;zeichne()};
 }}}
 
@@ -7116,7 +7177,7 @@ function virenJagd({titel,punkte=10,merke,auftrag,art="Rechtsklick"}){return{tit
   const fx=lpFx(el),D=el.querySelector("#vjd"),icons=[...D.querySelectorAll(".lp-icon")];
   const zu=()=>{menue?.remove();menue=null};
   const fertig=()=>{aus=true;clearTimeout(tim);icons.forEach(i=>i.classList.remove("krank"));zu();tfFertig(el,"Computer sauber! 🧹")};
-  if(d.n>=ZIEL){fertig();ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(d.n>=ZIEL){fertig();ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const anstecken=()=>{if(aus)return;const frei=icons.filter(i=>!i.classList.contains("krank"));const max=d.n>=ZIEL/2?2:1;
     if(icons.filter(i=>i.classList.contains("krank")).length<max&&frei.length){const i=lpZuf(frei);i.classList.add("krank");fx.hopp(i)}tim=setTimeout(anstecken,1200)};
   icons.forEach(ic=>{ic.addEventListener("click",()=>{if(aus)return;if(ic.classList.contains("krank")){fx.popAn(ic,"Rechtsklick!","#f2643b",0,-46);agentSag("Mit der RECHTEN Maustaste klicken!","oops")}});
@@ -7132,7 +7193,7 @@ function virenJagd({titel,punkte=10,merke,auftrag,art="Rechtsklick"}){return{tit
   fx.schirm.addEventListener("pointerdown",e=>{if(menue&&!menue.contains(e.target))zu()});
   ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim)});
   lpLos(el,()=>{lpSchrei(el,"VIREN-ALARM!","Rechtsklick auf den Käfer!","#c23b2e");setTimeout(anstecken,900)},()=>aus);
-  ctx.pruefer=()=>{if(d.n>=ZIEL){ctx.geschafft(punkte);return true}meldung(el,false,"Entferne die Viren mit Rechtsklick.");return false};
+  ctx.fertig=()=>!!(d.n>=ZIEL);ctx.pruefer=()=>{if(d.n>=ZIEL){ctx.geschafft(punkte);return true}meldung(el,false,"Entferne die Viren mit Rechtsklick.");return false};
   ctx.loesung=()=>{d.n=ZIEL;fertig()};
 }}}
 
@@ -7155,7 +7216,7 @@ function scannerHalten({titel,punkte=10,merke,auftrag,art="Halten"}){return{tite
     s.addEventListener("contextmenu",e=>e.preventDefault())};
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=RUNDEN.length){ctx.geschafft(punkte);return true}meldung(el,false,"Halte die Maustaste auf dem Scanner gedrückt.");return false};
+  ctx.fertig=()=>!!(d.r>=RUNDEN.length);ctx.pruefer=()=>{if(d.r>=RUNDEN.length){ctx.geschafft(punkte);return true}meldung(el,false,"Halte die Maustaste auf dem Scanner gedrückt.");return false};
   ctx.loesung=()=>{d.r=RUNDEN.length;zeichne()};
 }}}
 
@@ -7174,7 +7235,7 @@ function kofferPacken({titel,punkte=10,merke,auftrag,art="Ziehen"}){return{titel
       z.einsaugen(t,()=>{d.ok.push(i);ctx.speichern();zeichne();if(d.ok.length>=DINGE.length){lpSchrei(el,"ABFLUG!","Der Koffer ist voll.","#19b48f");ctx.geschafft(punkte)}});
       fx.jubel(t,DINGE[i][1]==="muell"?"Weg damit!":"Eingepackt!");return true}})})};
   zeichne();
-  ctx.pruefer=()=>{if(d.ok.length>=DINGE.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh alles in den Koffer – die Stinke-Socken in den Müll.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=DINGE.length);ctx.pruefer=()=>{if(d.ok.length>=DINGE.length){ctx.geschafft(punkte);return true}meldung(el,false,"Zieh alles in den Koffer – die Stinke-Socken in den Müll.");return false};
   ctx.loesung=()=>{d.ok=DINGE.map((x,i)=>i);zeichne()};
 }}}
 
@@ -7190,7 +7251,7 @@ function scrollSuche({titel,punkte=10,merke,auftrag,art="Scrollen"}){return{tite
   el.querySelectorAll(".ss-code").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;if(d.ok.includes(t))return;d.ok.push(t);ctx.speichern();b.classList.add("gefunden");fx.popAn(b,"Gefunden!","#0f7a5f",0,-30);
     const s=el.querySelectorAll(".ss-fund span")[t];s.textContent=TEILE[t];s.classList.add("ok");
     if(d.ok.length>=TEILE.length){lpSchrei(el,"CODE KOMPLETT!","7 – 3 – 9","#19b48f");setTimeout(()=>tfFertig(el,"Code komplett! 🔐"),900);ctx.geschafft(punkte)}});
-  ctx.pruefer=()=>{if(d.ok.length>=TEILE.length){ctx.geschafft(punkte);return true}meldung(el,false,"Scroll durch die Karte und klick die 3 Code-Teile an.");return false};
+  ctx.fertig=()=>!!(d.ok.length>=TEILE.length);ctx.pruefer=()=>{if(d.ok.length>=TEILE.length){ctx.geschafft(punkte);return true}meldung(el,false,"Scroll durch die Karte und klick die 3 Code-Teile an.");return false};
   ctx.loesung=()=>{d.ok=[0,1,2];ctx.speichern()};
 }}}
 
@@ -7211,7 +7272,7 @@ function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten"}){return{tit
   const d=ctx.daten.lp||(ctx.daten.lp={});d.f=d.f||0;let w=-1,treffer=0,us=[],raf=0,letzt=performance.now(),live=false,aus=false,bossI=0;const tims=[];
   el.innerHTML=laptop(`<div class="kb-feld ti"><div class="ti-feld" id="tif">${Array.from({length:40},(_,i)=>`<i class="ti-stern" style="left:${(i*53)%100}%;top:${(i*37)%92}%;--v:${(i%7)*.3}s"></i>`).join("")}<div class="ti-kanone" id="tik">🚀</div></div><div class="ar-zahl" id="tiz">🛸 bereit</div></div>`,{leiste:"Tasten-Invasion"});
   const F=el.querySelector("#tif"),fx=lpFx(el),z=el.querySelector("#tiz"),FARB=["#ff9fb8","#8fe0a8","#ffbf7a","#c3a6ff","#8fb8ff"];
-  if(d.fertig){tfFertig(el,"Erde gerettet! 🌍");ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(d.fertig){tfFertig(el,"Erde gerettet! 🌍");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const neu=()=>{const W0=W[w],frei=W0.k.filter(k=>!us.some(u=>u.k===k)),k=lpZuf(frei.length?frei:W0.k),b=document.createElement("div");b.className="ti-ufo";
     b.innerHTML=UFO(lpZuf(FARB))+`<span>${tkKappe(TK_NAME[k])}</span>`;const B=F.clientWidth;const u={el:b,k,x:20+Math.random()*(B-140),y:-80};F.append(b);us.push(u)};
   const laser=u=>{const k=el.querySelector("#tik"),a=fx.rel(k),b=fx.rel(u.el),s=document.createElement("i");s.className="ti-laser";
@@ -7239,7 +7300,7 @@ function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten"}){return{tit
     else{d.f++;ctx.speichern();fx.blitz();agentSag(`Kein UFO hat ${TK_NAME[e.key]||e.key.toUpperCase()}!`,"oops")}});
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf);tims.forEach(clearTimeout)});
   lpLos(el,()=>{raf=requestAnimationFrame(schleife);weiter()},()=>aus);
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Schieß zuerst alle UFOs ab.");return false};
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Schieß zuerst alle UFOs ab.");return false};
   ctx.loesung=()=>{d.fertig=true;ctx.speichern()};
 }}}
 
@@ -7259,7 +7320,7 @@ function tastenFunk({titel,punkte=15,merke,auftrag,missionen:M_,anzeige=true,art
     if(m.test(e)){warte=true;falsch=0;const f=el.querySelector(".tf6-funk");f.classList.add("ok");fx.jubel(f.querySelector(".tf6-tasten")||f,lpZuf(["Funk bestätigt!","Richtig!","Zack!"]));
       d.i++;ctx.speichern();setTimeout(()=>{warte=false;zeichne();if(fertig()){lpSchrei(el,"FUNK BEENDET!","","#19b48f");ctx.geschafft(punkte)}},800)}
     else{falsch++;ctx.speichern();fx.wackel(el.querySelector(".tf6-funk"));if(falsch>=2&&m.wie)el.querySelector("#tfw").innerHTML="💡 "+m.wie;else agentSag("Noch nicht. Schau auf die Tasten!","oops")}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst alle Funksprüche.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Erledige zuerst alle Funksprüche.");return false};
   ctx.loesung=()=>{d.i=missionen.length;zeichne()};
 }}}
 
@@ -7289,7 +7350,7 @@ function kuerzelLabor({titel,punkte=15,merke,auftrag,start,schritte:S_,art="Kür
     if(s.k==="Enter"){d.hist.push(d.doc);d.doc+="\n";d.pos="ende"}
     if(s.k==="s")lpSchrei(el,"💾 GESPEICHERT!","","#2f6fd6",true);
     d.i++;ctx.speichern();setTimeout(()=>{zeichne();if(fertig()){lpSchrei(el,"KÜRZEL-PROFI!","","#19b48f");ctx.geschafft(punkte)}else lpFx(el).jubel(el.querySelector(".pa-info"),"✓")},s.k==="c"||s.k==="v"||s.k==="x"?450:120)});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte mit der Tastatur.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte mit der Tastatur.");return false};
   ctx.loesung=()=>{d.i=schritte.length;zeichne()};
 }}}
 
@@ -7314,7 +7375,7 @@ function kopierMission({titel,punkte=10,merke,auftrag,satz="Ein Blauwal ist so l
     else if(d.s===3){if(strgT(e,"v")){d.s=4;ctx.speichern();zeichne();lpSchrei(el,"EINGEFÜGT!","","#19b48f");ctx.geschafft(punkte)}else fx.wackel(el.querySelector(".pa-info"))}
     else if(d.s===2&&strgT(e,"v")){fx.wackel(el.querySelector(".pa-info"));agentSag("Erst ins Referat klicken!","oops")}});
   zeichne();
-  ctx.pruefer=()=>{if(d.s>=4){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte: markieren, kopieren, klicken, einfügen.");return false};
+  ctx.fertig=()=>!!(d.s>=4);ctx.pruefer=()=>{if(d.s>=4){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Schritte: markieren, kopieren, klicken, einfügen.");return false};
   ctx.loesung=()=>{d.s=4;zeichne()};
 }}}
 
@@ -7338,7 +7399,7 @@ function textReparatur({titel,punkte=10,merke,auftrag,runden:R_,art="Tippen"}){r
     else if(e.key==="Backspace"){if(c>0){t=t.slice(0,c-1)+t.slice(c);c--}}else if(e.key==="Delete"){t=t.slice(0,c)+t.slice(c+1)}
     else if(e.key.length===1){t=t.slice(0,c)+e.key+t.slice(c);c++}else return;
     zeichne();pruef()});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Repariere den Satz, bis er wie das Vorbild aussieht.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Repariere den Satz, bis er wie das Vorbild aussieht.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -7349,7 +7410,7 @@ function agentenParcours({titel,punkte=10,merke,auftrag,aufgaben:A_,art="Maus"})
   el.innerHTML=laptop(`<div class="kb-feld pc6"><div class="pc6-feld" id="pcf"></div><div class="ar-zahl" id="pcz">🏃 <b>${d.i}</b> / ${aufgaben.length}</div></div>`,{leiste:"Agenten-Parcours"});
   const F=el.querySelector("#pcf"),fx=lpFx(el);
   const fertig=()=>{F.innerHTML="";tfFertig(el,"Parcours geschafft! 🏅")};
-  if(d.i>=aufgaben.length){fertig();ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(d.i>=aufgaben.length){fertig();ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const geschafft=(e)=>{const m=fx.rel(e);lpFunken(el,m.x,m.y,10);fx.pop(m.x,m.y-50,lpZuf(["Zack!","Sauber!","Bäm!"]),"#0f7a5f");d.i++;ctx.speichern();el.querySelector("#pcz b").textContent=d.i;
     if(d.i>=aufgaben.length){lpSchrei(el,"MEISTER-AGENT!","Alle Maus-Tricks geschafft!","#19b48f");setTimeout(fertig,900);ctx.geschafft(punkte)}else setTimeout(naechste,350)};
   const naechste=()=>{if(aus)return;F.innerHTML="";const a=aufgaben[d.i],[ico,txt]=PC_ART[a],B=F.clientWidth,H=F.clientHeight;lpSchrei(el,txt,"","#f2643b",true);
@@ -7366,7 +7427,7 @@ function agentenParcours({titel,punkte=10,merke,auftrag,aufgaben:A_,art="Maus"})
       const zz=lpZiehbar(z,{ziele:()=>[k],beimLoslassen:t=>{zz.einsaugen(t,()=>{k.remove();geschafft(t)});return true},beiKlick:()=>falsch("Festhalten und ziehen!")})}};
   ctx.beimVerlassen(()=>{aus=true});
   lpLos(el,naechste,()=>aus);
-  ctx.pruefer=()=>{if(d.i>=aufgaben.length){ctx.geschafft(punkte);return true}meldung(el,false,"Schaff zuerst den ganzen Parcours.");return false};
+  ctx.fertig=()=>!!(d.i>=aufgaben.length);ctx.pruefer=()=>{if(d.i>=aufgaben.length){ctx.geschafft(punkte);return true}meldung(el,false,"Schaff zuerst den ganzen Parcours.");return false};
   ctx.loesung=()=>{d.i=aufgaben.length;ctx.speichern()};
 }}}
 
@@ -7388,7 +7449,7 @@ function laserGang({titel,punkte=15,merke,auftrag,gaenge:G_,art="Maus"}){return{
       if(nah(q,g.ziel)){aktiv=false;svg.classList.remove("an");lpSchrei(el,"DURCH!","","#19b48f",true);d.g++;ctx.speichern();setTimeout(()=>{zeichne();if(d.g>=gaenge.length)ctx.geschafft(punkte)},900);return}
       if(!p.isPointInStroke(q)){aktiv=false;svg.classList.remove("an");svg.classList.add("zap");setTimeout(()=>svg.classList.remove("zap"),400);fx.pop(fx.rel(svg).x,fx.rel(svg).y,"ZZZAP! ⚡","#ff4d4d");ctx.fehler();info.innerHTML="Laser berührt! Zurück auf <b>START</b>"}})};
   zeichne();
-  ctx.pruefer=()=>{if(d.g>=gaenge.length){ctx.geschafft(punkte);return true}meldung(el,false,"Führ den Zeiger durch alle Gänge.");return false};
+  ctx.fertig=()=>!!(d.g>=gaenge.length);ctx.pruefer=()=>{if(d.g>=gaenge.length){ctx.geschafft(punkte);return true}meldung(el,false,"Führ den Zeiger durch alle Gänge.");return false};
   ctx.loesung=()=>{d.g=gaenge.length;zeichne()};
 }}}
 
@@ -7407,7 +7468,7 @@ function blitzQuiz({titel,punkte=10,merke,auftrag,fragen:F_,art="Quiz"}){return{
         setTimeout(()=>{const bu=el.querySelector(".aw-buehne");bu.classList.remove("rein");bu.classList.add("raus");setTimeout(()=>{warte=false;zeichne();if(fertig()){lpSchrei(el,"ALLES GEWUSST!","","#19b48f");ctx.geschafft(punkte)}},220)},650)}
       else{ctx.fehler();b.classList.add("falsch");b.disabled=true}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Fragen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Fragen.");return false};
   ctx.loesung=()=>{d.i=fragen.length;zeichne()};
 }}}
 
@@ -7435,7 +7496,7 @@ function fliessband({titel,punkte=10,merke,auftrag,toepfe,karten:K_,art="Sortier
     <div class="ar-zahl" id="fbz">📦 <b>${d.ok.length}</b> / ${karten.length}</div></div>`,{leiste});
   const B=el.querySelector("#fbb"),fx=lpFx(el),z=el.querySelector("#fbz"),kisten=[...el.querySelectorAll(".fb-kiste")];
   const zaehl=()=>kisten.forEach(k=>k.querySelector(".fb-zahl").textContent=d.ok.filter(i=>karten[i][2]===k.dataset.k).length);zaehl();
-  if(fertig()){tfFertig(el,"Alles sortiert! ✅");ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(fertig()){tfFertig(el,"Alles sortiert! ✅");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const naechste=()=>{const offen=d.reihe.filter(i=>!d.ok.includes(i));if(!offen.length)return;const i=offen[0];
     const c=document.createElement("button");c.className="fb-karte";c.innerHTML=`<span>${karten[i][1]}</span><b>${karten[i][0]}</b>`;B.append(c);x=-170;akt={i,el:c};
     const zb=lpZiehbar(c,{ziele:()=>kisten,beimLoslassen:t=>{wirf(t);return"halten"}});akt.zb=zb};
@@ -7454,7 +7515,7 @@ function fliessband({titel,punkte=10,merke,auftrag,toepfe,karten:K_,art="Sortier
     raf=requestAnimationFrame(schleife)};
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
   lpLos(el,()=>{live=true;naechste();raf=requestAnimationFrame(schleife)},()=>aus);
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Sortiere zuerst alle Karten vom Band.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Sortiere zuerst alle Karten vom Band.");return false};
   ctx.loesung=()=>{d.ok=karten.map((k,i)=>i);ctx.speichern();aus=true;zaehl();tfFertig(el,"Alles sortiert! ✅")};
 }}}
 
@@ -7464,7 +7525,7 @@ function geraeteRegen({titel,punkte=10,merke,auftrag,dinge,wellen:W_,art="Klick"
   let w=-1,treffer=0,bs=[],raf=0,letzt=0,live=false,aus=false,naechst=0,combo=0;const tims=[];
   el.innerHTML=laptop(`<div class="kb-feld gr"><div class="gr-feld" id="grf"></div><div class="gr-regel" id="grr"></div><div class="ar-zahl" id="grz">🎯 bereit</div></div>`,{leiste:"Geräte-Regen"});
   const F=el.querySelector("#grf"),fx=lpFx(el),z=el.querySelector("#grz"),R=el.querySelector("#grr");
-  if(d.fertig){tfFertig(el,"Regen-Profi! ☔");ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
+  if(d.fertig){tfFertig(el,"Regen-Profi! ☔");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const neu=()=>{const W0=W[w],passend=dinge.filter(x=>x[2]===W0.k),rest=dinge.filter(x=>x[2]!==W0.k&&(!W0.nur||W0.nur.includes(x[2])));
     const nimm=Math.random()<.5?lpZuf(passend):lpZuf(rest),b=document.createElement("button");b.className="gr-ding";b.innerHTML=`<span>${nimm[1]}</span><b>${nimm[0]}</b>`;
     const o={el:b,dg:nimm,x:20+Math.random()*(F.clientWidth-130),y:-70,v:(L?40:52)+w*10+Math.random()*12};
@@ -7485,7 +7546,7 @@ function geraeteRegen({titel,punkte=10,merke,auftrag,dinge,wellen:W_,art="Klick"
     raf=requestAnimationFrame(schleife)};
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf);tims.forEach(clearTimeout)});
   lpLos(el,()=>{raf=requestAnimationFrame(schleife);weiter()},()=>aus);
-  ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Spiel zuerst alle Wellen.");return false};
+  ctx.fertig=()=>!!(d.fertig);ctx.pruefer=()=>{if(d.fertig){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Spiel zuerst alle Wellen.");return false};
   ctx.loesung=()=>{d.fertig=true;ctx.speichern()};
 }}}
 
@@ -7508,7 +7569,7 @@ function evaMaschine({titel,punkte=15,merke,auftrag,runden:R_,art="EVA"}){return
         const s2=el.querySelectorAll(".em-slot")[d.s-1];if(s2){fx.jubel(s2,lpZuf(["Passt!","Genau!","Rein damit!"]))}
         if(d.s>=3)lpSchrei(el,"MASCHINE LÄUFT!","","#19b48f",true)});b.style.visibility="hidden"})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Bau zuerst alle Maschinen fertig.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Bau zuerst alle Maschinen fertig.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -7531,7 +7592,7 @@ function geheimMaschine({titel,punkte=15,merke,auftrag,runden:R_,wort=false,art=
         const r=el.querySelector("#gmr");fx.popAn(r,String(out),"#2f6fd6",30,0);zeichne()},700)})});
     el.querySelectorAll(".gm-regel").forEach(b=>b.onclick=()=>{if(b.dataset.r==="1"){geloest=true;lpSchrei(el,"DURCHSCHAUT!","","#19b48f",true);zeichne()}else{d.f++;ctx.speichern();b.classList.add("falsch");b.disabled=true;fx.nein(b,"Probier noch was aus!")}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst heraus, was alle Maschinen machen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst heraus, was alle Maschinen machen.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
@@ -7565,7 +7626,7 @@ function gehaeuse({titel,punkte=15,merke,auftrag,fragen:F_,art="Entdecken"}){ret
         setTimeout(()=>{zeichne();if(fertig()){lpSchrei(el,"PC-PROFI!","Du kennst das Innere!","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}},700)}
       else{d.f++;ctx.speichern();fx.nein(p,`Das ist ${PC_TEILE[p.dataset.t].name.replace(/ \(.*\)/,"")==="Netzteil"?"das":"der"} ${PC_TEILE[p.dataset.t].name.replace(/ \(.*\)/,"")}`)}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,offen()?"Finde zuerst alle Teile.":"Dreh zuerst die Schrauben raus.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,offen()?"Finde zuerst alle Teile.":"Dreh zuerst die Schrauben raus.");return false};
   ctx.loesung=()=>{d.schr=4;d.i=fragen.length;zeichne()};
 }}}
 
@@ -7587,7 +7648,7 @@ function pcBauen({titel,punkte=15,merke,auftrag,art="Ziehen"}){return{titel,punk
     plaetze.forEach(p=>p.addEventListener("click",()=>{if(gewaehlt){const g=gewaehlt;gewaehlt=null;setze(g,p)}}));
     el.querySelector("#pbp")?.addEventListener("click",()=>{d.an=true;ctx.speichern();zeichne();lpSchrei(el,"ER LÄUFT!","Alle Teile arbeiten zusammen.","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))})};
   zeichne();
-  ctx.pruefer=()=>{if(d.an){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,voll()?"Schalte den PC ein!":"Bau zuerst alle Teile ein.");return false};
+  ctx.fertig=()=>!!(d.an);ctx.pruefer=()=>{if(d.an){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,voll()?"Schalte den PC ein!":"Bau zuerst alle Teile ein.");return false};
   ctx.loesung=()=>{d.drin=TEILE.slice();d.an=true;zeichne()};
 }}}
 
@@ -7620,7 +7681,7 @@ function blackout({titel,punkte=20,merke,auftrag,missionen,art="Ausprobieren"}){
     el.querySelector("#boein")?.addEventListener("click",()=>tu("ein"));el.querySelector("#bost")?.addEventListener("click",()=>tu("aus"));
     el.querySelectorAll(".bo-frage .aw-blase").forEach(b=>b.onclick=()=>{if(b.dataset.r==="1"){b.classList.add("richtig");fx.jubel(b,"Richtig!");setTimeout(naechste,700)}else{d.f++;ctx.speichern();b.classList.add("falsch");b.disabled=true}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Erledige zuerst alle Aufträge.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Erledige zuerst alle Aufträge.");return false};
   ctx.loesung=()=>{d.m=missionen.length;zeichne()};
 }}}
 
@@ -7641,7 +7702,7 @@ function roentgen({titel,punkte=15,merke,auftrag,dinge:D_,art="Suchen"}){return{
     if(!chip){d.f++;ctx.speichern();fx.nein(b,"Kein Chip drin!");return}
     d.ok.push(i);ctx.speichern();b.classList.add("ok");X.querySelector(`[data-i="${i}"]`).classList.add("ok");const m=fx.rel(b);lpFunken(el,m.x,m.y,10,"#19d4a0");fx.pop(m.x,m.y-40,info||"Chip gefunden!","#0f7a5f");
     z.innerHTML=`🔲 <b>${d.ok.length}</b> / ${ziel}`;if(fertig()){lpSchrei(el,"ALLE GEFUNDEN!","Computer stecken überall!","#19b48f");setTimeout(()=>tfFertig(el,"Alle Chips gefunden! 🔲"),1200);ctx.geschafft(tfStrafe(punkte,d.f))}});
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst alle Dinge mit Chip.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst alle Dinge mit Chip.");return false};
   ctx.loesung=()=>{d.ok=dinge.map((x,i)=>x[2]?i:-1).filter(i=>i>=0);ctx.speichern();tfFertig(el,"Alle Chips gefunden! 🔲")};
 }}}
 
@@ -7661,7 +7722,7 @@ function pcDoktor({titel,punkte=15,merke,auftrag,szenen:S_,art="Helfen"}){return
       if(ok){geheilt=true;zeichne();const p=el.querySelector(".dk-monitor"),m=fx.rel(p);lpFunken(el,m.x,m.y,12,"#ff7aa8");lpSchrei(el,"GEHEILT!","","#19b48f",true)}
       else{d.f++;falsch.push(+b.dataset.j);ctx.speichern();zeichne();fx.wackel(el.querySelector(".dk-patient"))}})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Heile zuerst alle Patienten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Heile zuerst alle Patienten.");return false};
   ctx.loesung=()=>{d.i=szenen.length;zeichne()};
 }}}
 
@@ -7696,7 +7757,7 @@ function pcSchicht({titel,punkte=15,merke,auftrag,art="Ausprobieren"}){return{ti
   tkHoeren(ctx,e=>{if(k()==="sp"&&strgT(e,"s")){e.preventDefault?.();d.gesp=true;lpFx(el).banner("Strg + S – gespeichert!");d.s++;ctx.speichern();zeichne()}});
   ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim)});
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach die Schicht zu Ende – bis der PC aus ist.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach die Schicht zu Ende – bis der PC aus ist.");return false};
   ctx.loesung=()=>{d.s=S.length;zeichne()};
 }}}
 
@@ -7715,7 +7776,7 @@ function programmWahl({titel,punkte=10,merke,auftrag,apps,runden:R_,art="Program
       el.querySelector(".pw7").append(w);fx.jubel(b,lpZuf(["Passt!","Genau die!","Richtig!"]));d.i++;ctx.speichern();
       setTimeout(()=>{warte=false;zeichne();if(fertig()){lpSchrei(el,"APP-PROFI!","","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}},1400)})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Hilf zuerst allen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Hilf zuerst allen.");return false};
   ctx.loesung=()=>{d.i=runden.length;zeichne()};
 }}}
 
@@ -7739,7 +7800,7 @@ function signalWeg({titel,punkte=10,merke,auftrag,knoten,art="Reihenfolge"}){ret
   const puls=(a,b)=>{if(a<0)return;const s=el.querySelector("#sws"),[x1,y1]=mitte(a),[x2,y2]=mitte(b),c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","9");c.setAttribute("class","sw7-puls");s.append(c);
     c.animate([{transform:`translate(${x1}px,${y1}px)`},{transform:`translate(${x2}px,${y2}px)`}],{duration:450,easing:"ease-in-out",fill:"forwards"}).onfinish=()=>c.remove()};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Klick alle Stationen in der richtigen Reihenfolge an.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Klick alle Stationen in der richtigen Reihenfolge an.");return false};
   ctx.loesung=()=>{d.n=N;zeichne()};
 }}}
 
@@ -7760,7 +7821,7 @@ function upgrade({titel,punkte=15,merke,auftrag,szenen:S_,art="Werkstatt"}){retu
       if(z){z.einsaugen(pc,los)}else lpFlug(el,b,pc,{},los);return true};
     el.querySelectorAll(".up-teil").forEach(b=>{const z=lpZiehbar(b,{ziele:()=>[pc],beimLoslassen:()=>probier(b.dataset.t,b,z),beiKlick:()=>probier(b.dataset.t,b)})})};
   zeichne();
-  ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Repariere zuerst alle PCs.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Repariere zuerst alle PCs.");return false};
   ctx.loesung=()=>{d.i=szenen.length;zeichne()};
 }}}
 
@@ -8248,7 +8309,7 @@ function endungProbe({titel,punkte=15,merke,text,runden,art="Ausprobieren"}){ret
   const weiterRunde=t=>{d.r++;d.e=null;d.offen=false;d.zuletzt=null;d.opt=null;d.probiert=[];ctx.speichern();zeichne();
     if(d.r>=runden.length)ctx.geschafft(punkte);else meldung(el,true,t)};
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=runden.length);ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
     meldung(el,false,d.offen?"Beantworte zuerst die Frage.":"Bring zuerst die Datei zum Laufen: Endung wählen, dann „Öffnen“.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
@@ -8283,7 +8344,7 @@ function dateiSuche({titel,punkte=15,merke,text,fragen,art="Ausprobieren"}){retu
   };
   zeichne();
   const norm=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ");
-  ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=fragen.length);ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}
     const F=fragen[d.r],v=norm(d.a);
     if(!v){meldung(el,false,"Schreib zuerst deine Antwort bei 2 ins Feld.");return false}
     /* Häufiger Verwechsler: Suchwort ins Antwortfeld getippt (oder Buchstaben bei einer Zahl-Frage) – Hinweis, kein Punktabzug */
@@ -8315,7 +8376,7 @@ function dateiListe({titel,punkte=15,merke,text,dateien,fragen,art="Ausprobieren
       else{ctx.fehler();b.classList.add("falsch");meldung(el,false,F.tipp||"Das ist sie nicht. Tippe oben auf eine Spalte. Dann sortiert der Computer für dich.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe in der Liste auf die gesuchte Datei.");return false};
+  ctx.fertig=()=>!!(d.r>=fragen.length);ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe in der Liste auf die gesuchte Datei.");return false};
   ctx.loesung=()=>{d.r=fragen.length;zeichne()};
 }}}
 
@@ -8341,7 +8402,7 @@ function namenGeben({titel,punkte=15,merke,text,runden,art="Selbst schreiben"}){
     zeig();
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=runden.length);ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
     const R=runden[d.r],v=(d.v||"").trim();
     if(!v){meldung(el,false,"Schreib zuerst einen Namen ins Feld.");return false}
     const erg=pruef(R,v);
@@ -8387,7 +8448,7 @@ function kopierProbe({titel,punkte=20,merke,text,start,missionen,art="Ausprobier
   const naechste=t=>{d.r++;d.erledigt=false;d.opt=null;ctx.speichern();zeichne();
     if(d.r>=missionen.length)ctx.geschafft(punkte);else meldung(el,true,t+" Hier kommt der nächste Auftrag.")};
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=missionen.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=missionen.length);ctx.pruefer=()=>{if(d.r>=missionen.length){ctx.geschafft(punkte);return true}
     meldung(el,false,d.erledigt?"Beantworte zuerst die Frage.":"Erledige zuerst den Auftrag. Tippe eine Datei an und wähle dann, was mit ihr passieren soll.");return false};
   ctx.loesung=()=>{d.r=missionen.length;zeichne()};
 }}}
@@ -8456,22 +8517,22 @@ station({
         {ordner:["Dokumente","Turniere"],dateien:["turnier-video.mp4","turnier-mai.pdf","turnier-juni.docx","spielplan.pdf"]}],
       merke:"In einen Ordner gehören Dateien, die <b>zusammenpassen</b>."}),
     ordnerReise({titel:"Das Torvideo",punkte:10,baum:VEREIN2,ziel:["Videos","Verein","Tore"],datei:"freistoss-tor.mp4",hilfe:true,
-      auftrag:"Speichere in: <b>Videos › Verein › Tore</b>",
+      auftrag:"Speichere freistoss-tor.mp4 in: <b>Videos › Verein › Tore</b>",
       merke:"Ein <b>Ordner</b> kann Dateien und weitere Ordner enthalten – wie Schubladen im Schrank."}),
     ordnerReise({titel:"Die Aufstellung",punkte:10,baum:VEREIN2,ziel:["Dokumente","Verein","Aufstellungen"],datei:"aufstellung-pokal.docx",
-      auftrag:"Wo gehört die Aufstellung hin? Speichere sie dort!",
+      auftrag:"Wohin gehört aufstellung-pokal.docx? Speichere sie dort!",
       merke:"Oben im Fenster siehst du immer, <b>wo</b> du gerade bist."}),
     ordnerReise({titel:"Die Sammelkarten",punkte:15,baum:VEREIN2,ziel:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr10.jpg",
-      auftrag:"Speichere die Karte in <b>Saison 2026</b>!",
+      auftrag:"Speichere sammelkarte-nr10.jpg in <b>Saison 2026</b>!",
       merke:"Mit <b>‹</b> gehst du einen Ordner zurück."}),
     pfadDetektiv({titel:"Einen Pfad lesen",punkte:10,baum:VEREIN2,pfad:["Videos","Verein","Training"],datei:"dribbeln.mp4",
       auftrag:"In welchem Ordner liegt <b>dribbeln.mp4</b>?",
       merke:"Der Weg zu einer Datei heißt <b>Pfad</b>. Die Datei liegt im <b>letzten</b> Ordner."}),
     ordnerReise({titel:"Die Karte Nummer 7",punkte:10,baum:VEREIN2,modus:"finden",ziel:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr7.jpg",
-      auftrag:"Finde die <b>Karte Nr. 7</b> und öffne sie!",
+      auftrag:"Finde sammelkarte-nr7.jpg und öffne sie!",
       merke:"Du bist den Pfad <b>Bilder › Verein › Sammelkarten › Saison 2026</b> gegangen."}),
     ordnerTiefe({titel:"Wie tief liegt die Datei?",punkte:10,pfad:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr7.jpg",antwort:4,
-      auftrag:"Wie viele Ordner sind es?",
+      auftrag:"Wie viele Ordner bis sammelkarte-nr7.jpg?",
       merke:"Jeder Ordner im Pfad ist eine <b>Ebene</b> tiefer."}),
     suchBlitz({titel:"Such-Blitz",punkte:15,dateien:DATEIEN,
       auftrag:"Benutze die Suche!",
@@ -8505,10 +8566,10 @@ station({
       auftrag:"Zieh die Dateien!",
       start:{laptop:["freistoss-tor.mp4","aufstellung-pokal.docx","foto-alt.jpg"],stick:[]},
       missionen:[
-        {auftrag:"Torvideo auf den Stick – <b>und</b> auf dem Laptop lassen!",test:h=>h("laptop","freistoss-tor.mp4")&&h("stick","freistoss-tor.mp4")},
-        {auftrag:"Aufstellung <b>nur noch</b> auf den Stick!",test:h=>h("stick","aufstellung-pokal.docx")&&!h("laptop","aufstellung-pokal.docx")},
-        {auftrag:"Wirf das alte Foto in den Papierkorb!",test:h=>!h("laptop","foto-alt.jpg")&&h("korb","foto-alt.jpg")},
-        {auftrag:"Doch behalten! Hol das Foto zurück.",test:h=>h("laptop","foto-alt.jpg")}],
+        {auftrag:"freistoss-tor.mp4 auf den Stick – <b>und</b> auf dem Laptop lassen!",test:h=>h("laptop","freistoss-tor.mp4")&&h("stick","freistoss-tor.mp4"),zeig:{datei:"freistoss-tor.mp4",ziel:"stick"}},
+        {auftrag:"aufstellung-pokal.docx <b>nur noch</b> auf den Stick!",test:h=>h("stick","aufstellung-pokal.docx")&&!h("laptop","aufstellung-pokal.docx"),zeig:{datei:"aufstellung-pokal.docx",ziel:"stick"}},
+        {auftrag:"Wirf foto-alt.jpg in den Papierkorb!",test:h=>!h("laptop","foto-alt.jpg")&&h("korb","foto-alt.jpg"),zeig:{datei:"foto-alt.jpg",ziel:"korb"}},
+        {auftrag:"Doch behalten! <b>Doppelklick</b> auf den Papierkorb, dann hol foto-alt.jpg zurück.",test:h=>h("laptop","foto-alt.jpg"),zeig:{datei:"foto-alt.jpg",von:"korb",ziel:"laptop"}}],
       merke:"<b>Kopieren</b> macht eine zweite Datei. <b>Verschieben</b> nicht."}),
     korbRettung({titel:"Der volle Papierkorb",punkte:10,
       auftrag:"Hol die Dateien vom Zettel zurück!",
@@ -8518,8 +8579,8 @@ station({
     einsatz({titel:"Hilfe, die Datei ist weg!",punkte:15,
       auftrag:"Hilf dem Trainer!",
       szenen:[{typ:"suche",nachricht:"Hilfe! Ich finde meine <b>Aufstellung</b> nicht mehr! 😱",tun:"Tippe unten: <b>aufstellung</b>",datei:"aufstellung-samstag.docx"},
-        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb. Hol das Foto raus!",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
-        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh das Torvideo auf den Stick!",datei:"freistoss-tor.mp4"}],
+        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb. Hol mannschaftsfoto-2026.jpg raus!",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
+        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh freistoss-tor.mp4 auf den Stick!",datei:"freistoss-tor.mp4"}],
       merke:"Erst <b>suchen</b>, dann im <b>Papierkorb</b> schauen. Mitnehmen mit dem <b>USB-Stick</b>."}),
     neuerOrdner({titel:"Einen neuen Ordner anlegen",punkte:10,name:"Sommerturnier",
       auftrag:"Leg den Ordner <b>Sommerturnier</b> an!",
@@ -8545,49 +8606,61 @@ station({
   schritte:[
     tastenMalen({titel:"Finger-Farben",punkte:10,auftrag:"Jeder Finger hat seine Tasten. Mal sie an!",
       merke:"Auf <b>F</b> und <b>J</b> sind kleine Hügel. So finden deine Zeigefinger die Grundstellung blind."}),
-    arcadeTippen({titel:"Grundreihe links",punkte:15,skin:"ballon",dinge:[..."asdf"],ziel:20,auftrag:"Linke Hand auf <b>A S D F</b>. Lass die Ballons platzen!",
+    arcadeTippen({titel:"Grundreihe links",punkte:15,skin:"ballon",dinge:[..."asdf"],ziel:35,auftrag:"Linke Hand auf <b>A S D F</b>. Lass die Ballons platzen!",
       merke:"Die linke Hand wohnt auf <b>A S D F</b>."}),
-    maulwurf({titel:"Grundreihe rechts",punkte:15,buchstaben:"jklö",ziel:20,auftrag:"Rechte Hand auf <b>J K L Ö</b>. Hau den Maulwurf!",
+    maulwurf({titel:"Grundreihe rechts",punkte:15,buchstaben:"jklö",ziel:35,auftrag:"Rechte Hand auf <b>J K L Ö</b>. Hau den Maulwurf!",
       merke:"Die rechte Hand wohnt auf <b>J K L Ö</b>."}),
-    wortSpiel({titel:"Beide Hände",punkte:15,skin:"zug",woerter:["das","all","lass","ja","als","fass"],auftrag:"Tipp das Wort – dann fährt der Zug los!",
+    wortSpiel({titel:"Beide Hände",punkte:15,skin:"zug",woerter:["das","all","lass","ja","als","fass","saal","alda","kalk","skala"],auftrag:"Tipp das Wort – dann fährt der Zug los!",
       merke:"Langsam und richtig ist besser als schnell und falsch. Die Geschwindigkeit kommt von allein."}),
-    arcadeTippen({titel:"Nach oben: E und I",punkte:15,skin:"ballon",dinge:[..."eidk"],ziel:20,auftrag:"Mittelfinger nach oben: <b>E</b> und <b>I</b>!",
+    arcadeTippen({titel:"Nach oben: E und I",punkte:15,skin:"ballon",dinge:[..."eidk"],ziel:35,auftrag:"Mittelfinger nach oben: <b>E</b> und <b>I</b>!",
       merke:"Der Mittelfinger holt das <b>E</b> (links) und das <b>I</b> (rechts) – und geht sofort zurück."}),
-    arcadeTippen({titel:"Wörter angeln",punkte:15,skin:"fisch",dinge:["die","sie","lied","ein","leise","seife","adler"],ziel:8,auftrag:"Tipp das Wort auf dem Fisch – schon gefangen!",
+    arcadeTippen({titel:"Wörter angeln",punkte:15,skin:"fisch",dinge:["die","sie","lied","ein","leise","seife","adler","esel","eile","kiesel","fliese","seide"],ziel:14,auftrag:"Tipp das Wort auf dem Fisch – schon gefangen!",
       merke:"Ganze Wörter tippst du Buchstabe für Buchstabe – die Finger springen immer zurück zur Grundreihe."}),
-    arcadeTippen({titel:"R, T, U und Z",punkte:15,skin:"regen",dinge:[..."rtuz"],ziel:20,auftrag:"Zeigefinger strecken: <b>R T U Z</b>. Fang die Tropfen!",
+    arcadeTippen({titel:"R, T, U und Z",punkte:15,skin:"regen",dinge:[..."rtuz"],ziel:35,auftrag:"Zeigefinger strecken: <b>R T U Z</b>. Fang die Tropfen!",
       merke:"Die Zeigefinger haben am meisten Arbeit: links R, T, F, G … rechts U, Z, J, H …"}),
-    wortSpiel({titel:"Wort-Zug",punkte:15,skin:"zug",woerter:["rufe","tag","zur","gut","tor","rad"],auftrag:"Koppel die Wagen an – Tuut!",
+    wortSpiel({titel:"Wort-Zug",punkte:15,skin:"zug",woerter:["rufe","tag","zur","gut","tor","rad","futter","dreist","zauber","garten"],auftrag:"Koppel die Wagen an – Tuut!",
       merke:"Nach dem Strecken kommt der Finger immer wieder nach Hause auf die Grundreihe."}),
-    wortSpiel({titel:"Großbuchstaben",punkte:15,skin:"namen",woerter:["Ida","Felix","Sara","Jakob","Leo"],auftrag:"Schreib die Namen groß! <b>⇧</b> mit der anderen Hand.",
+    wortSpiel({titel:"Großbuchstaben",punkte:15,skin:"namen",woerter:["Ida","Felix","Sara","Jakob","Leo","Emil","Tara","Udo","Kira"],auftrag:"Schreib die Namen groß! <b>⇧</b> mit der anderen Hand.",
       merke:"Buchstabe links (z. B. F) → ⇧ rechts drücken. Buchstabe rechts (z. B. J) → ⇧ links drücken."}),
     chatTippen({titel:"Ganze Sätze",punkte:20,freund:["Mia","👧"],start:"Hi! Was machst du gerade? 😊",
-      zeilen:["Ich tippe mit zehn Fingern.","Das ist gar nicht so schwer!","Morgen zeige ich es dir."],antworten:["Wow, echt? 😮","Cool! 💪","Ja, gerne! 👍"],
+      zeilen:["Ich tippe mit zehn Fingern.","Das ist gar nicht so schwer!","Morgen zeige ich es dir.","Wir sehen uns in der Pause.","Bring deinen Ball mit!"],antworten:["Wow, echt? 😮","Cool! 💪","Ja, gerne! 👍","Okay! 👋","Mach ich! ⚽"],
       auftrag:"Mia schreibt dir. Antworte ihr!",merke:"Am Satzende steht ein Punkt, ein Ausrufezeichen oder ein Fragezeichen."}),
-    nachtTippen({titel:"Blind tippen",punkte:20,zeilen:["Informatik ist toll.","Mein Tier ist schlau.","Ich kann das!"],auftrag:"Licht aus! Jetzt ohne Tastatur. 🔦",
+    nachtTippen({titel:"Blind tippen",punkte:20,zeilen:["Informatik ist toll.","Mein Tier ist schlau.","Ich kann das!","Der Hund rennt im Garten.","Morgen regnet es nicht."],auftrag:"Licht aus! Jetzt ohne Tastatur. 🔦",
       merke:"Profis schauen auf den Bildschirm, nicht auf die Tasten. Mit Übung tippst du bald schneller, als du schreibst."}),
-    maulwurf({titel:"Oben: W, O und P",punkte:15,buchstaben:"wopqe",ziel:20,auftrag:"Die Maulwürfe sind oben: <b>Q W E O P</b>!",
+    maulwurf({titel:"Oben: W, O und P",punkte:15,buchstaben:"wopqe",ziel:35,auftrag:"Die Maulwürfe sind oben: <b>Q W E O P</b>!",
       merke:"Ringfinger holen <b>W</b> und <b>O</b>, die kleinen Finger <b>Q</b> und <b>P</b>."}),
-    arcadeTippen({titel:"Unten: N, M, C und V",punkte:15,skin:"regen",dinge:[..."nmcv"],ziel:20,auftrag:"Jetzt nach unten: <b>N M C V</b>!",
+    arcadeTippen({titel:"Unten: N, M, C und V",punkte:15,skin:"regen",dinge:[..."nmcv"],ziel:35,auftrag:"Jetzt nach unten: <b>N M C V</b>!",
       merke:"Nach unten greifen – und sofort zurück auf die Grundreihe."}),
-    arcadeTippen({titel:"Alle Buchstaben angeln",punkte:15,skin:"fisch",dinge:["wolf","post","mama","vier","nicht","zebra","blume","kuchen"],ziel:8,auftrag:"Fang die Fische mit allen Buchstaben!",
+    arcadeTippen({titel:"Alle Buchstaben angeln",punkte:15,skin:"fisch",dinge:["wolf","post","mama","vier","nicht","zebra","blume","kuchen","winter","pinsel","quark","monat"],ziel:14,auftrag:"Fang die Fische mit allen Buchstaben!",
       merke:"Jetzt kennst du alle Buchstaben-Tasten. Übung macht dich schneller."}),
-    blitzWort({titel:"Blitz-Wort",punkte:15,woerter:["Hund","Katze","Pause","Schule","Freund","Ferien","Sonne","Computer"],auftrag:"Merk dir das Wort – dann tipp es aus dem Kopf!",
+    blitzWort({titel:"Blitz-Wort",punkte:15,woerter:["Hund","Katze","Pause","Schule","Freund","Ferien","Sonne","Computer","Tastatur","Bildschirm","Sommer","Garten"],auftrag:"Merk dir das Wort – dann tipp es aus dem Kopf!",
       merke:"Wer Wörter im Kopf behält, muss nicht ständig hin- und herschauen – so tippst du schneller."}),
     chatTippen({titel:"Fußball-Sätze",punkte:15,freund:["Team-Chat","⚽"],start:"Trainer: Wer kommt heute zum Spiel? ⚽",farbe:"#4a8fe6",
-      zeilen:["Der Ball ist rund.","Messi schießt ein Tor!","Wer gewinnt heute?"],antworten:["Haha, stimmt! 😂","Toooor! 🥅","Wir natürlich! 🏆"],
+      zeilen:["Der Ball ist rund.","Messi schießt ein Tor!","Wer gewinnt heute?","Ich spiele im Sturm.","Treffpunkt um drei Uhr."],antworten:["Haha, stimmt! 😂","Toooor! 🥅","Wir natürlich! 🏆","Super! 💨","Alles klar! ⏰"],
       auftrag:"Schick die Nachrichten an dein Team!",merke:"Denk bei Großbuchstaben an ⇧ mit der <b>anderen</b> Hand."}),
-    wortSpiel({titel:"Zahlen tippen",punkte:15,skin:"tresor",woerter:["1234","2580","1357","4096","8642"],auftrag:"Tipp den Code – der Tresor geht auf!",
+    wortSpiel({titel:"Zahlen tippen",punkte:15,skin:"tresor",woerter:["1234","2580","1357","4096","8642","7319","5050","2026"],auftrag:"Tipp den Code – der Tresor geht auf!",
       merke:"Die Zahlen stehen ganz oben. Streck den Finger kurz hoch und komm wieder zurück."}),
     sonderTasten({titel:"Rücktaste und Enter",punkte:15,start:"Hallo Timmm",auftrag:"Repariere die Nachricht an Tim!",
       schritte:[{loesche:2,info:"Zwei <b>m</b> zu viel! Lösch sie mit <b>⌫ Rücktaste</b>."},{tippe:"!",info:"Ein Ausrufezeichen: <b>⇧ + 1</b>"},
         {taste:"Enter",info:"Neue Zeile: <b>↵ Enter</b>"},{tippe:"Kommst du mit?",info:"Schreib die Frage."},{taste:"Enter",info:"Wieder <b>↵ Enter</b>"},
         {tippe:"Bis bald, Ela",info:"Schreib den Gruß."},{loesche:3,info:"Falscher Name! Lösch <b>Ela</b> mit <b>⌫</b>."},{tippe:"Tim!",info:"Richtig ist: <b>Tim</b>"}],
       merke:"<b>⌫ Rücktaste</b> löscht den Buchstaben links vom Strich. <b>↵ Enter</b> macht eine neue Zeile."}),
-    nachtTippen({titel:"Blind tippen 2",punkte:20,zeilen:["Ich spiele gern Fußball.","Heute ist ein guter Tag!","Tippen macht Spaß."],auftrag:"Noch mal im Dunkeln. Langsam und genau!",
+    nachtTippen({titel:"Blind tippen 2",punkte:20,zeilen:["Ich spiele gern Fußball.","Heute ist ein guter Tag!","Tippen macht Spaß.","Meine Katze schläft gern.","Wir fahren bald in die Ferien."],auftrag:"Noch mal im Dunkeln. Langsam und genau!",
       merke:"Jeden Tag ein paar Minuten üben, und in einem Monat tippst du doppelt so schnell."}),
     tempoRennen({titel:"Tempo-Rennen",punkte:10,satz:"Der schnelle Fuchs tippt ohne Fehler.",auftrag:"Schlag die Schnecke – und deine Bestzeit! 🚀",
       merke:"Tempo kommt vom Üben. Erst genau, dann schnell."}),
+    /* Seit 04.12.2026 (Talib: Kinder nach 16–24 Minuten fertig): Profi-Runde hinten angehängt. Fertige Stationen behalten ihre Note (erg.max). */
+    arcadeTippen({titel:"Profi: Ballon-Sturm",punkte:15,skin:"ballon",dinge:[..."asdfjklöeirtuzwonmcv"],ziel:40,auftrag:"Jetzt kommen <b>alle</b> Buchstaben. Lass 40 Ballons platzen!",
+      merke:"Je öfter du übst, desto weniger musst du nachdenken."}),
+    wortSpiel({titel:"Profi: Lange Wörter",punkte:15,skin:"zug",woerter:["Fußballplatz","Schokolade","Klassenzimmer","Regenschirm","Geburtstag","Taschenlampe","Wasserflasche","Turnschuhe"],auftrag:"Lange Wörter – ein langer Zug!",
+      merke:"Lange Wörter tippst du in kleinen Stücken: Fuß – ball – platz."}),
+    chatTippen({titel:"Profi: Klassen-Chat",punkte:15,freund:["Klasse 5","🏫"],start:"Wer hat die Hausaufgaben verstanden? 🤔",farbe:"#8566e6",
+      zeilen:["Ich habe sie schon fertig.","Aufgabe zwei war knifflig.","Morgen schreiben wir einen Test.","Wir können zusammen üben!","Bis morgen in der Schule."],antworten:["Streber! 😄","Stimmt 😅","Oh nein! 😬","Gute Idee! 🙌","Tschüss! 👋"],
+      auftrag:"Schreib in den Klassen-Chat!",merke:"Freundlich schreiben gehört auch zum Chatten."}),
+    nachtTippen({titel:"Profi: Blind tippen",punkte:20,zeilen:["Zehn Finger sind schneller als zwei.","Ich schaue nur auf den Bildschirm.","Jede Taste hat ihren Finger.","Übung macht den Meister."],auftrag:"Letzte Nacht-Runde. Ganz ohne Tastatur!",
+      merke:"Blind tippen heißt: Die Finger wissen den Weg."}),
+    tempoRennen({titel:"Profi: Tempo-Rennen",punkte:10,satz:"Zehn flinke Finger tippen ohne einen Blick auf die Tasten.",auftrag:"Der lange Satz! Schlag die Schnecke! 🚀",
+      merke:"Du bist jetzt ein Tipp-Profi."}),
   ],
 });
 
@@ -9910,7 +9983,7 @@ let agRuf=null;
 /* merke: Merksatz des Teils – erscheint im Erfolgs-Kärtchen als „Das hast du gelernt“, das Kärtchen bleibt dann länger */
 function agentRuf(gross,klein="",merke=""){if(agRuf)agRuf.remove();const el=document.createElement("div");el.className="ag-ruf"+(merke?" lang":"");el.setAttribute("aria-hidden","true");
   el.innerHTML=`<b>${gross}</b>${klein?`<span>${klein}</span>`:""}${merke?`<p class="ag-gelernt"><em>Das hast du gelernt</em>${merke}</p>`:""}`;document.body.append(el);agRuf=el;
-  setTimeout(()=>{el.remove();if(agRuf===el)agRuf=null},merke?3400:1500)}
+  setTimeout(()=>{if(el.classList.contains("bleibt"))return;el.remove();if(agRuf===el)agRuf=null},merke?3400:1500)}
 
 /* Konfetti als Papierschnipsel (Canvas), respektiert „weniger Bewegung“ */
 function agentKonfetti(n=120){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;

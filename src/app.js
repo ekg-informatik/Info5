@@ -704,6 +704,11 @@ function seiteStation(st){
   window.LP_AUFTRAG=AG&&sch.auftrag?{text:sch.auftrag,tier:tierInfo(agentTier()).emoji}:null;
   sch.zeige($("#body"),ctx);
   rundenBeobachten($("#body"));
+  /* Nachholen (seit 04.12.2026): Ist ein Spiel schon im Ziel (ctx.fertig), aber noch nicht als gelöst gezählt – z. B. weil die Seite
+     zwischen Lösen und „Geschafft“ neu gezeichnet wurde –, zählt es jetzt. Vorher blieb so ein Teil „hängen“ (Foto 04.12.: Pfad lesen, leeres Fenster). */
+  {const nachholen=()=>{if(sperre||erledigt(i)||!ctx.fertig)return;let ok=false;try{ok=ctx.fertig()}catch(e){}if(ok&&ctx.pruefer)ctx.pruefer()};
+    const t0=setTimeout(nachholen,500);let t1=0;const b=$("#body"),spaeter=()=>{clearTimeout(t1);t1=setTimeout(nachholen,2500)};
+    b.addEventListener("pointerup",spaeter);b.addEventListener("keyup",spaeter);aufraeumListe.push(()=>{clearTimeout(t0);clearTimeout(t1)})}
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
@@ -721,15 +726,16 @@ function seiteStation(st){
     scrollTo(0,0)};
   /* „Weiter“ prüft automatisch: richtig → kurz Erfolg zeigen, dann weiter; falsch → bleiben, Rückmeldung steht da */
   let sperre=false,pause=0,letzterFehler=0,serie=0,pauseTimer=null;
-  /* Automatisch weiter (seit 26.11.2026): Ist ein Teil gelöst, zählt „Weiter“ 5 Sekunden herunter und geht dann von selbst weiter.
-     Tippt oder klickt das Kind in der Aufgabe, stoppt der Countdown – der Knopf pulsiert aber weiter. */
-  function autoWeiter(){const w=$("#weiter");if(!w||sperre)return;const text=w.disabled?(w.dataset.text||"Weiter"):w.textContent;let n=5,t=null;
-    const stop=()=>{clearInterval(t);if(w.isConnected){w.textContent=text}};
+  /* Automatisch weiter (seit 26.11.2026): Ist ein Teil gelöst, geht es nach ein paar Sekunden von selbst weiter.
+     Seit 04.12.2026 (Talib: Kinder merken nicht, dass sie fertig sind): Es erscheint IMMER die große Karte „Geschafft!“ mit
+     Knopf „Weiter“ und einem Balken, der abläuft. Klicken in der Aufgabe hält den Countdown NICHT mehr an (früher schon – dann blieb das Kind hängen). */
+  function autoWeiter(){const w=$("#weiter");if(!w||sperre)return;const text=w.disabled?(w.dataset.text||"Weiter"):w.textContent;
+    let n=AG&&sch.auftrag&&sch.merke?7:5,t=null;
     w.classList.add("puls");if(!w.disabled)w.textContent=`${text} (${n})`;
-    t=setInterval(()=>{if(!w.isConnected)return clearInterval(t);if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
-      n--;if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
-    const b=$("#body");const halt=()=>{stop();b?.removeEventListener("pointerdown",halt);b?.removeEventListener("keydown",halt)};
-    b?.addEventListener("pointerdown",halt);b?.addEventListener("keydown",halt);aufraeumListe.push(()=>clearInterval(t))}
+    const k=weiterKarte(n,()=>{clearInterval(t);if(w.isConnected){w.textContent=text;w.click()}});aufraeumListe.push(()=>k.remove());
+    t=setInterval(()=>{if(!w.isConnected){k.remove();return clearInterval(t)}if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
+      n--;k.zahl(n);if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
+    aufraeumListe.push(()=>clearInterval(t))}
   function lesePause(sek){const w=$("#weiter");if(!w)return;pause=Date.now()+sek*1000;const text=w.textContent.replace(/ \(\d+\)$/,"");w.dataset.text=text;w.disabled=true;
     const tick=()=>{const r=Math.ceil((pause-Date.now())/1000);if(r<=0||!w.isConnected){clearInterval(pauseTimer);if(w.isConnected){w.disabled=false;w.textContent=text}return}
       w.textContent=`Erst lesen (${r})`};
@@ -740,6 +746,17 @@ function seiteStation(st){
     if(ctx.pruefer){if(ctx.pruefer()){sperre=true;setTimeout(vor,900)}else aufgabeZeigen();return}
     toast("Löse zuerst diesen Teil.");aufgabeZeigen()};
 }
+
+/* Große „Geschafft!“-Karte mit Weiter-Knopf und ablaufendem Balken (seit 04.12.2026, für alle Stationen gleich).
+   Bei Laptop-Stationen wird die vorhandene Erfolgs-Karte (agentRuf, mit Punkten und Merksatz) genommen und bleibt stehen. */
+function weiterKarte(sek,los){let k=document.querySelector(".ag-ruf");
+  if(!k){k=document.createElement("div");k.className="ag-ruf";k.innerHTML="<b>Geschafft!</b>";document.body.append(k)}
+  k.classList.add("bleibt");k.removeAttribute("aria-hidden");k.setAttribute("role","status");
+  k.insertAdjacentHTML("beforeend",`<button class="btn wk-los" type="button">Weiter <span aria-hidden="true">➜</span> <em>${sek}</em></button><i class="wk-balken" aria-hidden="true"><u style="animation-duration:${sek}s"></u></i>`);
+  k.querySelector(".wk-los").onclick=()=>{k.remove();los()};
+  k.zahl=n=>{const e=k.querySelector(".wk-los em");if(e)e.textContent=n>0?n:"";if(n<=0)k.remove()};
+  setTimeout(()=>k.querySelector(".wk-los")?.focus({preventScroll:true}),50);
+  return k}
 
 /* Runden-Wechsel deutlich machen (seit 26.11.2026): Viele Teile haben mehrere Runden („Auftrag 2 von 4“).
    Springt die Zahl hoch, erscheint kurz „✓ Geschafft – jetzt Auftrag 2 von 4“, die neue Aufgabe gleitet herein und leuchtet kurz blau.

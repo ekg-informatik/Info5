@@ -44,7 +44,7 @@ function endungProbe({titel,punkte=15,merke,text,runden,art="Ausprobieren"}){ret
   const weiterRunde=t=>{d.r++;d.e=null;d.offen=false;d.zuletzt=null;d.opt=null;d.probiert=[];ctx.speichern();zeichne();
     if(d.r>=runden.length)ctx.geschafft(punkte);else meldung(el,true,t)};
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=runden.length);ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
     meldung(el,false,d.offen?"Beantworte zuerst die Frage.":"Bring zuerst die Datei zum Laufen: Endung wählen, dann „Öffnen“.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
@@ -79,7 +79,7 @@ function dateiSuche({titel,punkte=15,merke,text,fragen,art="Ausprobieren"}){retu
   };
   zeichne();
   const norm=v=>String(v||"").trim().toLowerCase().replace(/\s+/g," ");
-  ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=fragen.length);ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}
     const F=fragen[d.r],v=norm(d.a);
     if(!v){meldung(el,false,"Schreib zuerst deine Antwort bei 2 ins Feld.");return false}
     /* Häufiger Verwechsler: Suchwort ins Antwortfeld getippt (oder Buchstaben bei einer Zahl-Frage) – Hinweis, kein Punktabzug */
@@ -111,7 +111,7 @@ function dateiListe({titel,punkte=15,merke,text,dateien,fragen,art="Ausprobieren
       else{ctx.fehler();b.classList.add("falsch");meldung(el,false,F.tipp||"Das ist sie nicht. Tippe oben auf eine Spalte. Dann sortiert der Computer für dich.")}});
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe in der Liste auf die gesuchte Datei.");return false};
+  ctx.fertig=()=>!!(d.r>=fragen.length);ctx.pruefer=()=>{if(d.r>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe in der Liste auf die gesuchte Datei.");return false};
   ctx.loesung=()=>{d.r=fragen.length;zeichne()};
 }}}
 
@@ -137,7 +137,7 @@ function namenGeben({titel,punkte=15,merke,text,runden,art="Selbst schreiben"}){
     zeig();
   };
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=runden.length);ctx.pruefer=()=>{if(d.r>=runden.length){ctx.geschafft(punkte);return true}
     const R=runden[d.r],v=(d.v||"").trim();
     if(!v){meldung(el,false,"Schreib zuerst einen Namen ins Feld.");return false}
     const erg=pruef(R,v);
@@ -183,7 +183,7 @@ function kopierProbe({titel,punkte=20,merke,text,start,missionen,art="Ausprobier
   const naechste=t=>{d.r++;d.erledigt=false;d.opt=null;ctx.speichern();zeichne();
     if(d.r>=missionen.length)ctx.geschafft(punkte);else meldung(el,true,t+" Hier kommt der nächste Auftrag.")};
   zeichne();
-  ctx.pruefer=()=>{if(d.r>=missionen.length){ctx.geschafft(punkte);return true}
+  ctx.fertig=()=>!!(d.r>=missionen.length);ctx.pruefer=()=>{if(d.r>=missionen.length){ctx.geschafft(punkte);return true}
     meldung(el,false,d.erledigt?"Beantworte zuerst die Frage.":"Erledige zuerst den Auftrag. Tippe eine Datei an und wähle dann, was mit ihr passieren soll.");return false};
   ctx.loesung=()=>{d.r=missionen.length;zeichne()};
 }}}
@@ -252,22 +252,22 @@ station({
         {ordner:["Dokumente","Turniere"],dateien:["turnier-video.mp4","turnier-mai.pdf","turnier-juni.docx","spielplan.pdf"]}],
       merke:"In einen Ordner gehören Dateien, die <b>zusammenpassen</b>."}),
     ordnerReise({titel:"Das Torvideo",punkte:10,baum:VEREIN2,ziel:["Videos","Verein","Tore"],datei:"freistoss-tor.mp4",hilfe:true,
-      auftrag:"Speichere in: <b>Videos › Verein › Tore</b>",
+      auftrag:"Speichere freistoss-tor.mp4 in: <b>Videos › Verein › Tore</b>",
       merke:"Ein <b>Ordner</b> kann Dateien und weitere Ordner enthalten – wie Schubladen im Schrank."}),
     ordnerReise({titel:"Die Aufstellung",punkte:10,baum:VEREIN2,ziel:["Dokumente","Verein","Aufstellungen"],datei:"aufstellung-pokal.docx",
-      auftrag:"Wo gehört die Aufstellung hin? Speichere sie dort!",
+      auftrag:"Wohin gehört aufstellung-pokal.docx? Speichere sie dort!",
       merke:"Oben im Fenster siehst du immer, <b>wo</b> du gerade bist."}),
     ordnerReise({titel:"Die Sammelkarten",punkte:15,baum:VEREIN2,ziel:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr10.jpg",
-      auftrag:"Speichere die Karte in <b>Saison 2026</b>!",
+      auftrag:"Speichere sammelkarte-nr10.jpg in <b>Saison 2026</b>!",
       merke:"Mit <b>‹</b> gehst du einen Ordner zurück."}),
     pfadDetektiv({titel:"Einen Pfad lesen",punkte:10,baum:VEREIN2,pfad:["Videos","Verein","Training"],datei:"dribbeln.mp4",
       auftrag:"In welchem Ordner liegt <b>dribbeln.mp4</b>?",
       merke:"Der Weg zu einer Datei heißt <b>Pfad</b>. Die Datei liegt im <b>letzten</b> Ordner."}),
     ordnerReise({titel:"Die Karte Nummer 7",punkte:10,baum:VEREIN2,modus:"finden",ziel:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr7.jpg",
-      auftrag:"Finde die <b>Karte Nr. 7</b> und öffne sie!",
+      auftrag:"Finde sammelkarte-nr7.jpg und öffne sie!",
       merke:"Du bist den Pfad <b>Bilder › Verein › Sammelkarten › Saison 2026</b> gegangen."}),
     ordnerTiefe({titel:"Wie tief liegt die Datei?",punkte:10,pfad:["Bilder","Verein","Sammelkarten","Saison 2026"],datei:"sammelkarte-nr7.jpg",antwort:4,
-      auftrag:"Wie viele Ordner sind es?",
+      auftrag:"Wie viele Ordner bis sammelkarte-nr7.jpg?",
       merke:"Jeder Ordner im Pfad ist eine <b>Ebene</b> tiefer."}),
     suchBlitz({titel:"Such-Blitz",punkte:15,dateien:DATEIEN,
       auftrag:"Benutze die Suche!",
@@ -301,10 +301,10 @@ station({
       auftrag:"Zieh die Dateien!",
       start:{laptop:["freistoss-tor.mp4","aufstellung-pokal.docx","foto-alt.jpg"],stick:[]},
       missionen:[
-        {auftrag:"Torvideo auf den Stick – <b>und</b> auf dem Laptop lassen!",test:h=>h("laptop","freistoss-tor.mp4")&&h("stick","freistoss-tor.mp4")},
-        {auftrag:"Aufstellung <b>nur noch</b> auf den Stick!",test:h=>h("stick","aufstellung-pokal.docx")&&!h("laptop","aufstellung-pokal.docx")},
-        {auftrag:"Wirf das alte Foto in den Papierkorb!",test:h=>!h("laptop","foto-alt.jpg")&&h("korb","foto-alt.jpg")},
-        {auftrag:"Doch behalten! Hol das Foto zurück.",test:h=>h("laptop","foto-alt.jpg")}],
+        {auftrag:"freistoss-tor.mp4 auf den Stick – <b>und</b> auf dem Laptop lassen!",test:h=>h("laptop","freistoss-tor.mp4")&&h("stick","freistoss-tor.mp4"),zeig:{datei:"freistoss-tor.mp4",ziel:"stick"}},
+        {auftrag:"aufstellung-pokal.docx <b>nur noch</b> auf den Stick!",test:h=>h("stick","aufstellung-pokal.docx")&&!h("laptop","aufstellung-pokal.docx"),zeig:{datei:"aufstellung-pokal.docx",ziel:"stick"}},
+        {auftrag:"Wirf foto-alt.jpg in den Papierkorb!",test:h=>!h("laptop","foto-alt.jpg")&&h("korb","foto-alt.jpg"),zeig:{datei:"foto-alt.jpg",ziel:"korb"}},
+        {auftrag:"Doch behalten! <b>Doppelklick</b> auf den Papierkorb, dann hol foto-alt.jpg zurück.",test:h=>h("laptop","foto-alt.jpg"),zeig:{datei:"foto-alt.jpg",von:"korb",ziel:"laptop"}}],
       merke:"<b>Kopieren</b> macht eine zweite Datei. <b>Verschieben</b> nicht."}),
     korbRettung({titel:"Der volle Papierkorb",punkte:10,
       auftrag:"Hol die Dateien vom Zettel zurück!",
@@ -314,8 +314,8 @@ station({
     einsatz({titel:"Hilfe, die Datei ist weg!",punkte:15,
       auftrag:"Hilf dem Trainer!",
       szenen:[{typ:"suche",nachricht:"Hilfe! Ich finde meine <b>Aufstellung</b> nicht mehr! 😱",tun:"Tippe unten: <b>aufstellung</b>",datei:"aufstellung-samstag.docx"},
-        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb. Hol das Foto raus!",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
-        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh das Torvideo auf den Stick!",datei:"freistoss-tor.mp4"}],
+        {typ:"korb",nachricht:"Oh nein! Ich habe das <b>Mannschaftsfoto</b> gelöscht! 😭",tun:"Öffne den Papierkorb. Hol mannschaftsfoto-2026.jpg raus!",datei:"mannschaftsfoto-2026.jpg",andere:["foto-verwackelt.jpg","test.txt","alte-liste.docx"]},
+        {typ:"stick",nachricht:"Ich brauche das <b>Torvideo</b> im Vereinsheim! 🏟️",tun:"Zieh freistoss-tor.mp4 auf den Stick!",datei:"freistoss-tor.mp4"}],
       merke:"Erst <b>suchen</b>, dann im <b>Papierkorb</b> schauen. Mitnehmen mit dem <b>USB-Stick</b>."}),
     neuerOrdner({titel:"Einen neuen Ordner anlegen",punkte:10,name:"Sommerturnier",
       auftrag:"Leg den Ordner <b>Sommerturnier</b> an!",

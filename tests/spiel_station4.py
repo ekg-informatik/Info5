@@ -40,9 +40,9 @@ async def main():
                         if cs: await taste(cs[0][0])
                 await pg.wait_for_timeout(120)
             await gel(i)
-        W={3:["das","all","lass","ja","als","fass"],7:["rufe","tag","zur","gut","tor","rad"],8:["Ida","Felix","Sara","Jakob","Leo"],16:["1234","2580","1357","4096","8642"],
-           9:["Ich tippe mit zehn Fingern.","Das ist gar nicht so schwer!","Morgen zeige ich es dir."],15:["Der Ball ist rund.","Messi schießt ein Tor!","Wer gewinnt heute?"],
-           10:["Informatik ist toll.","Mein Tier ist schlau.","Ich kann das!"],18:["Ich spiele gern Fußball.","Heute ist ein guter Tag!","Tippen macht Spaß."]}
+        W={3:["das","all","lass","ja","als","fass","saal","alda","kalk","skala"],7:["rufe","tag","zur","gut","tor","rad","futter","dreist","zauber","garten"],8:["Ida","Felix","Sara","Jakob","Leo","Emil","Tara","Udo","Kira"],16:["1234","2580","1357","4096","8642","7319","5050","2026"],
+           9:["Ich tippe mit zehn Fingern.","Das ist gar nicht so schwer!","Morgen zeige ich es dir.","Wir sehen uns in der Pause.","Bring deinen Ball mit!"],15:["Der Ball ist rund.","Messi schießt ein Tor!","Wer gewinnt heute?","Ich spiele im Sturm.","Treffpunkt um drei Uhr."],
+           10:["Informatik ist toll.","Mein Tier ist schlau.","Ich kann das!","Der Hund rennt im Garten.","Morgen regnet es nicht."],18:["Ich spiele gern Fußball.","Heute ist ein guter Tag!","Tippen macht Spaß.","Meine Katze schläft gern.","Wir fahren bald in die Ferien."]}
         for i,ws in W.items():
             await geh(i)
             for w in ws:
@@ -50,7 +50,7 @@ async def main():
                 await pg.wait_for_timeout(1700)
             await gel(i)
         await geh(14)
-        for w in ["Hund","Katze","Pause","Schule","Freund","Ferien","Sonne","Computer"]:
+        for w in ["Hund","Katze","Pause","Schule","Freund","Ferien","Sonne","Computer","Tastatur","Bildschirm","Sommer","Garten"]:
             await pg.wait_for_timeout(2000)
             for ch in w: await taste(ch);await pg.wait_for_timeout(20)
             await pg.wait_for_timeout(1100)
