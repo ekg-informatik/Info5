@@ -200,15 +200,15 @@ const strgT=(e,k)=>(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===k;
 
 /* ===== 7. Tasten-Invasion: UFOs mit Tasten-Zeichen sinken herab – richtige Taste drücken, Laser feuert ===== */
 const UFO=f=>`<svg viewBox="0 0 100 70"><ellipse cx="50" cy="30" rx="22" ry="18" fill="#bfe9ff" stroke="#1f2340" stroke-width="3.5"/><circle cx="42" cy="28" r="4" fill="#1f2340"/><circle cx="58" cy="28" r="4" fill="#1f2340"/><ellipse cx="50" cy="44" rx="46" ry="14" fill="${f}" stroke="#1f2340" stroke-width="3.5"/><circle cx="24" cy="46" r="3.5" fill="#ffe07a"/><circle cx="50" cy="50" r="3.5" fill="#ffe07a"/><circle cx="76" cy="46" r="3.5" fill="#ffe07a"/></svg>`;
-function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const L=leicht(),W=[{s:"UFO-ALARM!",sub:"Drück die Taste auf dem UFO!",k:["Enter"," ","Backspace"],n:L?5:7},{s:"PFEIL-ANGRIFF!",sub:"Jetzt mit Pfeiltasten!",k:["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "],n:L?5:8},
+function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten",wellen=null}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const L=leicht(),W=wellen||[{s:"UFO-ALARM!",sub:"Drück die Taste auf dem UFO!",k:["Enter"," ","Backspace"],n:L?5:7},{s:"PFEIL-ANGRIFF!",sub:"Jetzt mit Pfeiltasten!",k:["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," "],n:L?5:8},
     {s:"ALLE TASTEN!",sub:"Tab und Esc kommen dazu!",k:["Tab","Escape","Backspace","Enter"," ","ArrowUp","ArrowDown"],n:L?5:8},{s:"MUTTERSCHIFF!",sub:"Tipp den ganzen Code!",boss:["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight"," ","Enter"]}];
   const d=ctx.daten.lp||(ctx.daten.lp={});d.f=d.f||0;let w=-1,treffer=0,us=[],raf=0,letzt=performance.now(),live=false,aus=false,bossI=0;const tims=[];
   el.innerHTML=laptop(`<div class="kb-feld ti"><div class="ti-feld" id="tif">${Array.from({length:40},(_,i)=>`<i class="ti-stern" style="left:${(i*53)%100}%;top:${(i*37)%92}%;--v:${(i%7)*.3}s"></i>`).join("")}<div class="ti-kanone" id="tik">🚀</div></div><div class="ar-zahl" id="tiz">🛸 bereit</div></div>`,{leiste:"Tasten-Invasion"});
   const F=el.querySelector("#tif"),fx=lpFx(el),z=el.querySelector("#tiz"),FARB=["#ff9fb8","#8fe0a8","#ffbf7a","#c3a6ff","#8fb8ff"];
   if(d.fertig){tfFertig(el,"Erde gerettet! 🌍");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const neu=()=>{const W0=W[w],frei=W0.k.filter(k=>!us.some(u=>u.k===k)),k=lpZuf(frei.length?frei:W0.k),b=document.createElement("div");b.className="ti-ufo";
-    b.innerHTML=UFO(lpZuf(FARB))+`<span>${tkKappe(TK_NAME[k])}</span>`;const B=F.clientWidth;const u={el:b,k,x:20+Math.random()*(B-140),y:-80};F.append(b);us.push(u)};
+    b.innerHTML=UFO(lpZuf(FARB))+`<span>${tkKappe(TK_NAME[k]||k.toUpperCase())}</span>`;const B=F.clientWidth;const u={el:b,k,x:20+Math.random()*(B-140),y:-80};F.append(b);us.push(u)};
   const laser=u=>{const k=el.querySelector("#tik"),a=fx.rel(k),b=fx.rel(u.el),s=document.createElement("i");s.className="ti-laser";
     const len=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;s.style.cssText=`left:${a.x}px;top:${a.y}px;width:${len}px;transform:rotate(${ang}deg)`;fx.schirm.append(s);setTimeout(()=>s.remove(),220);
     k.style.transform=`rotate(${ang+45}deg)`};
@@ -216,7 +216,7 @@ function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten"}){return{tit
     if(w===W.length-1){lpSchrei(el,"ERDE GERETTET!","Du kennst alle Tasten!","#19b48f");d.fertig=true;ctx.speichern();tims.push(setTimeout(()=>{tfFertig(el,"Erde gerettet! 🌍");ctx.geschafft(tfStrafe(punkte,d.f))},1500));return}
     if(w>=0)lpSchrei(el,"WELLE GESCHAFFT!","","#19b48f",true);tims.push(setTimeout(welle,w>=0?1100:0))};
   const welle=()=>{if(aus)return;w++;treffer=0;const W0=W[w];lpSchrei(el,W0.s,W0.sub);
-    tims.push(setTimeout(()=>{live=true;if(W0.boss){bossI=0;const b=document.createElement("div");b.className="ti-ufo boss";b.innerHTML=UFO("#7a5af5")+`<div class="ti-code">${W0.boss.map((k,i)=>`<span class="${i===0?"jetzt":""}">${tkKappe(TK_NAME[k])}</span>`).join("")}</div>`;
+    tims.push(setTimeout(()=>{live=true;if(W0.boss){bossI=0;const b=document.createElement("div");b.className="ti-ufo boss";b.innerHTML=UFO("#7a5af5")+`<div class="ti-code">${W0.boss.map((k,i)=>`<span class="${i===0?"jetzt":""}">${tkKappe(TK_NAME[k]||k.toUpperCase())}</span>`).join("")}</div>`;
       const u={el:b,k:"boss",x:F.clientWidth/2-110,y:20,boss:true};F.append(b);us.push(u);z.innerHTML=`🛸 Code <b>0</b> / ${W0.boss.length}`}else z.innerHTML=`🛸 <b>0</b> / ${W0.n}`},1500))};
   const schleife=t=>{if(aus)return;const dt=Math.min(.05,(t-letzt)/1000);letzt=t;
     if(live&&!W[w].boss&&us.length<2&&treffer+us.length<W[w].n)neu();
@@ -227,7 +227,7 @@ function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten"}){return{tit
     if(W0.boss){const soll=W0.boss[bossI],u=us[0];if(e.key===soll){bossI++;laser(u);const m=fx.rel(u.el);lpFunken(el,m.x,m.y,8);fx.pop(m.x,m.y-60,lpZuf(["BÄM!","ZAP!","POW!"]),"#ff4d4d");
         const sp=u.el.querySelectorAll(".ti-code span");sp[bossI-1].className="ok";sp[bossI]?.classList.add("jetzt");z.innerHTML=`🛸 Code <b>${bossI}</b> / ${W0.boss.length}`;
         if(bossI>=W0.boss.length){lpFunken(el,m.x,m.y,20,"#ff4d4d");weiter()}}
-      else{d.f++;ctx.speichern();fx.blitz();agentSag(`Gesucht: ${TK_NAME[soll]}`,"oops")}return}
+      else{d.f++;ctx.speichern();fx.blitz();agentSag(`Gesucht: ${TK_NAME[soll]||soll.toUpperCase()}`,"oops")}return}
     const u=us.filter(x=>x.k===e.key).sort((a,b)=>b.y-a.y)[0];
     if(u){laser(u);us=us.filter(x=>x!==u);const m=fx.rel(u.el);u.el.classList.add("platzt");setTimeout(()=>u.el.remove(),300);lpFunken(el,m.x,m.y,10);fx.pop(m.x,m.y-40,lpZuf(["Treffer!","ZAP!","Weg!"]),"#0f7a5f");
       treffer++;z.innerHTML=`🛸 <b>${treffer}</b> / ${W0.n}`;if(treffer>=W0.n)weiter()}

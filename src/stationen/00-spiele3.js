@@ -17,6 +17,9 @@ const tfBasis=c=>TF_SONDER[c]?c:TF_SHIFT[c]||(c||"").toLowerCase();
 const tfGross=c=>!TF_SONDER[c]&&(!!TF_SHIFT[c]||(c!==c.toLowerCase()&&/\p{L}/u.test(c)));
 const tfFinger=c=>c===" "?8:TF_SONDER[c]?7:FINGER[tfBasis(c)];
 const tfStrafe=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/4));
+/* Tipp-Training strenger (seit 04.12.2026, Talib: zu viele Einsen und Zweien): jeder 2. Fehler kostet 1 Punkt (vorher jeder 4.),
+   höchstens die Hälfte. Gilt nur für die Tipp-Spiele in dieser Datei; tfStrafe bleibt für die anderen Stationen. */
+const tfStreng=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/2));
 const tfHilfe=c=>c==null?"&nbsp;":`<i class="nt-punkt" style="background:${TF_FARBE[tfFinger(c)]}"></i><b>${TF_NAME[tfFinger(c)]??""}</b>${tfGross(c)?" + <b>⇧</b> mit der anderen Hand":""}`;
 const tfSpans=(t,p,ohneLeer)=>[...t].map((x,i)=>`<span class="${i<p?"ok":i===p?"jetzt":""}">${x===" "?(ohneLeer?"&nbsp;":"␣"):esc(x)}</span>`).join("");
 
@@ -101,13 +104,13 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
   const schleife=t=>{if(aus)return;const dt=Math.min(60,t-letzt)/1000;letzt=t;
     if(t>naechst&&objs.length<maxN){neu();naechst=t+abstand()}
     for(const o of objs.slice()){o.p+=dt/dauer();setze(o);
-      if(o.p>=1){weg(o);if(skin==="regen"){o.e.classList.add("platsch");const r=fx.rel(o.e);fx.pop(r.x,r.y+10,"Platsch!","#4a8fe6")}else o.e.classList.add("fort");setTimeout(()=>o.e.remove(),400);leucht()}}
+      if(o.p>=1){weg(o);d.f++;ctx.speichern();if(skin==="regen"){o.e.classList.add("platsch");const r=fx.rel(o.e);fx.pop(r.x,r.y+10,"Platsch!","#4a8fe6")}else o.e.classList.add("fort");setTimeout(()=>o.e.remove(),400);leucht()}}
     raf=requestAnimationFrame(schleife)};
   const ende=()=>{aus=true;cancelAnimationFrame(raf);objs.forEach(o=>o.e.remove());objs=[];lock=null;tfLeucht(el,[]);tfFertig(el,{ballon:"Alle geplatzt! 🎈",regen:"Alles trocken! ☂️",fisch:"Eimer voll! 🪣"}[skin])};
   const treffer=o=>{weg(o);o.e.classList.add("weg");const r=fx.rel(o.e);fx.pop(r.x,r.y-14,lpZuf(S.jubel),"#f2643b");setTimeout(()=>o.e.remove(),420);
     d.n++;ctx.speichern();const z=el.querySelector("#arz b");z.textContent=Math.min(d.n,ziel);fx.hopp(z.parentNode);
     const drittel=Math.ceil(ziel/3);if(d.n%drittel===0&&d.n<ziel)fx.banner("Schneller!");
-    if(d.n>=ziel){ende();ctx.geschafft(tfStrafe(punkte,d.f))}else leucht()};
+    if(d.n>=ziel){ende();ctx.geschafft(tfStreng(punkte,d.f))}else leucht()};
   const fehl=(e,soll)=>{d.f++;ctx.speichern();tfRot(el,e.key);fx.blitz();agentSag(tfGrossHinweis(e,soll)||(lock?"Gesucht: "+(soll===" "?"Leertaste":soll):S.nein(e.key===" "?"Leertaste":e.key.toUpperCase())),"oops")};
   tfHoeren(ctx,e=>{if(aus)return;const k=e.key;tfDrueck(el,k);
     if(lock){const s=lock.t[lock.i];if(k===s){lock.e.querySelectorAll(".ar-t span")[lock.i].classList.add("ok");lock.i++;if(lock.i>=lock.t.length)treffer(lock);else leucht()}else fehl(e,s);return}
@@ -117,7 +120,7 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
     lock=c;c.i=1;c.e.classList.add("lock");c.e.querySelector(".ar-t span").classList.add("ok");leucht()});
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
   if(d.n>=ziel)ende();else{naechst=performance.now()+200;raf=requestAnimationFrame(schleife)}
-  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe die Buchstaben, bis der Zähler voll ist.");return false};
+  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Tippe die Buchstaben, bis der Zähler voll ist.");return false};
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
@@ -144,10 +147,10 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel:ZIEL_=20,art="T
     if(a){runter(a,"bonk");const r=fx.rel(loch(k));fx.pop(r.x,r.y-40,lpZuf(["Bonk!","Erwischt!","Zack!"]),"#f2643b");
       d.n++;ctx.speichern();const z=el.querySelector("#arz b");z.textContent=Math.min(d.n,ziel);fx.hopp(z.parentNode);
       if(d.n===Math.ceil(ziel/2))fx.banner("Jetzt zwei auf einmal!");
-      if(d.n>=ziel){ende();ctx.geschafft(tfStrafe(punkte,d.f))}}
+      if(d.n>=ziel){ende();ctx.geschafft(tfStreng(punkte,d.f))}}
     else{d.f++;ctx.speichern();const l=loch(k.toLowerCase());if(l)fx.wackel(l);fx.blitz();agentSag(tfGrossHinweis(e,aktiv[0]?.c)||(l?"Da war keiner!":"Die Taste "+(k===" "?"Leertaste":k.toUpperCase())+" hat kein Loch."),"oops")}});
   if(d.n>=ziel)ende();else tim=setTimeout(takt,600);
-  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Drück die Taste, wo der Maulwurf rausguckt.");return false};
+  ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Drück die Taste, wo der Maulwurf rausguckt.");return false};
   ctx.loesung=()=>{d.n=ziel;ende()};
 }}}
 
@@ -174,10 +177,10 @@ function wortSpiel({titel,punkte=15,merke,auftrag,skin="zug",woerter:WOERTER_,ar
       else{const s=el.querySelectorAll(".ts-anzeige span");s[d.p-1].className="ok";s[d.p-1].textContent=soll;s[d.p]?.classList.add("jetzt")}
       if(d.p>=t.length){warte=true;const fx=lpFx(el),b=el.querySelector(".ws-buehne>div");b.classList.add("ab");
         fx.popAn(b,{zug:"Tuut! 🚂",namen:"Hallo "+t+"!",tresor:"Klick – offen!"}[skin],"#0f7a5f",0,-10);
-        setTimeout(()=>{d.w++;d.p=0;ctx.speichern();warte=false;zeichne(true);if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))},skin==="zug"?1100:1300)}
+        setTimeout(()=>{d.w++;d.p=0;ctx.speichern();warte=false;zeichne(true);if(fertig())ctx.geschafft(tfStreng(punkte,d.f))},skin==="zug"?1100:1300)}
       else{el.querySelector(".nt-hinweis").innerHTML=tfHilfe(t[d.p]);tfLeucht(el,[t[d.p]])}}
     else{d.f++;ctx.speichern();tfRot(el,e.key);const b=el.querySelector(".ws-buehne>div");if(b)lpFx(el).wackel(b);agentSag(tfGrossHinweis(e,soll)||(soll===" "?"Leertaste – mit dem Daumen!":"Gesucht: "+soll),"oops")}});
-  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Wörter.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Wörter.");return false};
   ctx.loesung=()=>{d.w=woerter.length;zeichne()};
 }}}
 
@@ -198,10 +201,10 @@ function chatTippen({titel,punkte=15,merke,auftrag,zeilen:ZEILEN_,antworten,freu
       if(d.p>=t.length){warte=true;const fx=lpFx(el),v=el.querySelector("#chv");fx.hopp(el.querySelector(".ch-senden"));
         v.insertAdjacentHTML("beforeend",`<p class="ch-b ich neu">${esc(t)}</p>`);el.querySelector(".ch-eingabe").classList.add("leer");
         setTimeout(()=>v.insertAdjacentHTML("beforeend",`<p class="ch-b du tippt"><i></i><i></i><i></i></p>`),350);
-        setTimeout(()=>{d.z++;d.p=0;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))},1500)}
+        setTimeout(()=>{d.z++;d.p=0;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(tfStreng(punkte,d.f))},1500)}
       else{el.querySelector(".nt-hinweis").innerHTML=tfHilfe(t[d.p]);tfLeucht(el,[t[d.p]])}}
     else{d.f++;ctx.speichern();tfRot(el,e.key);lpFx(el).wackel(el.querySelector(".ch-eingabe"));agentSag(tfGrossHinweis(e,soll)||(soll===" "?"Leertaste – mit dem Daumen!":"Gesucht: "+soll),"oops")}});
-  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Schick zuerst alle Nachrichten.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Schick zuerst alle Nachrichten.");return false};
   ctx.loesung=()=>{d.z=zeilen.length;zeichne()};
 }}}
 
@@ -222,10 +225,10 @@ function blitzWort({titel,punkte=15,merke,auftrag,woerter:WOERTER_,ms:MS_=1800,a
   tfHoeren(ctx,e=>{if(fertig()||zeigt)return;const t=woerter[d.w],soll=t[d.p];
     if(e.key===soll){tfDrueck(el,soll);d.p++;ctx.speichern();const s=karte().querySelectorAll(".bw-slots span");s[d.p-1].className="ok";s[d.p-1].textContent=soll;
       if(d.p>=t.length){zeigt=true;falsch=0;karte().classList.add("richtig");lpFx(el).popAn(karte(),lpZuf(["Gemerkt!","Blitzschnell!","Richtig!"]),"#0f7a5f");
-        setTimeout(()=>{d.w++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(tfStrafe(punkte,d.f))},900)}}
+        setTimeout(()=>{d.w++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(tfStreng(punkte,d.f))},900)}}
     else{d.f++;falsch++;ctx.speichern();tfRot(el,e.key);lpFx(el).wackel(karte());
       if(falsch>=2){falsch=0;agentSag("Noch mal gucken! 👀","oops");zeige(1100)}else agentSag(tfGrossHinweis(e,soll)||"Hm, das passt nicht.","oops")}});
-  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Merk dir das Wort und tippe es.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Merk dir das Wort und tippe es.");return false};
   ctx.loesung=()=>{d.w=woerter.length;zeichne()};
 }}}
 
@@ -243,10 +246,10 @@ function nachtTippen({titel,punkte=20,merke,auftrag,zeilen:ZEILEN_,art="Tippen"}
   zeichne();
   tfHoeren(ctx,e=>{if(fertig())return;const t=zeilen[d.z],soll=t[d.p];
     if(e.key===soll){d.p++;ctx.speichern();
-      if(d.p>=t.length){d.z++;d.p=0;ctx.speichern();zeichne();if(!fertig())lpFx(el).banner(lpZuf(["Zeile geschafft!","Super!","Weiter so!"]));else ctx.geschafft(tfStrafe(punkte,d.f))}
+      if(d.p>=t.length){d.z++;d.p=0;ctx.speichern();zeichne();if(!fertig())lpFx(el).banner(lpZuf(["Zeile geschafft!","Super!","Weiter so!"]));else ctx.geschafft(tfStreng(punkte,d.f))}
       else{const s=el.querySelectorAll(".na-zeile span");s[d.p-1].className="ok";s[d.p].classList.add("jetzt")}}
     else{d.f++;ctx.speichern();lpFx(el).wackel(el.querySelector(".na-zeile"));agentSag(tfGrossHinweis(e,soll)||(soll===" "?"Leertaste!":"Gesucht: "+soll),"oops")}});
-  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Zeilen.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Tippe zuerst alle Zeilen.");return false};
   ctx.loesung=()=>{d.z=zeilen.length;zeichne()};
 }}}
 
@@ -266,10 +269,10 @@ function sonderTasten({titel,punkte=15,merke,auftrag,start,schritte,art="Tasten"
     if(k===so){tfDrueck(el,k);
       if(s.loesche){d.txt=d.txt.slice(0,-1);d.p++}else if(s.taste){d.txt+="\n";d.p=1}else{d.txt+=k;d.p++}
       const n=s.loesche||(s.taste?1:s.tippe.length);
-      if(d.p>=n){d.s++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(tfStrafe(punkte,d.f));else lpFx(el).jubel(el.querySelector(".sw-info"))}
+      if(d.p>=n){d.s++;d.p=0;ctx.speichern();zeichne();if(fertig())ctx.geschafft(tfStreng(punkte,d.f));else lpFx(el).jubel(el.querySelector(".sw-info"))}
       else{ctx.speichern();zeichne()}}
     else{d.f++;ctx.speichern();tfRot(el,k);lpFx(el).wackel(el.querySelector(".sw-info"));agentSag(so==="Backspace"?"Die Rücktaste ⌫ ist oben rechts!":so==="Enter"?"Enter ↵ ist rechts, groß!":tfGrossHinweis(e,so)||"Gesucht: "+so,"oops")}},{sonder:true});
-  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Mach zuerst alle Schritte.");return false};
+  ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Mach zuerst alle Schritte.");return false};
   ctx.loesung=()=>{d.s=schritte.length;zeichne()};
 }}}
 
@@ -297,7 +300,7 @@ function tempoRennen({titel,punkte=10,merke,auftrag,satz,art="Tempo"}){return{ti
       if(p>=satz.length){ende=Date.now();cancelAnimationFrame(raf);d.zeit=ende-start;
         const gegner=[SCHNECKE,best].filter(Boolean),platz=1+gegner.filter(g=>g<d.zeit).length;
         d.platz=platz===1?"🥇 Du hast gewonnen!":d.zeit<SCHNECKE?"🥈 Schneller als die Schnecke!":"🐌 Die Schnecke war schneller – noch mal!";
-        neuRek=rekord(id,d.zeit,true);start=0;ctx.speichern();zeichne();lpFx(el).banner("Ziel! 🏁");ctx.geschafft(tfStrafe(punkte,f))}}
+        neuRek=rekord(id,d.zeit,true);start=0;ctx.speichern();zeichne();lpFx(el).banner("Ziel! 🏁");ctx.geschafft(tfStreng(d.zeit<SCHNECKE?punkte:Math.ceil(punkte*.7),f))}}
     else{f++;const z=el.querySelector(".tr-satz");if(z)lpFx(el).wackel(z);agentSag(tfGrossHinweis(e,satz[p])||"Gesucht: "+(satz[p]===" "?"Leertaste":satz[p]),"oops")}});
   ctx.fertig=()=>!!(d.zeit);ctx.pruefer=()=>{if(d.zeit){ctx.geschafft(punkte);return true}meldung(el,false,"Tippe den Satz – die Rakete fliegt mit!");return false};
   ctx.loesung=()=>{d.zeit=d.zeit||15000;zeichne()};

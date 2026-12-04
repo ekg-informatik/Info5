@@ -4,6 +4,7 @@
 station({
   id:"passwort",nr:5,ico:"🔐",titel:"Passwort-Werkstatt",kapitel:"netz",
   kurz:"Wie Hacker Passwörter knacken – und wie du dich schützt",
+  pause:()=>drohnenJagd({titel:"Drohnen-Jagd",auftrag:"Klick die Drohnen weg – aber <b>nicht</b> die Vögel!"}),   // Pause-Spiel alle 7 Teile, ohne Note
   klp:"Informatik, Mensch und Gesellschaft: Datensicherheit – sichere Passwörter erstellen und schützen (Medienkompetenzrahmen NRW 4.4)",
   schritte:[
     hackerRoboter({titel:"Der Hacker-Roboter",punkte:10,auftrag:"Kann der Roboter dein Passwort knacken?",

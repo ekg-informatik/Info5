@@ -4,6 +4,10 @@
 station({
   id:"tippen",nr:4,ico:"⌨️",titel:"Tipp-Training",kapitel:"fit",
   kurz:"Mit zehn Fingern tippen – ohne auf die Tasten zu schauen",
+  /* Pause-Spiel alle 7 Teile (ohne Note): Buchstaben-UFOs abschießen */
+  pause:()=>tastenInvasion({titel:"Buchstaben-Invasion",auftrag:"Drück den Buchstaben auf dem UFO – <b>Laser!</b>",
+    wellen:[{s:"UFO-ALARM!",sub:"Grundreihe: A S D F J K L",k:[..."asdfjkl"],n:10},{s:"SCHNELLER!",sub:"Jetzt auch oben: E I R U",k:[..."asdfjkleiru"],n:12},
+      {s:"ALLE BUCHSTABEN!",sub:"Du schaffst das!",k:[..."asdfjkleirutzwonmcv"],n:14},{s:"MUTTERSCHIFF!",sub:"Tipp das Wort!",boss:[..."tastatur"]}]}),
   klp:"Informatiksysteme: Eingabegeräte sicher bedienen (Tastaturschreiben, Medienkompetenzrahmen NRW 1.1 Medienausstattung)",
   schritte:[
     tastenMalen({titel:"Finger-Farben",punkte:10,auftrag:"Jeder Finger hat seine Tasten. Mal sie an!",
