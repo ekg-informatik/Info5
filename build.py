@@ -50,5 +50,5 @@ for a in ('href="manifest','href="favicon.ico"','href="icon.svg"','href="apple-t
   assert a in lehrer,a; lehrer=lehrer.replace(a,a.replace('"','"../',1))
 open('lehrer/index.html','w').write(lehrer)
 # Alte Adresse lehrer.html: nur noch Weiterleitung
-open('lehrer.html','w').write('<!doctype html><meta charset="utf-8"><title>Informatik 5 · Lehrkraft</title><script>location.replace("lehrer/"+location.search+(location.hash||"#lehrer"))</script><a href="lehrer/">Zur Lehrer-Ansicht</a>\n')
+open('lehrer.html','w').write('<!doctype html><meta charset="utf-8"><title>Informatik 5 · Lehrkraft</title><script>var m=location.pathname.match(/^(.*?\\/)lehrer/),z=(m?m[1]:location.pathname.replace(/[^\\/]*$/,""))+"lehrer/";if(z!==location.pathname)location.replace(z+location.search+(location.hash||"#lehrer"))</script><a href="lehrer/">Zur Lehrer-Ansicht</a>\n')
 print(VER)

@@ -360,10 +360,13 @@ document.addEventListener("dblclick",e=>{if(!e.target.closest("input,textarea"))
 
 /* lehrer/ = dieselbe App, aber als eigene Startbildschirm-App für Lehrkräfte (eigenes Manifest): öffnet die Lehrer-Ansicht.
    Dateien liegen eine Ebene höher (WURZEL). Alte Adressen …/#lehrer und …/lehrer.html leiten hierher um. */
-const LEHRER_SEITE=/\/lehrer\/(index\.html)?$/.test(location.pathname),WURZEL=LEHRER_SEITE?"../":"";
+/* Alles vor dem ersten „lehrer…“ ist die Wurzel der App (z. B. /info5/). Doppelte Pfade (…/lehrer/lehrer/) werden repariert. */
+const APP_WURZEL=(location.pathname.match(/^(.*?\/)(lehrer(\/|\.html)|index\.html$|$)/)||[,location.pathname])[1];
+const LEHRER_SEITE=location.pathname.startsWith(APP_WURZEL+"lehrer/"),WURZEL=LEHRER_SEITE?"../":"";
+if(LEHRER_SEITE&&!/^\/?(index\.html)?$/.test(location.pathname.slice(APP_WURZEL.length+7)))location.replace(APP_WURZEL+"lehrer/"+location.search+location.hash);
 if(LEHRER_SEITE&&!location.hash)history.replaceState(null,"",location.pathname+location.search+"#lehrer");
 function render(){
-  if(!LEHRER_SEITE&&location.hash.startsWith("#lehrer")){location.replace("lehrer/"+location.search+location.hash);return}
+  if(!LEHRER_SEITE&&location.hash.startsWith("#lehrer")&&location.pathname!==APP_WURZEL+"lehrer/"){location.replace(APP_WURZEL+"lehrer/"+location.search+location.hash);return}
   aufraeumen();
   document.body.dataset.seite=location.hash.startsWith("#lehrer")?"lehrer":"kind";
   if(ONLINE.url&&/github\.io$/.test(location.hostname)&&!db.online){$("#app").innerHTML=`<div class="msg no">Die Verbindung zur Datenbank konnte nicht geladen werden. Lade die Seite neu. Wenn das nicht hilft, sag deiner Lehrkraft Bescheid.</div>`;return}
