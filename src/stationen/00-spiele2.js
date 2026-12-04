@@ -18,7 +18,8 @@ const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){
 function lpFx(el){const s=el.querySelector("#oss");
   const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
   const fx={schirm:s,rel,
-    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);setTimeout(()=>p.remove(),900)},
+    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);
+      const h=p.offsetWidth/2+8;p.style.left=Math.max(h,Math.min(s.clientWidth-h,x))+"px";setTimeout(()=>p.remove(),900)},   // nicht über den Rand (04.12.2026)
     popAn(e,t,farbe,dx=0,dy=-34){const p=rel(e);fx.pop(p.x+dx,p.y+dy,t,farbe)},
     jubel(e,t){fx.popAn(e,t||lpZuf(["Zack!","Top!","Sauber!","Bäm!","Genau!"]),"#0f7a5f")},
     nein(e,t="Nein!"){fx.popAn(e,t,"#c23b2e");fx.blitz();if(e)fx.wackel(e)},
@@ -178,6 +179,7 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
     const naechster=hilfe&&!d.fertig&&ziel.slice(0,d.rp.length).every((n,k)=>n===d.rp[k])?ziel[d.rp.length]:null;
     const inhalt=namen.length?`<div class="lw-grid">${namen.map(n=>typeof hier[n]==="string"||hier[n]===null?lpDatei(n,`data-f="${esc(n)}"`):lpOrdner(n,lpOrdnerArt(d.rp.length?d.rp:[n]),`data-n="${esc(n)}"${n===naechster?' data-tipp="1"':""}`)).join("")}</div>`:`<p class="lw-leer">Dieser Ordner ist leer.</p>`;
     const fuss=modus==="speichern"?`<div class="lw-fuss"><span class="lw-mitnahme">${dateiBild(datei).replace("<svg",'<svg width="24"')} ${esc(datei)}</span><button class="btn" id="speich" ${d.fertig?"disabled":""}>Hier speichern</button></div>`
+      :modus==="finden"?`<div class="lw-fuss lw-dk"><span class="lw-maus" aria-hidden="true">🖱️</span><span><b>Doppelklick</b> = Ordner oder Datei öffnen</span></div>`
       :modus==="raetsel"?`<div class="lw-fuss"><span class="lw-schloss">🔒 Codewort</span><input type="text" id="cw" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(d.v||"")}" placeholder="…"><button class="btn" id="cwok">Öffnen</button></div>`:"";
     el.innerHTML=laptop(`<div class="rs-feld">${lpFenster(d.rp.length?d.rp[d.rp.length-1]:"Dieser PC",LP_PC,inhalt,{pfad:lpPfad(d.rp,{zurueck:true}),cls:"auf gross"+(rein?" rein":""),fuss,farbe:d.rp.length?ORDNER_FARBE[lpOrdnerArt(d.rp)][0]:"#6fb1ff"})}<div class="ed-prog" id="txt"></div></div>`,
       {leiste:modus==="speichern"?`Speichere: ${datei}`:modus==="finden"?`Suche: ${datei}`:"Folge den Hinweisen"});
@@ -185,13 +187,17 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
     el.querySelector("#lwzur").onclick=()=>{if(!d.rp.length)return;d.rp.pop();ctx.speichern();zeichne(true)};
     el.querySelectorAll("[data-n]").forEach(b=>{
       b.ondblclick=()=>{d.rp.push(b.dataset.n);ctx.speichern();zeichne(true)};
-      b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+      /* Seit 04.12.2026 (Talib: Doppelklick nicht klar): zweiter einzelner Klick auf das schon markierte Symbol öffnet auch; erster Klick zeigt sofort „Doppelklick!“ */
+      b.onclick=e=>{const schon=b.classList.contains("an");el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
         if(e.pointerType!=="mouse"&&e.detail===1&&matchMedia("(pointer:coarse)").matches){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
-        if(++klickHinweis===2)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
+        if(schon&&e.detail===1){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
+        if(e.detail===1&&klickHinweis++<3)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
     el.querySelectorAll("[data-f]").forEach(b=>{const n=b.dataset.f;
       const oeffne=()=>{if(modus==="finden"){if(d.rp.join("/")===ziel.join("/")&&n===datei){if(!d.fertig){d.fertig=true;ctx.speichern();fx.jubel(b,"Gefunden!");ctx.geschafft(punkte)}}else{ctx.fehler();fx.nein(b,"Falsche Datei")}}
         else if(modus==="raetsel"&&typeof hier[n]==="string"){el.querySelector("#txt").innerHTML=lpFenster(n,"📝",`<p class="pg-notiz">${hier[n]}</p>`,{cls:"auf"})}};
-      b.ondblclick=oeffne;b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");if(matchMedia("(pointer:coarse)").matches)oeffne()}});
+      b.ondblclick=oeffne;b.onclick=e=>{const schon=b.classList.contains("an");el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+        if(matchMedia("(pointer:coarse)").matches||(schon&&e.detail===1))return oeffne();
+        if(e.detail===1&&modus!=="speichern")fx.popAn(b,"Doppelklick zum Öffnen!","#2f6fd6")}});
     const sp=el.querySelector("#speich");if(sp)sp.onclick=()=>{if(d.fertig)return;
       if(d.rp.join("/")===ziel.join("/")){d.fertig=true;ctx.speichern();sp.disabled=true;
         const grid=el.querySelector(".lw-grid")||el.querySelector(".lw-inhalt");grid.insertAdjacentHTML(grid.classList.contains("lw-grid")?"beforeend":"afterbegin",lpDatei(datei,'data-neu="1"'));

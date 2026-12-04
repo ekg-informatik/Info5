@@ -1714,3 +1714,12 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .lp-auftrag p b .lp-chip{color:#1f2340}
 @keyframes lp-chip{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.lp-chip{animation:none}}
+/* Doppelklick-Hinweis im Explorer (04.12.2026) */
+.lw-dk{justify-content:center;gap:10px;font:600 .95rem var(--sans);color:#1f2340;background:#eef5ff}
+.lw-dk b{color:#2f6fd6}
+.lw-maus{font-size:1.3rem;animation:lw-maus 1.2s ease-in-out infinite}
+@keyframes lw-maus{0%,40%,60%,100%{transform:translateY(0)}20%,80%{transform:translateY(2px) scale(.92)}}
+/* Schubs, wenn ein Kind eine Weile nichts tut: Auftrag wackelt und leuchtet */
+.lp-auftrag.schubs{animation:lp-schubs .9s ease 2;box-shadow:0 4px 0 #ffd54a,0 0 0 6px rgba(242,100,59,.35),0 8px 20px rgba(31,35,64,.14)}
+@keyframes lp-schubs{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-.6deg)}40%{transform:translateX(6px) rotate(.6deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.lw-maus,.lp-auftrag.schubs{animation:none}}

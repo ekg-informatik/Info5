@@ -2723,6 +2723,15 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .lp-auftrag p b .lp-chip{color:#1f2340}
 @keyframes lp-chip{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.lp-chip{animation:none}}
+/* Doppelklick-Hinweis im Explorer (04.12.2026) */
+.lw-dk{justify-content:center;gap:10px;font:600 .95rem var(--sans);color:#1f2340;background:#eef5ff}
+.lw-dk b{color:#2f6fd6}
+.lw-maus{font-size:1.3rem;animation:lw-maus 1.2s ease-in-out infinite}
+@keyframes lw-maus{0%,40%,60%,100%{transform:translateY(0)}20%,80%{transform:translateY(2px) scale(.92)}}
+/* Schubs, wenn ein Kind eine Weile nichts tut: Auftrag wackelt und leuchtet */
+.lp-auftrag.schubs{animation:lp-schubs .9s ease 2;box-shadow:0 4px 0 #ffd54a,0 0 0 6px rgba(242,100,59,.35),0 8px 20px rgba(31,35,64,.14)}
+@keyframes lp-schubs{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-.6deg)}40%{transform:translateX(6px) rotate(.6deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.lw-maus,.lp-auftrag.schubs{animation:none}}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2887,7 +2896,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="529ee5c819";
+const VERSION="c6ee828484";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -3820,6 +3829,14 @@ function seiteStation(st){
   {const nachholen=()=>{if(sperre||erledigt(i)||!ctx.fertig)return;let ok=false;try{ok=ctx.fertig()}catch(e){}if(ok&&ctx.pruefer)ctx.pruefer()};
     const t0=setTimeout(nachholen,500);let t1=0;const b=$("#body"),spaeter=()=>{clearTimeout(t1);t1=setTimeout(nachholen,2500)};
     b.addEventListener("pointerup",spaeter);b.addEventListener("keyup",spaeter);aufraeumListe.push(()=>{clearTimeout(t0);clearTimeout(t1)})}
+  /* Schubs (seit 04.12.2026, Talib: Kinder merken oft nicht, dass eine Aktion gefragt ist): Tut ein Kind 20 Sekunden nichts,
+     wackelt der Auftrag oben und das Tier sagt, was zu tun ist. Höchstens 3-mal pro Teil. */
+  if(AG&&!frei&&!geloest){let n=0,t=0;const b=$("#body");
+    const schubs=()=>{if(erledigt(i)||ctx.geloest||n>=3)return;n++;const a=b.querySelector(".lp-auftrag");
+      if(a){a.classList.remove("schubs");void a.offsetWidth;a.classList.add("schubs")}
+      agentSag("Lies hier: Was sollst du tun?","oops");t=setTimeout(schubs,25000)};
+    const neu=()=>{clearTimeout(t);t=setTimeout(schubs,20000)};neu();
+    b.addEventListener("pointerdown",neu);b.addEventListener("keydown",neu);aufraeumListe.push(()=>clearTimeout(t))}
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
@@ -5641,7 +5658,8 @@ const lpSetze=(el,html)=>{const p=el.querySelector(".lp-auftrag p");if(p&&html){
 function lpFx(el){const s=el.querySelector("#oss");
   const rel=e=>{const a=s.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2}};
   const fx={schirm:s,rel,
-    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.left=x+"px";p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);setTimeout(()=>p.remove(),900)},
+    pop(x,y,t,farbe){const p=document.createElement("b");p.className="os-pop";p.textContent=t;p.style.top=y+"px";if(farbe)p.style.color=farbe;s.append(p);
+      const h=p.offsetWidth/2+8;p.style.left=Math.max(h,Math.min(s.clientWidth-h,x))+"px";setTimeout(()=>p.remove(),900)},   // nicht über den Rand (04.12.2026)
     popAn(e,t,farbe,dx=0,dy=-34){const p=rel(e);fx.pop(p.x+dx,p.y+dy,t,farbe)},
     jubel(e,t){fx.popAn(e,t||lpZuf(["Zack!","Top!","Sauber!","Bäm!","Genau!"]),"#0f7a5f")},
     nein(e,t="Nein!"){fx.popAn(e,t,"#c23b2e");fx.blitz();if(e)fx.wackel(e)},
@@ -5801,6 +5819,7 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
     const naechster=hilfe&&!d.fertig&&ziel.slice(0,d.rp.length).every((n,k)=>n===d.rp[k])?ziel[d.rp.length]:null;
     const inhalt=namen.length?`<div class="lw-grid">${namen.map(n=>typeof hier[n]==="string"||hier[n]===null?lpDatei(n,`data-f="${esc(n)}"`):lpOrdner(n,lpOrdnerArt(d.rp.length?d.rp:[n]),`data-n="${esc(n)}"${n===naechster?' data-tipp="1"':""}`)).join("")}</div>`:`<p class="lw-leer">Dieser Ordner ist leer.</p>`;
     const fuss=modus==="speichern"?`<div class="lw-fuss"><span class="lw-mitnahme">${dateiBild(datei).replace("<svg",'<svg width="24"')} ${esc(datei)}</span><button class="btn" id="speich" ${d.fertig?"disabled":""}>Hier speichern</button></div>`
+      :modus==="finden"?`<div class="lw-fuss lw-dk"><span class="lw-maus" aria-hidden="true">🖱️</span><span><b>Doppelklick</b> = Ordner oder Datei öffnen</span></div>`
       :modus==="raetsel"?`<div class="lw-fuss"><span class="lw-schloss">🔒 Codewort</span><input type="text" id="cw" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(d.v||"")}" placeholder="…"><button class="btn" id="cwok">Öffnen</button></div>`:"";
     el.innerHTML=laptop(`<div class="rs-feld">${lpFenster(d.rp.length?d.rp[d.rp.length-1]:"Dieser PC",LP_PC,inhalt,{pfad:lpPfad(d.rp,{zurueck:true}),cls:"auf gross"+(rein?" rein":""),fuss,farbe:d.rp.length?ORDNER_FARBE[lpOrdnerArt(d.rp)][0]:"#6fb1ff"})}<div class="ed-prog" id="txt"></div></div>`,
       {leiste:modus==="speichern"?`Speichere: ${datei}`:modus==="finden"?`Suche: ${datei}`:"Folge den Hinweisen"});
@@ -5808,13 +5827,17 @@ function ordnerReise({titel,punkte=10,merke,auftrag,baum,modus="speichern",ziel=
     el.querySelector("#lwzur").onclick=()=>{if(!d.rp.length)return;d.rp.pop();ctx.speichern();zeichne(true)};
     el.querySelectorAll("[data-n]").forEach(b=>{
       b.ondblclick=()=>{d.rp.push(b.dataset.n);ctx.speichern();zeichne(true)};
-      b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+      /* Seit 04.12.2026 (Talib: Doppelklick nicht klar): zweiter einzelner Klick auf das schon markierte Symbol öffnet auch; erster Klick zeigt sofort „Doppelklick!“ */
+      b.onclick=e=>{const schon=b.classList.contains("an");el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
         if(e.pointerType!=="mouse"&&e.detail===1&&matchMedia("(pointer:coarse)").matches){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
-        if(++klickHinweis===2)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
+        if(schon&&e.detail===1){d.rp.push(b.dataset.n);ctx.speichern();zeichne(true);return}
+        if(e.detail===1&&klickHinweis++<3)fx.popAn(b,"Doppelklick!","#2f6fd6")}});
     el.querySelectorAll("[data-f]").forEach(b=>{const n=b.dataset.f;
       const oeffne=()=>{if(modus==="finden"){if(d.rp.join("/")===ziel.join("/")&&n===datei){if(!d.fertig){d.fertig=true;ctx.speichern();fx.jubel(b,"Gefunden!");ctx.geschafft(punkte)}}else{ctx.fehler();fx.nein(b,"Falsche Datei")}}
         else if(modus==="raetsel"&&typeof hier[n]==="string"){el.querySelector("#txt").innerHTML=lpFenster(n,"📝",`<p class="pg-notiz">${hier[n]}</p>`,{cls:"auf"})}};
-      b.ondblclick=oeffne;b.onclick=e=>{el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");if(matchMedia("(pointer:coarse)").matches)oeffne()}});
+      b.ondblclick=oeffne;b.onclick=e=>{const schon=b.classList.contains("an");el.querySelectorAll(".lp-icon.an").forEach(x=>x.classList.remove("an"));b.classList.add("an");
+        if(matchMedia("(pointer:coarse)").matches||(schon&&e.detail===1))return oeffne();
+        if(e.detail===1&&modus!=="speichern")fx.popAn(b,"Doppelklick zum Öffnen!","#2f6fd6")}});
     const sp=el.querySelector("#speich");if(sp)sp.onclick=()=>{if(d.fertig)return;
       if(d.rp.join("/")===ziel.join("/")){d.fertig=true;ctx.speichern();sp.disabled=true;
         const grid=el.querySelector(".lw-grid")||el.querySelector(".lw-inhalt");grid.insertAdjacentHTML(grid.classList.contains("lw-grid")?"beforeend":"afterbegin",lpDatei(datei,'data-neu="1"'));

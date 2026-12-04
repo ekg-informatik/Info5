@@ -709,6 +709,14 @@ function seiteStation(st){
   {const nachholen=()=>{if(sperre||erledigt(i)||!ctx.fertig)return;let ok=false;try{ok=ctx.fertig()}catch(e){}if(ok&&ctx.pruefer)ctx.pruefer()};
     const t0=setTimeout(nachholen,500);let t1=0;const b=$("#body"),spaeter=()=>{clearTimeout(t1);t1=setTimeout(nachholen,2500)};
     b.addEventListener("pointerup",spaeter);b.addEventListener("keyup",spaeter);aufraeumListe.push(()=>{clearTimeout(t0);clearTimeout(t1)})}
+  /* Schubs (seit 04.12.2026, Talib: Kinder merken oft nicht, dass eine Aktion gefragt ist): Tut ein Kind 20 Sekunden nichts,
+     wackelt der Auftrag oben und das Tier sagt, was zu tun ist. Höchstens 3-mal pro Teil. */
+  if(AG&&!frei&&!geloest){let n=0,t=0;const b=$("#body");
+    const schubs=()=>{if(erledigt(i)||ctx.geloest||n>=3)return;n++;const a=b.querySelector(".lp-auftrag");
+      if(a){a.classList.remove("schubs");void a.offsetWidth;a.classList.add("schubs")}
+      agentSag("Lies hier: Was sollst du tun?","oops");t=setTimeout(schubs,25000)};
+    const neu=()=>{clearTimeout(t);t=setTimeout(schubs,20000)};neu();
+    b.addEventListener("pointerdown",neu);b.addEventListener("keydown",neu);aufraeumListe.push(()=>clearTimeout(t))}
   if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
