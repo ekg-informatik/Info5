@@ -1,8 +1,7 @@
-/* Station 1 · Maus & Tasten – NEUE Fassung als Agenten-Spiele (00-spiele6.js), gilt ab Schuljahr 2027/28.
-   Die alte Fassung (01-maus.js, id „maus“) bleibt bis 31.07.2027 aktiv, damit die Noten dieses Jahres stimmen.
-   Neue id „maus27“, damit sich alte und neue Stände nicht mischen. Vorschau: #v/s/maus27 */
+/* Station 1 · Maus & Tasten – Agenten-Spiele (00-spiele6.js). Seit 05.12.2026 DIE Station 1 (ersetzt die alte Fassung 01-maus.js).
+   Alte Stände (id „maus“) bleiben gültig und werden nach der alten Fassung bewertet, siehe standAlias() in app.js. Vorschau: #v/s/maus27 */
 station({
-  id:"maus27",nr:1,ab:"2027-08-01",ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
+  id:"maus27",nr:1,ersetzt:"maus",ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
   kurz:"Klicken, ziehen, tippen und die ersten Profi-Tricks",
   klp:"Informatiksysteme: Eingabegeräte sachgerecht bedienen; grundlegende Tastenkürzel (Medienkompetenzrahmen NRW 1.1)",
   schritte:[

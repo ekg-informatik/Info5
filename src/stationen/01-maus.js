@@ -1,6 +1,7 @@
+/* ARCHIV seit 05.12.2026: alte Fassung von Station 1. Nicht mehr im Lernpfad; bleibt nur, damit alte Stände und Noten weiter richtig bewertet werden. */
 /* Station 1 · Maus & Tastatur – der Einstieg: sicher klicken, ziehen, tippen, kopieren */
 station({
-  id:"maus",nr:1,bis:"2027-07-31",ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
+  id:"maus",nr:1,archiv:true,ico:"🖱️",titel:"Maus- & Tasten-Profi",kapitel:"fit",
   kurz:"Klicken, ziehen, tippen und die ersten Profi-Tricks",
   klp:"Informatiksysteme: Eingabegeräte sachgerecht bedienen; grundlegende Tastenkürzel (Medienkompetenzrahmen NRW 1.1)",
   schritte:[

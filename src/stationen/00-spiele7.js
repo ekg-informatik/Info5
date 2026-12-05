@@ -12,35 +12,56 @@ const ZAHNRAD=(c="#8a93b3")=>`<svg class="pf-rad" viewBox="0 0 40 40"><path fill
 const weiterKnopf=(text="Weiter ▶")=>`<button class="btn pf-weiter" id="pfw">${text}</button>`;
 
 /* ===== 1. Fließband: Karten fahren übers Band – klick die richtige Kiste (oder zieh die Karte hinein) ===== */
-function fliessband({titel,punkte=10,merke,auftrag,toepfe,karten:K_,art="Sortieren",leiste="Sortier-Band"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+/* Sortier-Fabrik (seit 05.12.2026, wie die Code-Fabrik in Info7): Wand mit Schild und Zahnrädern, Wellen-Anzeige, Info-Schirm,
+   Band mit Rollen, Kisten mit Deckel. Was vom Band fällt, rutscht in den Schacht am Ende (kein „schwarzes Loch“ mehr) und kommt wieder. */
+const SF_ZAHN=`<svg viewBox="0 0 40 40"><path d="M20 3l3 5 5-2 1 5 5 1-2 5 5 3-5 3 2 5-5 1-1 5-5-2-3 5-3-5-5 2-1-5-5-1 2-5-5-3 5-3-2-5 5-1 1-5 5 2z" fill="currentColor" stroke="#1f2340" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="20" r="5" fill="#fff" stroke="#1f2340" stroke-width="1.6"/></svg>`;
+const sfMedaille=(emoji,farbe,cls="")=>`<span class="sf-med ${cls}" style="--mf:${farbe}"><span>${emoji}</span></span>`;
+function fliessband({titel,punkte=10,merke,auftrag,toepfe,karten:K_,art="Sortieren",leiste="Sortier-Band",tempo:T0=46,welle:WN=3,schild="SORTIER-FABRIK"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const L=leicht(),karten=weniger(K_,.7,4),d=ctx.daten.lp||(ctx.daten.lp={});d.f=d.f||0;
   if(!d.reihe||d.reihe.length!==karten.length){d.reihe=lpMisch(karten.map((k,i)=>i));d.ok=[];ctx.speichern()}
-  let aus=false,raf=0,live=false,akt=null,x=0,letzt=0,combo=0,tempo=L?38:50;
+  const FARBEN=["#2f6fd6","#f2643b","#7a5af5","#19b48f"];
+  let aus=false,raf=0,live=false,akt=null,x=0,letzt=0,combo=0,basis=L?Math.round(T0*.75):T0;
+  const welle=()=>Math.floor(d.ok.length/WN)+1,tempo=()=>basis+(welle()-1)*(L?6:11);
   const fertig=()=>d.ok.length>=karten.length;
-  el.innerHTML=laptop(`<div class="kb-feld fb"><div class="fb-band"><div class="fb-rollen"></div><div class="fb-bahn" id="fbb"></div><div class="fb-ende">🕳️</div></div>
-    <div class="fb-kisten">${toepfe.map(([k,t,ico],i)=>`<button class="fb-kiste" data-k="${k}" style="--h:${[200,25,145][i%3]}"><span class="fb-ico">${ico}</span><b>${t}</b><i class="fb-zahl">0</i></button>`).join("")}</div>
-    <div class="ar-zahl" id="fbz">📦 <b>${d.ok.length}</b> / ${karten.length}</div></div>`,{leiste});
-  const B=el.querySelector("#fbb"),fx=lpFx(el),z=el.querySelector("#fbz"),kisten=[...el.querySelectorAll(".fb-kiste")];
-  const zaehl=()=>kisten.forEach(k=>k.querySelector(".fb-zahl").textContent=d.ok.filter(i=>karten[i][2]===k.dataset.k).length);zaehl();
+  const kName=k=>toepfe.find(t=>t[0]===k)||["","",""];
+  el.innerHTML=laptop(`<div class="kb-feld sf"><div class="sf-wand">
+      <div class="sf-schild"><span class="sf-z z1">${SF_ZAHN}</span><b>${schild}</b><span class="sf-z z2">${SF_ZAHN}</span></div>
+      <div class="sf-hud"><div class="sf-welle" id="fbw">Welle <b>1</b></div><div class="sf-zahl" id="fbz">📦 <b>${d.ok.length}</b> / ${karten.length}</div></div>
+      <div class="sf-schirm"><small>Zuletzt</small><div id="fbv"><em>Sortier die erste Karte!</em></div></div>
+      <div class="sf-tipp">👆 <span><b>Klick die passende Kiste</b>, solange die Karte auf dem Band fährt – oder <b>zieh</b> sie hinein.</span></div></div>
+    <div class="sf-band"><div class="sf-start"></div><div class="sf-bahn" id="fbb"></div><div class="sf-rollen" id="fbr"></div><div class="sf-ende" title="Hier fällt die Karte runter"><span></span></div></div>
+    <div class="sf-kisten n${toepfe.length}">${toepfe.map(([k,t,ico],i)=>`<button class="sf-kiste" data-k="${k}" style="--kf:${FARBEN[i%4]}"><span class="sf-deckel"></span><span class="sf-front">${sfMedaille(ico,FARBEN[i%4])}<b>${t}</b></span><i class="sf-n">0</i></button>`).join("")}</div></div>`,{leiste});
+  const B=el.querySelector("#fbb"),R=el.querySelector("#fbr"),fx=lpFx(el),z=el.querySelector("#fbz"),W=el.querySelector("#fbw"),V=el.querySelector("#fbv"),kisten=[...el.querySelectorAll(".sf-kiste")],band=el.querySelector(".sf-band");
+  const zaehl=()=>kisten.forEach(k=>k.querySelector(".sf-n").textContent=d.ok.filter(i=>karten[i][2]===k.dataset.k).length);zaehl();
+  const bandTempo=()=>{R.style.animationDuration=(36/tempo()).toFixed(2)+"s";el.querySelectorAll(".sf-z svg").forEach(g=>g.style.animationDuration=(300/tempo()).toFixed(2)+"s");W.innerHTML=`Welle <b>${welle()}</b>`};bandTempo();
   if(fertig()){tfFertig(el,"Alles sortiert! ✅");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(punkte);return true};return}
   const naechste=()=>{const offen=d.reihe.filter(i=>!d.ok.includes(i));if(!offen.length)return;const i=offen[0];
-    const c=document.createElement("button");c.className="fb-karte";c.innerHTML=`<span>${karten[i][1]}</span><b>${karten[i][0]}</b>`;B.append(c);x=-170;akt={i,el:c};
+    const c=document.createElement("button");c.className="sf-karte";c.innerHTML=`<span class="sf-ico">${karten[i][1]}</span><b>${karten[i][0]}</b>`;B.append(c);x=-c.offsetWidth-20;c.style.left=x+"px";akt={i,el:c};
     const zb=lpZiehbar(c,{ziele:()=>kisten,beimLoslassen:t=>{wirf(t);return"halten"}});akt.zb=zb};
   const wirf=kiste=>{if(!live||!akt)return;const {i,el:c}=akt;
-    if(kiste.dataset.k!==karten[i][2]){d.f++;combo=0;ctx.speichern();fx.nein(kiste,"Falsche Kiste!");akt.zb?.zurueck();return}
-    akt=null;d.ok.push(i);ctx.speichern();lpFlug(el,c,kiste,{cls:"pf-flug fb-flieg"});c.remove();fx.hopp(kiste);const m=fx.rel(kiste);lpFunken(el,m.x,m.y-20,8);zaehl();
-    combo++;if(combo===3||combo===5||combo===8)lpSchrei(el,`${combo}er-COMBO!`,"","#f2a20c",true);else fx.pop(m.x,m.y-60,lpZuf(["Rein damit!","Passt!","Zack!","Genau!"]),"#0f7a5f");
-    z.innerHTML=`📦 <b>${d.ok.length}</b> / ${karten.length}`;tempo+=L?1.5:3;
-    if(fertig()){live=false;lpSchrei(el,"BAND LEER!","Alles sortiert!","#19b48f");setTimeout(()=>{if(aus)return;tfFertig(el,"Alles sortiert! ✅");ctx.geschafft(tfStrafe(punkte,d.f))},1300)}
-    else setTimeout(()=>{if(!aus)naechste()},350)};
+    if(kiste.dataset.k!==karten[i][2]){d.f++;combo=0;ctx.speichern();kiste.classList.remove("nein");void kiste.offsetWidth;kiste.classList.add("nein");fx.nein(kiste,"Falsche Kiste!");akt.zb?.zurueck();return}
+    const w0=welle();akt=null;d.ok.push(i);ctx.speichern();
+    kiste.classList.remove("schluckt");void kiste.offsetWidth;kiste.classList.add("schluckt");
+    lpFlug(el,c,kiste.querySelector(".sf-deckel"),{cls:"pf-flug sf-flieg",html:c.innerHTML,ms:420});c.remove();
+    setTimeout(()=>{if(aus)return;const m=fx.rel(kiste);lpFunken(el,m.x,m.y-30,10);zaehl()},380);
+    const t=kName(karten[i][2]);V.innerHTML=`<div class="sf-info"><span>${karten[i][1]}</span><p><b>${karten[i][0]}</b><small>→ ${t[1]}</small></p></div>`;V.classList.remove("neu");void V.offsetWidth;V.classList.add("neu");
+    combo++;const m=fx.rel(kiste);
+    if(combo===3||combo===5||combo===8)lpSchrei(el,`${combo}er-COMBO!`,"","#f2a20c",true);else fx.pop(m.x,m.y-70,lpZuf(["Rein damit!","Passt!","Zack!","Genau!"]),"#0f7a5f");
+    z.innerHTML=`📦 <b>${d.ok.length}</b> / ${karten.length}`;
+    if(fertig()){live=false;band.classList.remove("laeuft");lpSchrei(el,"BAND LEER!","Alles sortiert!","#19b48f");setTimeout(()=>{if(aus)return;tfFertig(el,"Alles sortiert! ✅");ctx.geschafft(tfStrafe(punkte,d.f))},1300);return}
+    if(welle()>w0){bandTempo();band.classList.add("schnell");setTimeout(()=>band.classList.remove("schnell"),1200);
+      setTimeout(()=>{if(!aus)lpSchrei(el,`WELLE ${welle()}`,"Das Band wird schneller!","#7a5af5",true)},500);setTimeout(()=>{if(!aus)naechste()},1500)}
+    else setTimeout(()=>{if(!aus)naechste()},450)};
   kisten.forEach(k=>k.addEventListener("click",()=>wirf(k)));
   const schleife=t=>{if(aus)return;const dt=Math.min(.05,(t-(letzt||t))/1000);letzt=t;
-    if(live&&akt&&!akt.el.classList.contains("zieht")){x+=tempo*dt;akt.el.style.left=x+"px";
-      if(x>B.clientWidth-30){const c=akt.el,ci=akt.i;akt=null;combo=0;c.classList.add("faellt");agentSag("Runtergefallen! Die Karte kommt gleich nochmal.","oops");
-        d.reihe.push(d.reihe.splice(d.reihe.indexOf(ci),1)[0]);ctx.speichern();setTimeout(()=>{c.remove();if(!aus)naechste()},600)}}
+    if(live&&akt&&!akt.el.classList.contains("zieht")){x+=tempo()*dt;akt.el.style.left=x+"px";
+      /* Ende des Bandes: Karte kippt in den Schacht und kommt später wieder */
+      if(x>B.clientWidth-akt.el.offsetWidth*.55){const c=akt.el,ci=akt.i;akt=null;combo=0;c.classList.add("faellt");el.querySelector(".sf-ende")?.classList.add("schluckt");
+        setTimeout(()=>el.querySelector(".sf-ende")?.classList.remove("schluckt"),700);agentSag("Runtergefallen! Die Karte kommt gleich nochmal.","oops");
+        d.reihe.push(d.reihe.splice(d.reihe.indexOf(ci),1)[0]);ctx.speichern();setTimeout(()=>{c.remove();if(!aus)naechste()},650)}}
     raf=requestAnimationFrame(schleife)};
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
-  lpLos(el,()=>{live=true;naechste();raf=requestAnimationFrame(schleife)},()=>aus);
+  lpLos(el,()=>{live=true;band.classList.add("laeuft");naechste();raf=requestAnimationFrame(schleife)},()=>aus);
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Sortiere zuerst alle Karten vom Band.");return false};
   ctx.loesung=()=>{d.ok=karten.map((k,i)=>i);ctx.speichern();aus=true;zaehl();tfFertig(el,"Alles sortiert! ✅")};
 }}}
@@ -99,23 +120,51 @@ function evaMaschine({titel,punkte=15,merke,auftrag,runden:R_,art="EVA"}){return
   ctx.loesung=()=>{d.r=runden.length;zeichne()};
 }}}
 
-/* ===== 4. Geheime Maschine: Etwas hineinwerfen, schauen was herauskommt, Regel erraten ===== */
+/* ===== 4. Geheime Maschine: Etwas hineinwerfen, schauen was herauskommt, Regel erraten =====
+   Neu 05.12.2026 (Talib: Kinder merkten nicht, dass nach der ersten Zahl noch zwei kommen): Schritt 1 und 2 stehen sichtbar da,
+   drei Lampen an der Maschine zählen die Versuche („Noch 2 Zahlen!“), die Zahl fliegt in den Trichter, die Zahnräder drehen sich,
+   das Ergebnis rollt aus der Rutsche auf den Notizzettel. Erst wenn alle Lampen grün sind, öffnet Schritt 2 (Raten). */
 function geheimMaschine({titel,punkte=15,merke,auftrag,runden:R_,wort=false,art="Knobeln"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const runden=weniger(R_,.7,2),d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;d.f=d.f||0;let log=[],warte=false,geloest=false;
+  const runden=weniger(R_,.7,2),d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;d.f=d.f||0;let log=[],warte=false,geloest=false,aus=false;
   const EIN=wort?["Hund","Katze","Ball","Sonne","Pizza","Lego","Oma"]:[1,2,3,4,5,6,7,8,9,10];
+  const NOETIG=wort?2:3,wortName=n=>wort?(n===1?"Wort":"Wörter"):(n===1?"Zahl":"Zahlen");
   const fertig=()=>d.r>=runden.length;
-  const zeichne=()=>{if(fertig()){el.innerHTML=laptop(`<div class="kb-feld gm"></div>`,{leiste:"Geheime Maschine",fort:[runden.length,runden.length]});tfFertig(el,"Maschine durchschaut! 🔍");return}
+  ctx.beimVerlassen?.(()=>{aus=true});
+  const lampen=()=>Array.from({length:NOETIG},(_,k)=>`<i class="${k<log.length?"an":""}"></i>`).join("");
+  const zaehlerHtml=()=>{const rest=NOETIG-log.length;return rest>0?`Noch <b>${rest}</b> ${wortName(rest)}!`:`<b>Genug ausprobiert!</b> Jetzt raten.`};
+  const zettel=()=>log.length?log.map(([a,b],k)=>`<p class="${k===0?"neu":""}"><span>${esc(String(a))}</span><i>→</i><b>${esc(String(b))}</b></p>`).join(""):`<em>Hier steht gleich,<br>was herauskommt.</em>`;
+  const unten=R=>geloest?`<div class="em-ok">🔍 Richtig: Die Maschine <b>${esc(R.regel)}</b>! ${weiterKnopf(d.r+1<runden.length?"Nächste Maschine ▶":"Fertig ▶")}</div>`
+    :log.length>=NOETIG?`<div class="gm2-schritt an"><i>2</i>Was macht die Maschine?</div><div class="gm-regeln gm2-regeln">${R.mix.map(r=>`<button class="aw-blase gm-regel" data-r="${r===R.regel?1:0}">${esc(r)}</button>`).join("")}</div>`
+    :`<div class="gm2-schritt zu"><i>2</i>Danach rätst du, was die Maschine macht. <span aria-hidden="true">🔒</span></div>`;
+  const zeichne=()=>{if(fertig()){el.innerHTML=laptop(`<div class="kb-feld gm2"></div>`,{leiste:"Geheime Maschine",fort:[runden.length,runden.length]});tfFertig(el,"Maschine durchschaut! 🔍");return}
     const R=runden[d.r];R.mix??=lpMisch([R.regel,...R.falsch]);
-    el.innerHTML=laptop(`<div class="kb-feld gm"><div class="gm-oben"><div class="gm-steine">${EIN.map(v=>`<button class="gm-stein" data-v="${v}">${v}</button>`).join("")}</div></div>
-      <div class="gm-mitte"><div class="gm-trichter" id="gmt">REIN ⬇️</div><div class="gm-box" id="gmb"><span>?</span>${ZAHNRAD("#ffd54a")}${ZAHNRAD("#8fb8ff")}<i class="gm-licht"></i></div><div class="gm-raus" id="gmr">RAUS ➡️</div>
-        <div class="gm-log" id="gml">${log.length?log.map(([a,b])=>`<p><span>${esc(String(a))}</span> → <b>${esc(String(b))}</b></p>`).join(""):"<em>Wirf etwas hinein!</em>"}</div></div>
-      <div class="gm-unten">${geloest?`<div class="em-ok">🔍 Richtig: Die Maschine <b>${esc(R.regel)}</b>! ${weiterKnopf(d.r+1<runden.length?"Nächste Maschine ▶":"Fertig ▶")}</div>`:log.length>=(wort?2:3)?`<b class="gm-frage">Was macht die Maschine?</b><div class="gm-regeln">${R.mix.map(r=>`<button class="aw-blase gm-regel" data-r="${r===R.regel?1:0}">${esc(r)}</button>`).join("")}</div>`:`<b class="gm-frage">Probier ${(wort?2:3)-log.length} Mal aus!</b>`}</div></div>`,
+    el.innerHTML=laptop(`<div class="kb-feld gm2${wort?" wort":""}">
+      <div class="gm2-links"><div class="gm2-schritt${log.length<NOETIG?" an":" ok"}"><i>${log.length<NOETIG?1:"✓"}</i>Wirf ${NOETIG} ${wortName(NOETIG)} hinein</div>
+        <div class="gm2-steine${log.length<NOETIG?" ruf":""}">${EIN.map(v=>`<button class="gm-stein" data-v="${v}">${v}</button>`).join("")}</div></div>
+      <div class="gm2-mitte"><div class="gm2-maschine">
+          <div class="gm2-trichter" id="gmt"><span>REIN</span></div>
+          <div class="gm2-box" id="gmb"><span class="gm2-name">Maschine ${d.r+1}</span><b class="gm2-fz">?</b>${ZAHNRAD("#ffd23f")}${ZAHNRAD("#8fb8ff")}${ZAHNRAD("#ff9fb8")}
+            <div class="gm2-lampen" id="gml" title="Versuche">${lampen()}</div></div>
+          <div class="gm2-rutsche" id="gmr"><span>RAUS</span></div></div>
+        <div class="gm2-zaehler${log.length>=NOETIG?" voll":""}" id="gmz">${zaehlerHtml()}</div></div>
+      <div class="gm2-rechts"><div class="gm2-zettel"><h4><span>rein</span><span>raus</span></h4><div id="gmzt">${zettel()}</div></div></div>
+      <div class="gm2-unten" id="gmu">${unten(R)}</div></div>`,
       {leiste:"Geheime Maschine",fort:[d.r,runden.length]});
     const fx=lpFx(el),box=el.querySelector("#gmb");
     if(geloest){el.querySelector("#pfw").onclick=()=>{d.r++;log=[];geloest=false;ctx.speichern();zeichne();if(fertig()){lpSchrei(el,"DURCHSCHAUT!","","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}};return}
-    el.querySelectorAll(".gm-stein").forEach(b=>b.onclick=()=>{if(warte)return;warte=true;const v=wort?b.dataset.v:+b.dataset.v;
-      lpFlug(el,b,el.querySelector("#gmt"),{cls:"pf-flug gm-flieg"},()=>{box.classList.add("arbeitet");setTimeout(()=>{box.classList.remove("arbeitet");const out=R.f(v);log.unshift([v,out]);log=log.slice(0,4);warte=false;
-        const r=el.querySelector("#gmr");fx.popAn(r,String(out),"#2f6fd6",30,0);zeichne()},700)})});
+    el.querySelectorAll(".gm-stein").forEach(b=>b.onclick=()=>{if(warte)return;warte=true;const v=wort?b.dataset.v:+b.dataset.v;b.classList.add("benutzt");
+      const t=el.querySelector("#gmt");
+      lpFlug(el,b,t,{cls:"pf-flug gm-flieg",ms:560},()=>{if(aus)return;t.classList.add("schluckt");box.classList.add("arbeitet");
+        setTimeout(()=>{if(aus)return;t.classList.remove("schluckt");box.classList.remove("arbeitet");const out=R.f(v);
+          /* Ergebnis rollt aus der Rutsche und fliegt auf den Notizzettel */
+          const r=el.querySelector("#gmr"),k=document.createElement("b");k.className="gm2-kugel";k.textContent=String(out);r.append(k);
+          setTimeout(()=>{if(aus)return;const zt=el.querySelector("#gmzt");lpFlug(el,k,zt,{cls:"pf-flug gm-flieg aus",ms:480},()=>{if(aus)return;
+            log.unshift([v,out]);log=log.slice(0,5);warte=false;const war=log.length;
+            if(war===NOETIG){zeichne();lpSchrei(el,"JETZT RATEN!","Was macht die Maschine?","#7a5af5",true);agentSag("Schau auf den Zettel: Was passiert mit jeder Zahl?".replace("Zahl",wort?"Wort":"Zahl"),"gut")}
+            else if(war<NOETIG){el.querySelector("#gmzt").innerHTML=zettel();el.querySelector("#gml").innerHTML=lampen();
+              const z=el.querySelector("#gmz");z.innerHTML=zaehlerHtml();z.classList.remove("hops");void z.offsetWidth;z.classList.add("hops");
+              const n=NOETIG-war;fx.popAn(z,`Noch ${n}!`,"#f2643b",0,-34)}
+            else{el.querySelector("#gmzt").innerHTML=zettel()}});k.remove()},420)},900)})});
     el.querySelectorAll(".gm-regel").forEach(b=>b.onclick=()=>{if(b.dataset.r==="1"){geloest=true;lpSchrei(el,"DURCHSCHAUT!","","#19b48f",true);zeichne()}else{d.f++;ctx.speichern();b.classList.add("falsch");b.disabled=true;fx.nein(b,"Probier noch was aus!")}})};
   zeichne();
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Finde zuerst heraus, was alle Maschinen machen.");return false};

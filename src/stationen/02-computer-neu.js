@@ -1,8 +1,7 @@
-/* Station 2 · Was steckt im Computer? – NEUE Fassung als Agenten-Spiele (00-spiele7.js), gilt ab Schuljahr 2027/28.
-   Die alte Fassung (02-computer.js, id „computer“) bleibt bis 31.07.2027 aktiv, damit die Noten dieses Jahres stimmen.
-   Neue id „computer27“. Vorschau: #v/s/computer27 */
+/* Station 2 · Was steckt im Computer? – Agenten-Spiele (00-spiele7.js). Seit 05.12.2026 DIE Station 2 (ersetzt 02-computer.js).
+   Alte Stände (id „computer“) bleiben gültig, siehe standAlias() in app.js. Vorschau: #v/s/computer27 */
 station({
-  id:"computer27",nr:2,ab:"2027-08-01",ico:"🖥️",titel:"Was steckt im Computer?",kapitel:"fit",
+  id:"computer27",nr:2,ersetzt:"computer",ico:"🖥️",titel:"Was steckt im Computer?",kapitel:"fit",
   kurz:"Eingabe, Verarbeitung, Ausgabe – und was im Gehäuse arbeitet",
   klp:"Informatiksysteme: Aufbau und Funktionsweise (EVA-Prinzip), Hardware und Software unterscheiden, Speicher",
   schritte:[

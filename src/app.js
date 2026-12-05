@@ -83,6 +83,7 @@ const notenStufe=n=>NOTEN.findIndex(([,x])=>x===n);
 const UNFERTIG_BESTE=notenStufe("2−"),MUEHE_BODEN=notenStufe("4"),MUEHE_MIN=30;
 const unfertig=p=>!p?.fertig||!!p.gestoppt;
 function bewertung(st,p){
+  st=defVon(st,p);
   const uf=unfertig(p),leer=!Object.keys(p?.punkte||{}).length,pz=uf?Math.min(100,Math.round(summe(p)/(maxPunkte(st)||1)*100)):prozent(st,p);
   if(uf&&leer&&!p?.lnote)return{pz,note:"–",z:"",stern:false,lehrer:false,vorl:true,leer:true};
   let i=notenIndex(mild(pz));
@@ -99,14 +100,25 @@ const summe=prog=>Object.values(prog?.punkte||{}).reduce((a,b)=>a+b,0);
 /* Soll: Bewertet wird, was das Kind bearbeitet hat – aber mindestens SOLL_ANTEIL der Station. Was bis zum Soll fehlt, zählt 0.
    So drückt eine sehr lange Station die Note nicht, Fleiß zählt trotzdem. */
 const SOLL_ANTEIL=0.6;
-const wertMax=(st,prog)=>{const m=prog?.fertig&&prog.erg?.max?prog.erg.max:maxPunkte(st);
+const wertMax=(st,prog)=>{st=defVon(st,prog);const m=prog?.fertig&&prog.erg?.max?prog.erg.max:maxPunkte(st);
   const bearb=Object.keys(prog?.punkte||{}).reduce((a,k)=>a+(st.schritte[k]?.punkte||0),0);
   return Math.min(m,Math.max(bearb,Math.ceil(m*SOLL_ANTEIL)))};
 const prozent=(st,prog)=>{const m=wertMax(st,prog);return m?Math.min(100,Math.round(summe(prog)/m*100)):100};
 const ABZEICHEN={"+":"🥇","o":"🥈","−":"🥉"};
 const heuteTag=()=>new Date().toDateString(),tagVon=ms=>new Date(ms).toDateString();
 /* Stationen mit ab/bis gelten nur in diesem Zeitraum (z. B. neue Fassung ab Schuljahr 2027/28) */
-const stationAktiv=s=>{const h=isoTag(new Date());return(!s.ab||h>=s.ab)&&(!s.bis||h<=s.bis)};
+const stationAktiv=s=>{const h=isoTag(new Date());return!s.archiv&&(!s.ab||h>=s.ab)&&(!s.bis||h<=s.bis)};
+/* Neue Fassung ersetzt alte Station (seit 05.12.2026: maus27 → Station 1, computer27 → Station 2; Feld „ersetzt“ = alte id).
+   Die alten Stände bleiben unter der alten id in der Datenbank und werden weiter nach der alten Fassung (archiv:true) bewertet.
+   standAlias() hängt sie unsichtbar (nicht aufzählbar, wird nie gespeichert) unter die neue id; p._def zeigt auf die alte Fassung.
+   Wer schon einen alten Stand hat, arbeitet in der alten Fassung weiter (seiteStation leitet um) – Noten bleiben, nichts mischt sich. */
+const defVon=(st,p)=>p?._def||st,echteId=(st,p)=>defVon(st,p).id;
+function standAlias(obj){if(!obj)return obj;
+  for(const s of STATIONEN){if(!s.ersetzt||!obj[s.ersetzt]||Object.prototype.hasOwnProperty.call(obj,s.id))continue;
+    const p=obj[s.ersetzt],d=STATIONEN.find(x=>x.id===s.ersetzt);
+    if(d&&!p._def)Object.defineProperty(p,"_def",{value:d,enumerable:false,configurable:true});
+    Object.defineProperty(obj,s.id,{value:p,enumerable:false,configurable:true,writable:true})}
+  return obj}
 const PFAD=()=>STATIONEN.filter(s=>!s.spiel&&stationAktiv(s)),SPIELE=()=>STATIONEN.filter(s=>s.spiel&&!s.warm);
 const sterne=()=>PFAD().reduce((a,s)=>a+summe(meineStaende()[s.id]),0);
 const rang=n=>{let r=RAENGE[0];for(const x of RAENGE)if(n>=x[0])r=x;return r};
@@ -122,11 +134,13 @@ const wocheVon=(rg,i)=>{const ab=stAb(rg.start);return{von:ab[i]||null,bis:ab[i+
 /* Schalter der Lehrkraft (klassen.stationen): Schlüssel "id" = ganze Klasse, "id@1" / "id@2" = nur Gruppe 1 / 2 (Gruppe geht vor).
    Werte: false = zu · true = offen (auch eine alte Station noch einmal) · "frueh" = die nächste Station schon vor ihrer Woche;
    "frueh" läuft von selbst aus: Ist ihre Woche da, gilt der Plan; danach geht es im normalen Takt weiter. */
-const schalterFuer=(st,id,g)=>{const a=g?st?.[id+"@"+g]:undefined;return a!==undefined?a:st?.[id]};
+const schalterFuer=(st,id,g)=>{const a=g?st?.[id+"@"+g]:undefined,v=a!==undefined?a:st?.[id];if(v!==undefined)return v;
+  const alt=STATIONEN.find(x=>x.id===id)?.ersetzt;return alt?schalterFuer(st,alt,g):undefined};
 /* Gruppe des Kindes = Gruppe der Stunde, die gerade läuft (laut Stundenplan, mit Vorlauf). Außerhalb der Stunde: keine. */
 const aktuelleGruppe=kl=>{const b=berlin();const x=STUNDENPLAN.find(s=>s.klasse===kl&&s.tag===b.tag&&b.min>=hm(s.von)-PUFFER&&b.min<hm(s.von)+s.min);return x?.gruppe||0};
 const inWoche=(rg,i)=>{if(rg.modus!=="woche")return true;const {von,bis}=wocheVon(rg,i),h=isoTag(new Date());return!!von&&von<=h&&(!bis||h<bis)};
 function status(st){
+  if(st.archiv&&!st.spiel){const n=STATIONEN.find(x=>x.ersetzt===st.id);if(n)return status(n)}   // alte Fassung: gilt wie die neue Station im Pfad
   const s=meineStaende(),p=s[st.id];
   if(p?.fertig&&!p.gestoppt)return"fertig";   // per Zeitstopp beendet (bis 23.11.2026) = nicht fertig
   if(VS||st.spiel)return"offen";
@@ -173,18 +187,18 @@ function stoppPruefen(){
   if(!stoppZeit())return;
   if(laufend&&!laufend.st.spiel&&!staende[laufend.st.id]&&Object.keys(laufend.prog.punkte||{}).length)staende[laufend.st.id]=laufend.prog;
   let neu=0,pausiert=0;
-  for(const st of PFAD()){const p=staende[st.id];if(!p)continue;
+  for(const st of PFAD()){const p=standAlias(staende)[st.id];if(!p)continue;
     if(p.verb){delete p.verb;p.verbessert=Date.now();p.erg={...p.erg,p:summe(p),z:zeichenAus(prozent(st,p))}}
     else if(!p.fertig&&!(p.pause&&tagVon(p.pause)===heuteTag())&&status(st)!=="vorbei"){p.pause=Date.now();pausiert++}
     else continue;
-    neu++;pushWarte.add(st.id)}
+    neu++;pushWarte.add(echteId(st,p))}
   if(!neu)return;
   staendeLokal();clearTimeout(pushTimer);hochladen();
   toast(pausiert?"Die Stunde ist gleich vorbei. Dein Stand ist gespeichert.":"Die Zeit ist um.");
   if(!location.hash.includes("s/spiel"))render();
 }
 /* Welche Teile einer fertigen Station lassen sich verbessern? (nur Teile aus dem eigenen Durchgang, bei denen Punkte fehlen) */
-const verbesserbar=(st,p)=>p?.fertig&&!p.gestoppt&&!p.lnote&&!stoppZeit()?st.schritte.map((_,k)=>k).filter(k=>k in (p.punkte||{})&&p.punkte[k]<st.schritte[k].punkte):[];
+const verbesserbar=(st,p)=>(st=defVon(st,p),p?.fertig)&&!p.gestoppt&&!p.lnote&&!stoppZeit()?st.schritte.map((_,k)=>k).filter(k=>k in (p.punkte||{})&&p.punkte[k]<st.schritte[k].punkte):[];
 const kartenHinweis=()=>{const a=spielAb(),kann=heuteFertig().some(x=>verbesserbar(x,meineStaende()[x.id]).length);
   return kann?"Du kannst deine Note noch verbessern: Tippe unten im Lernpfad auf deine Station.":""};
 /* Aufräumen beim Verlassen eines Teils (z. B. Tastatur-Abhörer, Zeitgeber) */
@@ -201,7 +215,7 @@ let laufend=null;                      // {st, prog}
 /* Lehrer-Vorschau (#v): alle Stationen und Teile frei durchklicken, nichts wird gespeichert */
 let VS=false,vStaende={};
 const basis=()=>VS?"v/":"",home=()=>VS?"v":"";
-const meineStaende=()=>VS?vStaende:staende;
+const meineStaende=()=>VS?vStaende:standAlias(staende);
 
 function staendeLokal(){ssSet("if5-staende",staende)}
 /* Spielplatz-Statistik: zählt leise mit (Starts, Zeit, Rekord). Liegt als eigener Stand „spielplatz“ beim Kind.
@@ -528,7 +542,7 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
 
 /* Aufwärmen: kleines Spiel zu Stundenbeginn, immer offen, ohne Note */
 /* Vorschau: neue Fassungen, die erst später gelten */
-const kommendeStationen=()=>{const k=STATIONEN.filter(s=>!s.spiel&&s.ab&&!stationAktiv(s));return k.length?`<h2 style="margin:28px 0 6px">Neu ab ${k[0].ab.slice(0,4)}/${+k[0].ab.slice(2,4)+1}</h2><p class="muted">Neue Fassungen als Spiele. Die Kinder sehen sie erst ab dem ${new Date(k[0].ab).toLocaleDateString("de-DE")}.</p><ol class="lernpfad">${k.map(x=>`<li><button class="pfad offen" data-id="${x.id}"><span class="nr">${x.nr}</span>${pix(x.id,28)}<span class="ptitel"><b>${esc(x.titel)}</b><small>${esc(x.kurz)}</small></span><span class="stand">neu</span></button></li>`).join("")}</ol>`:""};
+const kommendeStationen=()=>"";   // seit 05.12.2026 keine „Neu ab …“-Liste mehr: neue Fassungen ersetzen die alten
 const aufwaermKarte=()=>{const r=spielRekord("aufwaermen");return STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="aufwaerm-karte" data-sp="aufwaermen"><span class="aw-flamme">🔥</span><span><b>Aufwärmen</b><small>90 Sekunden Blitz-Fragen${r!=null?` · Rekord ⭐ ${r}`:""}</small></span><em>Los ›</em></button>`:""};
 function seiteStart(){
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
@@ -633,6 +647,7 @@ function seiteStation(st){
   aufraeumen();
   const stt=status(st);
   if(stt==="zu"||stt==="morgen"||stt==="schluss"||stt==="vorbei"){location.hash=home();return}
+  {const ap=VS?null:meineStaende()[st.id];if(ap?._def&&ap._def!==st)return seiteStation(ap._def)}   // alter Stand: in der alten Fassung weiter
   if(st.spiel&&!spielplatzOffen()){toast(plusHeute()?"🔒 Der Spielplatz öffnet erst am Ende der Stunde.":"🔒 Der Spielplatz öffnet, wenn du heute deine Station mit + geschafft hast.");location.hash=home();return}
   const frei=VS||!!st.spiel;   // frei: „Weiter“ geht immer (Vorschau und Spielplatz)
   if(st.spiel){if(!laufend||laufend.st!==st)spielStat(st.id,g=>g.n++);
@@ -670,7 +685,9 @@ function seiteStation(st){
   kopfAktiv();
   const AG=agentAn(st);
   if(AG){const art=$(".art i");if(art)art.outerHTML=agentArtIcon(sch.art);
-    if(sch.auftrag){document.body.classList.add("ag-spiel");aufraeumListe.push(()=>document.body.classList.remove("ag-spiel"))}
+    if(sch.auftrag){document.body.classList.add("ag-spiel","lb-weit");aufraeumListe.push(()=>document.body.classList.remove("ag-spiel","lb-weit"))}
+    /* Wie Info7 (05.12.2026): eine Kopfzeile statt zwei – die Teil-Punkte rücken in die Leiste, das Spielfeld bekommt die Höhe */
+    {const lst=$(".leiste"),stp=$(".steps");if(lst&&stp&&innerWidth>=1100){stp.classList.add("in-leiste");lst.insertBefore(stp,lst.querySelector(".pts"))}}
     agentEinbauen(st,sch.auftrag&&!geloest?sch.auftrag:geloest?"Das hast du schon geschafft. Tippe auf „Weiter“!":i===0&&!Object.keys(prog.punkte).length?`Hallo! Lies den Auftrag und leg los.`:agZufall(["Neuer Auftrag.","Lies erst, dann los.","Weiter geht's."]))}
   /* Übersicht: jederzeit zurück zum Lernpfad (z. B. für die Lernzeit-Wörter). Der Stand ist gespeichert; Fortsetzen über die Station. */
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
@@ -737,7 +754,7 @@ function seiteStation(st){
       agentSag("Lies hier: Was sollst du tun?","oops");t=setTimeout(schubs,25000)};
     const neu=()=>{clearTimeout(t);t=setTimeout(schubs,20000)};neu();
     b.addEventListener("pointerdown",neu);b.addEventListener("keydown",neu);aufraeumListe.push(()=>clearTimeout(t))}
-  if(VS&&ctx.loesung){$("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`);
+  if(VS&&ctx.loesung){{const pts=document.querySelector(".leiste .pts");if(pts)pts.insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint lsg-klein" id="loesung">Lösung zeigen</button>`);else $("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`)}
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
   }
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
@@ -983,7 +1000,7 @@ function notfallLaden(auto){const csv=notfallCsv();if(!csv)return;
   toast(auto?"Notfall-Datei mit allen Noten wurde automatisch gespeichert.":"Notfall-Datei gespeichert.")}
 
 async function lehrerLaden(){
-  try{lDaten=await db.lAlles()}catch(e){$("#lb").innerHTML=`<div class="msg no">Laden fehlgeschlagen: ${esc(e.message||e)}</div>`;return}
+  try{lDaten=await db.lAlles();Object.values(lDaten.staende||{}).forEach(standAlias)}catch(e){$("#lb").innerHTML=`<div class="msg no">Laden fehlgeschlagen: ${esc(e.message||e)}</div>`;return}
   planAnwenden(lDaten.plan);   // Lehrkraft: nur die eigenen Klassen
   if(!KLASSEN.includes(lKlasse))lKlasse=KLASSEN[0]||null;
   if($("#kdlg")?.open)return;   // Fenster „Klasse“ offen: nicht dazwischenfunken
@@ -1097,8 +1114,8 @@ function lehrerZeigen(){
   const zeile=k=>{const t=tierInfo(k.tier),s=d.staende[k.id]||{};
     const status=k.besetzt?`<span class="chip good">angemeldet</span> <button class="link" data-a="freigeben" data-id="${k.id}">abmelden</button>`:`<span class="muted small">–</span>`;
     const zellen=PFAD().map(st=>{const p=s[st.id];if(!p)return`<td class="muted c">·</td>`;const pz=prozent(st,p);
-      return`<td class="c" title="${esc(st.titel)}: ${pz} %${p.fertig?"":" · Teil "+((p.schritt||0)+1)}">${!unfertig(p)||p.lnote?(()=>{const b=bewertung(st,p);return`<button class="chip ${zeichenKlasse(b.z)} gross-z nchip${b.lehrer?" lehrer":""}" data-ln="${k.id}|${st.id}" title="${b.lehrer?"Von dir festgelegt. ":""}Klicken: Note selbst festlegen">${b.note}${b.stern?"⭐":""}${b.lehrer?" ✎":""}</button><span class="pzk">${pz} %${p.gestoppt?" · Zeit um":""}</span>`})():offen?`<button class="nchip offen muted small" data-ln="${k.id}|${st.id}" title="Noch nicht fertig. Klicken: Note selbst festlegen">…${pz}%</button>`
-        :(()=>{const b=bewertung(st,p);return`<button class="chip ${zeichenKlasse(b.z)} gross-z nchip${b.lehrer?" lehrer":""}" data-ln="${k.id}|${st.id}" title="Nicht fertig: Note nach demselben Maßstab wie alle (höchstens 2−; mit mind. 30 Min. Arbeit nicht schlechter als 4). Das Kind sieht sie nicht. Klicken: Note selbst festlegen">${b.note}${b.stern?"⭐":""}</button><span class="pzk">${inWoche(regelDerKlasse(k.klasse),PFAD().indexOf(st))?"vorl.":"n. f."}</span>`})()}</td>`}).join("");
+      return`<td class="c" title="${esc(st.titel)}: ${pz} %${p.fertig?"":" · Teil "+((p.schritt||0)+1)}">${!unfertig(p)||p.lnote?(()=>{const b=bewertung(st,p);return`<button class="chip ${zeichenKlasse(b.z)} gross-z nchip${b.lehrer?" lehrer":""}" data-ln="${k.id}|${echteId(st,p)}" title="${b.lehrer?"Von dir festgelegt. ":""}Klicken: Note selbst festlegen">${b.note}${b.stern?"⭐":""}${b.lehrer?" ✎":""}</button><span class="pzk">${pz} %${p.gestoppt?" · Zeit um":""}</span>`})():offen?`<button class="nchip offen muted small" data-ln="${k.id}|${echteId(st,p)}" title="Noch nicht fertig. Klicken: Note selbst festlegen">…${pz}%</button>`
+        :(()=>{const b=bewertung(st,p);return`<button class="chip ${zeichenKlasse(b.z)} gross-z nchip${b.lehrer?" lehrer":""}" data-ln="${k.id}|${echteId(st,p)}" title="Nicht fertig: Note nach demselben Maßstab wie alle (höchstens 2−; mit mind. 30 Min. Arbeit nicht schlechter als 4). Das Kind sieht sie nicht. Klicken: Note selbst festlegen">${b.note}${b.stern?"⭐":""}</button><span class="pzk">${inWoche(regelDerKlasse(k.klasse),PFAD().indexOf(st))?"vorl.":"n. f."}</span>`})()}</td>`}).join("");
     const gv=gruppeVon(k);
     return`<tr><td class="t"><span class="e">${t.emoji}</span>${esc(t.name)}</td>
       <td><input type="text" class="vn" data-id="${k.id}" value="${esc(namen[k.id]||"")}" placeholder="Wer ist das?" list="dl-${esc(kl)}"></td><td><select class="grw" data-id="${k.id}" title="${gv.erkannt?"Automatisch erkannt. Auswählen, um es festzulegen.":"Halbgruppe"}"><option value="">–</option><option value="1" ${gv.g===1?"selected":""}>1${gv.erkannt&&gv.g===1?" ?":""}</option><option value="2" ${gv.g===2?"selected":""}>2${gv.erkannt&&gv.g===2?" ?":""}</option></select></td><td>${status}</td>${zellen}
@@ -1119,7 +1136,7 @@ function lehrerZeigen(){
         const bw=bewertung(st,p),pz=bw.pz,z=bw.z,f=p.fehler||{},fGes=Object.values(f).reduce((a,b)=>a+b,0),fHier=f[p.schritt||0]||0,min=Math.round((p.aktiv||0)/60000);
         const sk=Object.keys(p.skip||{}).length;
         const hinweis=[!p.fertig&&fHier>=3?"hängt an diesem Teil":!unfertig(p)&&min<15?"sehr schnell fertig":fGes>=12?"viele Fehlversuche":"",sk?`${sk} übersprungen`:""].filter(Boolean).join(" · ");
-        zeilen.push({name:namen[k.id]||`${t.emoji} ${t.name}`,z,note:bw.note,stern:bw.stern,lehrer:bw.lehrer,kid:k.id,sid:st.id,erst:p.erst&&p.erst.pz!==pz?p.erst.pz:null,st:st.titel,pz,fertig:!unfertig(p),gestoppt:!!p.gestoppt,vorl:!!bw.vorl,teil:`Teil ${(p.schritt||0)+1} von ${st.schritte.length}`,min,fGes,hinweis,da:k.besetzt})})});
+        zeilen.push({name:namen[k.id]||`${t.emoji} ${t.name}`,z,note:bw.note,stern:bw.stern,lehrer:bw.lehrer,kid:k.id,sid:echteId(st,p),erst:p.erst&&p.erst.pz!==pz?p.erst.pz:null,st:st.titel,pz,fertig:!unfertig(p),gestoppt:!!p.gestoppt,vorl:!!bw.vorl,teil:`Teil ${(p.schritt||0)+1} von ${st.schritte.length}`,min,fGes,hinweis,da:k.besetzt})})});
     if(!zeilen.length)return`<div class="block"><h2 style="margin-bottom:4px">Heute</h2><p class="muted" style="margin:0">Heute hat in ${kl} noch niemand gearbeitet. Sobald Kinder anfangen, siehst du hier, wer wo ist und wer Hilfe braucht.</p></div>`;
     zeilen.sort((a,b)=>(b.hinweis?1:0)-(a.hinweis?1:0)||a.name.localeCompare(b.name,"de"));
     window._noten=zeilen.map(x=>`${x.name}\t${x.st}\t${x.z} (${x.note}${x.stern?" ⭐":""})${x.fertig?"":" vorläufig"}`).join("\n");
@@ -1203,7 +1220,7 @@ function statistikDaten(kl,stid){const d=lDaten,st=STATIONEN.find(x=>x.id===stid
   const kinder=d.kinder.filter(k=>statAlle||k.klasse===kl);
   const teile=st.schritte.map((sch,i)=>({i,titel:sch.titel,max:sch.punkte||0,da:0,geloest:0,pSum:0,fSum:0,skip:0}));
   let mit=0;
-  kinder.forEach(k=>{const p=(d.staende[k.id]||{})[stid];if(!p)return;mit++;
+  kinder.forEach(k=>{const p=(d.staende[k.id]||{})[stid];if(!p||p._def&&p._def!==st)return;mit++;
     teile.forEach(t=>{const pk=p.punkte||{},f=(p.fehler||{})[t.i]||0;
       if(t.i in pk||f||(p.schritt||0)>=t.i){t.da++;t.fSum+=f}
       if(t.i in pk){t.geloest++;t.pSum+=t.max?pk[t.i]/t.max:1}

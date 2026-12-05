@@ -1,6 +1,7 @@
+/* ARCHIV seit 05.12.2026: alte Fassung von Station 2. Nicht mehr im Lernpfad; bleibt nur, damit alte Stände und Noten weiter richtig bewertet werden. */
 /* Station 2 · Was steckt im Computer? – EVA-Prinzip, Hardware/Software, Speicher */
 station({
-  id:"computer",nr:2,bis:"2027-07-31",ico:"🖥️",titel:"Was steckt im Computer?",kapitel:"fit",
+  id:"computer",nr:2,archiv:true,ico:"🖥️",titel:"Was steckt im Computer?",kapitel:"fit",
   kurz:"Eingabe, Verarbeitung, Ausgabe – und was im Gehäuse arbeitet",
   klp:"Informatiksysteme: Aufbau und Funktionsweise (EVA-Prinzip), Hardware und Software unterscheiden, Speicher",
   schritte:[
