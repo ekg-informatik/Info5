@@ -1723,3 +1723,9 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .lp-auftrag.schubs{animation:lp-schubs .9s ease 2;box-shadow:0 4px 0 #ffd54a,0 0 0 6px rgba(242,100,59,.35),0 8px 20px rgba(31,35,64,.14)}
 @keyframes lp-schubs{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-.6deg)}40%{transform:translateX(6px) rotate(.6deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.lw-maus,.lp-auftrag.schubs{animation:none}}
+/* Im Laptop-Bildschirm ist es immer hell – auch im Dunkelmodus: helle Knöpfe mit dunkler Schrift (Talib 05.12.) */
+.os-schirm .btn.ghost,body.agent .os-schirm .btn.ghost{background:#fff;color:#1f2340;border:2px solid #1f2340;box-shadow:0 4px 0 #1f2340}
+.os-schirm .btn.ghost:hover:not(:disabled){background:#fff6d6}
+.kb-feld.bq .aw-buehne{padding-top:16px}
+.bq-mehr{font-size:.95rem;padding:8px 18px}
+.os-schirm.mit-auftrag .os-wolke.w1,.os-schirm.mit-auftrag .os-vogel{display:none}

@@ -2732,6 +2732,12 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .lp-auftrag.schubs{animation:lp-schubs .9s ease 2;box-shadow:0 4px 0 #ffd54a,0 0 0 6px rgba(242,100,59,.35),0 8px 20px rgba(31,35,64,.14)}
 @keyframes lp-schubs{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-.6deg)}40%{transform:translateX(6px) rotate(.6deg)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.lw-maus,.lp-auftrag.schubs{animation:none}}
+/* Im Laptop-Bildschirm ist es immer hell – auch im Dunkelmodus: helle Knöpfe mit dunkler Schrift (Talib 05.12.) */
+.os-schirm .btn.ghost,body.agent .os-schirm .btn.ghost{background:#fff;color:#1f2340;border:2px solid #1f2340;box-shadow:0 4px 0 #1f2340}
+.os-schirm .btn.ghost:hover:not(:disabled){background:#fff6d6}
+.kb-feld.bq .aw-buehne{padding-top:16px}
+.bq-mehr{font-size:.95rem;padding:8px 18px}
+.os-schirm.mit-auftrag .os-wolke.w1,.os-schirm.mit-auftrag .os-vogel{display:none}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -2911,7 +2917,7 @@ body.agent .stempel .z{font-family:var(--serif);font-weight:400}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="29fd4071b0";
+const VERSION="da9d36bfe4";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
