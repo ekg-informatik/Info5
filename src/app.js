@@ -365,7 +365,11 @@ const APP_WURZEL=(location.pathname.match(/^(.*?\/)(lehrer(\/|\.html)|index\.htm
 const LEHRER_SEITE=location.pathname.startsWith(APP_WURZEL+"lehrer/"),WURZEL=LEHRER_SEITE?"../":"";
 if(LEHRER_SEITE&&!/^\/?(index\.html)?$/.test(location.pathname.slice(APP_WURZEL.length+7)))location.replace(APP_WURZEL+"lehrer/"+location.search+location.hash);
 if(LEHRER_SEITE&&!location.hash)history.replaceState(null,"",location.pathname+location.search+"#lehrer");
+/* Die Lehrer-Seite zeigt nie die Schüler-Ansicht: nur #lehrer… oder die Vorschau #v… */
+function lehrerHash(){if(LEHRER_SEITE&&!/^#(lehrer|v)(\/|$)/.test(location.hash))history.replaceState(null,"",location.pathname+location.search+"#lehrer")}
+lehrerHash();
 function render(){
+  lehrerHash();
   if(!LEHRER_SEITE&&location.hash.startsWith("#lehrer")&&location.pathname!==APP_WURZEL+"lehrer/"){location.replace(APP_WURZEL+"lehrer/"+location.search+location.hash);return}
   aufraeumen();
   document.body.dataset.seite=location.hash.startsWith("#lehrer")?"lehrer":"kind";
@@ -952,7 +956,7 @@ function lehrerLogin(){
   <form id="f"><label class="f" for="e">E-Mail</label><input type="text" id="e" autocomplete="username" inputmode="email">
   <div style="height:12px"></div><label class="f" for="p">Passwort</label><input type="password" id="p" autocomplete="current-password" class="pw">
   <div style="height:18px"></div><button class="btn wide">Anmelden</button><div id="m"></div></form>
-  <p class="muted small login-fuss"><a class="link" href="#">Zur Schüler-Seite</a> · Version ${VERSION}</p>`;
+  <p class="muted small login-fuss"><a class="link" href="${APP_WURZEL}">Zur Schüler-Seite</a> · Version ${VERSION}</p>`;
   $("#f").onsubmit=async e=>{e.preventDefault();try{await db.lAnmelden($("#e").value.trim(),$("#p").value);seiteLehrer()}catch(err){const m=$("#m");m.className="msg no";m.textContent="Anmeldung fehlgeschlagen."}};
 }
 
