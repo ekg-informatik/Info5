@@ -49,6 +49,7 @@ lehrer=(html.replace('<link rel="manifest" href="manifest.webmanifest">','<link 
 for a in ('href="manifest','href="favicon.ico"','href="icon.svg"','href="apple-touch-icon.png"','src="vendor/','url("fonts/'):
   assert a in lehrer,a; lehrer=lehrer.replace(a,a.replace('"','"../',1))
 open('lehrer/index.html','w').write(lehrer)
-# Alte Adresse lehrer.html: nur noch Weiterleitung
-open('lehrer.html','w').write('<!doctype html><meta charset="utf-8"><title>Informatik 5 · Lehrkraft</title><script>var m=location.pathname.match(/^(.*?\\/)lehrer/),z=(m?m[1]:location.pathname.replace(/[^\\/]*$/,""))+"lehrer/";if(z!==location.pathname)location.replace(z+location.search+(location.hash||"#lehrer"))</script><a href="lehrer/">Zur Lehrer-Ansicht</a>\n')
+# Keine lehrer.html neben lehrer/: GitHub Pages würde sonst für …/lehrer/ die lehrer.html ausliefern.
+# Alte Adressen (…/lehrer.html, …/lehrer/lehrer/ …) landen auf der 404-Seite und werden von dort umgeleitet.
+open('404.html','w').write(r'<!doctype html><meta charset="utf-8"><title>Informatik 5</title><script>var p=location.pathname,m=p.match(/^(.*?\/)lehrer/),z=m?m[1]+"lehrer/":(p.match(/^\/[^\/]+\//)||["/"])[0];if(z!==p)location.replace(z+location.search+(m?(location.hash||"#lehrer"):location.hash))</script><p>Seite nicht gefunden. <a href="/info5/">Zu Informatik 5</a></p>'+'\n')
 print(VER)

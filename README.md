@@ -19,7 +19,7 @@ Vornamen gibt es nur in der Lehrer-Ansicht und nur im Browser der Lehrkraft („
 
 Link für die Kinder: `ekg-informatik.github.io/info5/` – eine bestimmte Station direkt: `ekg-informatik.github.io/info5/#s/pixel`
 
-Lehrer-Ansicht: `ekg-informatik.github.io/info5/lehrer/` (auch als App auf dem Homebildschirm; `…/#lehrer` und `…/lehrer.html` leiten dorthin um)
+Lehrer-Ansicht: `ekg-informatik.github.io/info5/lehrer/` (auch als App auf dem Homebildschirm; `…/#lehrer` und `…/lehrer.html` leiten dorthin um (über `404.html`; keine `lehrer.html` neben dem Ordner `lehrer/` anlegen!))
 
 ## Bauen
 

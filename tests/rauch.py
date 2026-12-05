@@ -24,7 +24,7 @@ async def main():
                 if ok=='ohne': ok='ok'   # „nicht gelöst“ nach loesung() ist bei Aufgaben mit mehreren Runden normal – geprüft werden nur Abstürze
                 if ok!='ok' or len(errs)>e0: fehler.append(f"{sid} Teil {i+1}: {ok} {errs[e0:]}")
             print(f"{sid}: {n} Teile geprüft",flush=True)
-        await pg.goto(URL+"lehrer/");await pg.goto(URL+"lehrer.html");await pg.goto(URL+"index.html#lehrer");await pg.wait_for_timeout(800)
+        await pg.goto(URL+"lehrer/");await pg.goto(URL+"index.html#lehrer");await pg.wait_for_timeout(800)
         if errs: fehler.append("JS-Fehler: "+"; ".join(errs[:5]))
         await b.close()
         print("\n".join(fehler) if fehler else "ALLES OK")
